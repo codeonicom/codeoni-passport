@@ -1,5 +1,6 @@
 import type { Env } from './env';
 import { ticketRoute } from './ticket-route';
+import { usernameRoute } from './username-route';
 
 // What routes may use from outside; tests swap these for fakes.
 export interface Deps {
@@ -13,6 +14,8 @@ type Route = (request: Request, env: Env, deps: Deps) => Promise<Response>;
 const ROUTES: Record<string, Route> = {
   'OPTIONS /api/ticket': ticketRoute,
   'POST /api/ticket': ticketRoute,
+  'GET /choose-username': usernameRoute,
+  'POST /choose-username': usernameRoute,
 };
 
 export function makeHandler(deps: Deps): ExportedHandler<Env> {
