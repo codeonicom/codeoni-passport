@@ -5,19 +5,8 @@ import type { GamesBinding } from '../worker/env';
 import { deliverNotices } from '../worker/notices';
 import { createSession } from '../worker/sessions';
 import { type Identity, completeSignIn } from '../worker/sign-in';
-import { T, call, fullAccount } from './helpers';
+import { T, call, fakeBingo, fullAccount } from './helpers';
 
-const fakeBingo = (log: string[], failing = false): GamesBinding => ({
-  forgetAccount: async (id) => {
-    if (failing) throw new Error('down');
-    log.push('forget ' + id);
-  },
-  mergeAccount: async (from, to) => {
-    if (failing) throw new Error('down');
-    log.push(`merge ${from} ${to}`);
-  },
-  exportAccount: async () => [],
-});
 const email = (address: string): Identity => ({ provider: 'email', subject: address, email: address, name: null });
 const accountOf = async (identity: Identity, current: AccountRow | null = null) => ((await completeSignIn(env.DB, identity, current, T)) as { account: AccountRow }).account;
 const notices = async () => (await env.DB.prepare('SELECT kind, account_id, to_id FROM game_notices ORDER BY id').all()).results;
@@ -84,4 +73,40 @@ it('leaves notices waiting where there is no Bingo', async () => {
   await deleteAccount(env.DB, account.id, T);
   expect(await deliverNotices({ DB: env.DB, BINGO: undefined })).toBe(0);
   expect(await waiting()).toBe(1);
+});
+
+const never = (): GamesBinding => ({ ...fakeBingo([]), forgetAccount: () => new Promise<void>(() => {}), mergeAccount: () => new Promise<void>(() => {}) });
+it('answers a deletion without waiting for Bingo, and hands delivery to waitUntil', async () => {
+  await clear();
+  const account = await fullAccount();
+  const waits: Promise<unknown>[] = [];
+  const response = await call('/account/delete', {
+    method: 'POST',
+    body: new URLSearchParams({ confirm: 'delete' }),
+    headers: { Origin: 'https://passport.codeoni.com' },
+    cookie: `__Host-session=${await createSession(env.DB, account.id, T)}`,
+    env: { BINGO: never() },
+    ctx: { waitUntil: (work) => void waits.push(work) },
+  });
+  expect(response.status).toBe(200);
+  expect(waits).toHaveLength(1);
+  expect(await waiting()).toBe(1);
+});
+it('answers a sign-in merge without waiting for Bingo, and hands delivery to waitUntil', async () => {
+  await clear();
+  const waits: Promise<unknown>[] = [];
+  const existing = await accountOf(email('defer@example.com'));
+  const guest = await createGuest(env.DB, 'Gus', T);
+  const { finishSignIn } = await import('../worker/sign-in');
+  const response = await finishSignIn(
+    new Request('https://passport.codeoni.com/x', { headers: { Cookie: `__Host-session=${await createSession(env.DB, guest.id, T)}` } }),
+    { ...env, BINGO: never() },
+    email('defer@example.com'),
+    '/account',
+    T,
+    (work) => void waits.push(work),
+  );
+  expect(response.status).toBe(303);
+  expect(waits).toHaveLength(1);
+  expect(await notices()).toEqual([{ kind: 'merge', account_id: guest.id, to_id: existing.id }]);
 });

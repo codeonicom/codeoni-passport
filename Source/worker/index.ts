@@ -1,4 +1,5 @@
 import { accountRoute } from './account-route';
+import { dailyCleanUp } from './clean-up';
 import { emailRoute } from './email-route';
 import type { MailMessage } from './email';
 import { sendWithCloudflare } from './email';
@@ -18,7 +19,12 @@ export interface Deps {
   exportTimeout?: number;
 }
 
-type Route = (request: Request, env: Env, deps: Deps) => Promise<Response>;
+// What a route gets: the shared deps, plus a way to let work finish after the response has gone.
+export interface RouteDeps extends Deps {
+  defer: (work: Promise<unknown>) => void;
+}
+
+type Route = (request: Request, env: Env, deps: RouteDeps) => Promise<Response>;
 
 // One row per method and exact path; later tasks add rows.
 const ROUTES: Record<string, Route> = {
@@ -45,18 +51,22 @@ const ROUTES: Record<string, Route> = {
 
 export function makeHandler(deps: Deps): ExportedHandler<Env> {
   return {
-    async fetch(request, env) {
+    async fetch(request, env, ctx) {
       const path = new URL(request.url).pathname;
       const route = ROUTES[`${request.method} ${path}`];
       if (!route) return new Response('Not found.', { status: 404, headers: { 'X-Content-Type-Options': 'nosniff' } });
       try {
-        return await route(request, env, deps);
+        return await route(request, env, { ...deps, defer: (work) => ctx.waitUntil(work) });
       } catch (error) {
         // The name only: a message or stack could hold an address or a token. Routes with their own handling never get here.
         console.error('request failed:', error instanceof Error ? error.name : 'unknown error');
         if (path.startsWith('/api/')) return Response.json({ error: 'Something went wrong. Please try again.' }, { status: 500, headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
         return messagePage('Something went wrong', 'Something went wrong. Please try again.', isDevMode(env, new URL(request.url)), 500);
       }
+    },
+    // Every day (see wrangler.jsonc). Kept alive until it finishes; it never throws.
+    scheduled(_controller, env, ctx) {
+      ctx.waitUntil(dailyCleanUp(env, deps.now()));
     },
   };
 }

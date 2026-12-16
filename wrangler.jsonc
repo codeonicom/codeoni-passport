@@ -21,6 +21,8 @@
   "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["no-reply@mail.codeoni.com"] }],
   // A private call to the Bingo Worker on this account, with no public address. Bingo must be deployed with its Games entrypoint first.
   "services": [{ "binding": "BINGO", "service": "bingo", "entrypoint": "Games" }],
+  // Once a day at 03:30 UTC: lapse unused guests, clear finished rows, retry waiting game notices.
+  "triggers": { "crons": ["30 3 * * *"] },
   // Plain settings that are safe to publish. Secrets (the signing key and the Google secret) are set by the owner, never kept here.
   "vars": {
     "MAIL_FROM": "no-reply@mail.codeoni.com",

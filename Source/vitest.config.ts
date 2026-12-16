@@ -12,6 +12,8 @@ export default defineConfig({
     cloudflareTest({
       wrangler: { configPath: '../wrangler.jsonc' },
       miniflare: {
+        // Replaces the real BINGO service in wrangler.jsonc, which has no Bingo to reach here (it printed an uncaught error). Tests pass a fake through env.
+        serviceBindings: { BINGO: () => new Response('no Bingo in tests') },
         bindings: {
           // The migrations, handed to tests/apply-migrations.ts so every test file starts with the real tables.
           TEST_MIGRATIONS: await readD1Migrations('./migrations'),

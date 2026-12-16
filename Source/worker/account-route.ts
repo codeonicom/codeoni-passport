@@ -2,7 +2,7 @@
 import { deleteAccount, exportAccount, setDisplayName } from './accounts';
 import type { Env } from './env';
 import { clearCookie, cookieName, formPostAllowed, isDevMode, readBodyText, readCookie, safeReturn } from './http';
-import type { Deps } from './index';
+import type { RouteDeps } from './index';
 import { deliverNotices } from './notices';
 import { accountPage, deletedPage, messagePage, privacyPage, signOutPage } from './pages';
 import { endSession, findSession } from './sessions';
@@ -36,7 +36,7 @@ const see = (location: string, cookie?: string) => new Response(null, { status: 
 
 const deleteRefused = (dev: boolean) => messagePage('Sign in first', 'Only a signed-in account can be deleted.', dev, 403);
 
-export async function accountRoute(request: Request, env: Env, deps: Deps): Promise<Response> {
+export async function accountRoute(request: Request, env: Env, deps: RouteDeps): Promise<Response> {
   const url = new URL(request.url);
   const dev = isDevMode(env, url);
   const path = url.pathname;
@@ -103,7 +103,8 @@ export async function accountRoute(request: Request, env: Env, deps: Deps): Prom
   // path === '/account/delete'
   if ((fields!.get('confirm') ?? '').trim().toLowerCase() !== 'delete') return view('Type the word delete to confirm.');
   await deleteAccount(env.DB, account.id, deps.now());
-  await deliverNotices(env);
+  // After the reply: Bingo being slow or down must not hold the person up. The notice is already saved and waits for the next try.
+  deps.defer(deliverNotices(env));
   const response = deletedPage(dev);
   response.headers.append('Set-Cookie', clearCookie(url, 'session'));
   return response;

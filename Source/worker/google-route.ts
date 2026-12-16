@@ -3,7 +3,7 @@ import { TICKET_ISSUER } from '../shared/ticket-verify';
 import type { Env } from './env';
 import { clearCookie, cookieName, isDevMode, readCookie, safeReturn, setCookie } from './http';
 import { exchangeGoogleCode, googleAuthUrl, pkceChallenge } from './google';
-import type { Deps } from './index';
+import type { RouteDeps } from './index';
 import { messagePage } from './pages';
 import { newSecret } from './sessions';
 import { finishSignIn } from './sign-in';
@@ -38,7 +38,7 @@ function readOauthCookie(value: string | null, dev: boolean): { state: string; v
   return { state: value.slice(0, 64), verifier: value.slice(64, 128), returnTo: safeReturn(text, dev) };
 }
 
-export async function googleRoute(request: Request, env: Env, deps: Deps): Promise<Response> {
+export async function googleRoute(request: Request, env: Env, deps: RouteDeps): Promise<Response> {
   const url = new URL(request.url);
   const dev = isDevMode(env, url);
   if (!env.GOOGLE_CLIENT_ID) return messagePage('Google sign-in is not set up here', 'Please use an email link instead.', dev, 404);
@@ -82,7 +82,7 @@ export async function googleRoute(request: Request, env: Env, deps: Deps): Promi
     return done(messagePage('Use the email link instead', 'Google cannot confirm that this address still belongs to you. Sign in with a link sent to your email instead.', dev, 403));
   }
   try {
-    return done(await finishSignIn(request, env, { provider: 'google', subject: profile.subject, email: profile.email, name: profile.name }, saved.returnTo, deps.now()));
+    return done(await finishSignIn(request, env, { provider: 'google', subject: profile.subject, email: profile.email, name: profile.name }, saved.returnTo, deps.now(), deps.defer));
   } catch (error) {
     // Name only: the error text could carry account details.
     console.error('google sign-in failed', error instanceof Error ? error.name : 'unknown');
