@@ -20,29 +20,55 @@ The whole thing runs on Cloudflare's free plan: a Worker with a D1 database. The
 
 ## Run it locally
 
-You need Node.js 22 or newer.
+You need Node.js 22 or newer. Wrangler (Cloudflare's tool for running and deploying a Worker) is not one of this project's dependencies: `npx` fetches it the first time you use it.
+
+Run these from the repository's top folder, except the first two lines.
 
 ```sh
 cd Source
 npm install
 cd ..
 cp .dev.vars.example .dev.vars
-npx wrangler dev --port 8789
+npx wrangler d1 migrations apply accounts --local
+npx wrangler dev --port 8789 --local-upstream 127.0.0.1:8789
 ```
 
-Local runs use a local database, so they never touch the live one.
+Then open http://127.0.0.1:8789/sign-in. In development mode the page has a "sign in without email" form, and an emailed link is printed in the terminal instead of sent.
+
+- `.dev.vars` is not committed. The copy holds a development signing key that is public on purpose; the live service never trusts it.
+- `--local-upstream` is needed. Without it Wrangler tells the Worker its host is `accounts.codeoni.com` (from the route in `wrangler.jsonc`), and development mode, which needs a local host, stays off.
+- The `--local` migration command and `wrangler dev` use a local database in `.wrangler/`, never the live one. Never add `--remote` to either.
 
 ## Tests
 
+From the `Source` folder:
+
 ```sh
-cd Source
 npm test
 npm run typecheck
 ```
 
+`npm test` runs the unit tests inside the Workers runtime.
+
+There is also a live test that plays two browsers against a running copy: guest, sign-in, username, merge, download, sign-out and delete. With the server above running, in a second terminal:
+
+```sh
+cd Source
+node tests/accounts.live.mjs
+```
+
+It ends with `All checks passed.`, and can be run again against the same local database.
+
 ## Deploy
 
-The owner's job: create the D1 database, paste its id into `wrangler.jsonc`, set the secrets, then `npx wrangler deploy`.
+Not done yet. These steps are the owner's, and nothing in this repository does them:
+
+1. Create the D1 database (`npx wrangler d1 create accounts`) and paste its id into `wrangler.jsonc`.
+2. Apply the migrations to it (`npx wrangler d1 migrations apply accounts --remote`).
+3. Make a signing key with `node Source/scripts/make-ticket-key.mjs`. Set the private half as the secret `TICKET_PRIVATE_KEY` (`npx wrangler secret put TICKET_PRIVATE_KEY`). The public half goes into each game's settings.
+4. For Google sign-in, make an OAuth client in Google Cloud with the redirect `https://accounts.codeoni.com/auth/google/callback`, put its id in `GOOGLE_CLIENT_ID` in `wrangler.jsonc`, and set the secret `GOOGLE_CLIENT_SECRET`. Without an id the Google link does not show.
+5. For emailed links, put `codeoni.com` on Cloudflare Email Service so `sign-in@codeoni.com` can send. Sending needs the Workers Paid plan.
+6. `npx wrangler deploy`. The service answers only on `accounts.codeoni.com`.
 
 ## What it keeps
 
