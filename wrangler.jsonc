@@ -18,10 +18,10 @@
   ],
   // Sign-in emails go out through Cloudflare's email sending. The allowlist means a bug cannot send as any other address.
   // No "remote": true, so a local "wrangler dev" never delivers real mail.
-  "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["sign-in@codeoni.com"] }],
+  "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["no-reply@mail.codeoni.com"] }],
   // Plain settings that are safe to publish. Secrets (the signing key and the Google secret) are set by the owner, never kept here.
   "vars": {
-    "MAIL_FROM": "sign-in@codeoni.com",
+    "MAIL_FROM": "no-reply@mail.codeoni.com",
     "GOOGLE_CLIENT_ID": ""
   }
 }
