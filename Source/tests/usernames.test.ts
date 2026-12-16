@@ -3,6 +3,7 @@ import { expect, it } from 'vitest';
 import { createGuest, getAccount } from '../worker/accounts';
 import { DAY } from '../worker/limits';
 import { createSession } from '../worker/sessions';
+import { chooseUsernamePage } from '../worker/pages';
 import { BLOCKED_WORDS, checkHandle, setHandle } from '../worker/usernames';
 import { T, call, fullAccount, signedInCookie } from './helpers';
 
@@ -67,4 +68,56 @@ it('shows the page to a full account, with page headers', async () => {
   const html = await response.text();
   expect(html).toContain('name="handle"');
   expect(html).toContain('value="https://bingo.codeoni.com/"');
+});
+
+it('refuses a second change made with a stale copy of the account', async () => {
+  const ann = await fullAccount();
+  expect(await setHandle(env.DB, ann, 'stale_a', T)).toBeNull();
+  expect(await setHandle(env.DB, ann, 'stale_b', T + 1)).toBe('You can change your username once every 30 days.');
+  const row = await env.DB.prepare('SELECT handle FROM accounts WHERE id = ?').bind(ann.id).first<{ handle: string }>();
+  expect(row!.handle).toBe('stale_a');
+});
+it('says a name is not available when it was taken after the account was loaded', async () => {
+  const ann = await fullAccount();
+  const bob = await fullAccount();
+  expect(await setHandle(env.DB, bob, 'between', T)).toBeNull();
+  expect(await setHandle(env.DB, ann, 'between', T)).toBe(NOT_AVAILABLE);
+});
+it('lets a database error other than a taken name through', async () => {
+  const ann = await fullAccount();
+  const broken = { prepare: () => ({ bind: () => ({ first: async () => null, run: async () => { throw new Error('disk on fire'); } }) }) } as unknown as D1Database;
+  await expect(setHandle(broken, ann, 'fine_name', T)).rejects.toThrow('disk on fire');
+});
+it('turns back an unreadable form with a 400 page', async () => {
+  const cookie = await signedInCookie();
+  const wrongType = await call('/choose-username', { method: 'POST', body: 'handle=cat', headers: { Origin: 'https://accounts.codeoni.com', 'Content-Type': 'text/plain' }, cookie });
+  expect(wrongType.status).toBe(400);
+  expect(wrongType.headers.get('Content-Type')).toContain('text/html');
+  expect((await post({ handle: 'a'.repeat(5000) }, cookie)).status).toBe(400);
+});
+it('escapes every dynamic field of the username page', () => {
+  const evil = '"><script>alert(1)</script>';
+  return chooseUsernamePage(evil, false, evil).text().then((html) => {
+    expect(html).not.toContain('<script');
+    expect(html).not.toContain('">alert');
+    expect(html).toContain('&#34;&#62;&#60;script');
+  });
+});
+it('turns a banned full account away on both methods', async () => {
+  const account = await fullAccount();
+  await env.DB.prepare("UPDATE accounts SET status = 'banned' WHERE id = ?").bind(account.id).run();
+  const cookie = `__Host-session=${await createSession(env.DB, account.id, T)}`;
+  expect((await call('/choose-username', { cookie })).status).toBe(303);
+  const posted = await post({ handle: 'banned_one' }, cookie);
+  expect(posted.status).toBe(303);
+  expect(posted.headers.get('Location')).toMatch(/^\/sign-in/);
+  const row = await env.DB.prepare('SELECT handle FROM accounts WHERE id = ?').bind(account.id).first<{ handle: string | null }>();
+  expect(row!.handle).toBeNull();
+});
+it('stores the handle after a successful post', async () => {
+  const account = await fullAccount();
+  const cookie = `__Host-session=${await createSession(env.DB, account.id, T)}`;
+  expect((await post({ handle: 'Stored_Cat', return: 'https://bingo.codeoni.com/' }, cookie)).status).toBe(303);
+  const row = await env.DB.prepare('SELECT handle, handle_changed FROM accounts WHERE id = ?').bind(account.id).first();
+  expect(row).toEqual({ handle: 'stored_cat', handle_changed: T });
 });

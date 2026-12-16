@@ -16,6 +16,7 @@ export const BLOCKED_WORDS: readonly string[] = [
 ];
 
 const FORMAT_PROBLEM = 'A username is 3 to 20 characters: letters a to z, digits and _.';
+const CHANGE_LIMIT = `You can change your username once every ${HANDLE_CHANGE_DAYS} days.`;
 const UNAVAILABLE = 'That username is not available.';
 
 export function checkHandle(input: unknown): { handle: string } | { problem: string } {
@@ -31,15 +32,21 @@ export async function setHandle(db: D1Database, account: AccountRow, input: unkn
   const checked = checkHandle(input);
   if ('problem' in checked) return checked.problem;
   if (account.handle_changed !== null && now - account.handle_changed < HANDLE_CHANGE_DAYS * DAY) {
-    return `You can change your username once every ${HANDLE_CHANGE_DAYS} days.`;
+    return CHANGE_LIMIT;
   }
   const held = await db.prepare('SELECT 1 AS held FROM held_handles WHERE handle = ? AND until > ?').bind(checked.handle, now).first();
   if (held) return UNAVAILABLE;
+  // The change rule is checked again inside the UPDATE, so two requests carrying the same stale row cannot both win.
   try {
-    await db.prepare('UPDATE accounts SET handle = ?, handle_changed = ? WHERE id = ?').bind(checked.handle, now, account.id).run();
-  } catch {
-    // The UNIQUE column is the real guard: two people choosing at once, one loses here.
-    return UNAVAILABLE;
+    const result = await db
+      .prepare('UPDATE accounts SET handle = ?, handle_changed = ? WHERE id = ? AND (handle_changed IS NULL OR handle_changed <= ?)')
+      .bind(checked.handle, now, account.id, now - HANDLE_CHANGE_DAYS * DAY)
+      .run();
+    if (result.meta.changes === 0) return CHANGE_LIMIT;
+  } catch (error) {
+    // The UNIQUE column is the real guard: two people choosing at once, one loses here. Anything else is a real fault.
+    if (error instanceof Error && /UNIQUE constraint failed/i.test(error.message)) return UNAVAILABLE;
+    throw error;
   }
   return null;
 }
