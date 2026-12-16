@@ -6,13 +6,91 @@ export function escapeHtml(text: string): string {
   return text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 }
 
+const STYLE = `:root{--bg:#14121E;--surface:#211E2E;--surface-2:#2C2839;--line:#423B52;--text:#F8F3ED;--muted:#C7BFCD;--prose:#DDD6DC;--edge:#6E6585;
+  --accent:#FF8B24;--accent-text:#FF8B24;--on-accent:#14121E;--danger:#FF6B6B;--on-danger:#14121E;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:ui-monospace,"Cascadia Code",Consolas,monospace;color-scheme:dark}
+@media (prefers-color-scheme:light){:root{--bg:#FAF5EF;--surface:#FFFFFF;--surface-2:#F0E8DE;--line:#D8CDC4;--text:#241E2B;--muted:#51495A;
+  --prose:#241E2B;--edge:#241E2B;--accent-text:#87420D;--danger:#B3261E;--on-danger:#FFFFFF;color-scheme:light}}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0 auto;max-width:30rem;padding:24px 16px 32px;background:var(--bg);color:var(--text);font:400 1.0625rem/1.55 var(--font)}
+h1,h2,h3,p,dl,dd,form{margin:0}
+h2{font-size:1.6rem;font-weight:800;line-height:1.1;letter-spacing:-.02em;overflow-wrap:anywhere}
+h3{font-size:1.15rem;font-weight:700}
+p{color:var(--prose)}
+a{color:var(--accent-text);text-decoration-thickness:1px;text-underline-offset:.18em}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid var(--accent-text);outline-offset:2px;border-radius:2px}
+
+/* frame */
+.top{margin-bottom:24px}
+.word{font-size:1.35rem;font-weight:800;line-height:1;letter-spacing:-.03em}
+.word .oni{color:var(--accent)}
+.word .sub{font-weight:500;color:var(--muted)}
+.panel{display:grid;gap:16px;padding:28px;background:var(--surface);border:2px solid var(--text);border-radius:14px;box-shadow:6px 6px 0 var(--accent)}
+.bottom{margin-top:24px;text-align:center;font-size:.92rem}
+.bottom a{color:var(--muted)}
+
+/* forms */
+form{display:grid;gap:12px}
+label{display:grid;gap:6px;font-weight:600;font-size:.92rem}
+input{font:400 1rem/1.4 var(--font);padding:12px 14px;width:100%;min-width:0;border:2px solid var(--edge);border-radius:10px;background:var(--surface);color:var(--text)}
+input:focus-visible{border-color:var(--text);outline-offset:2px}
+input:user-invalid{border-color:var(--danger)}
+
+/* buttons: a plain button is the primary one */
+button,.btn{justify-self:start;display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:14px 20px;
+  font:600 1rem/1 var(--font);text-decoration:none;cursor:pointer;border:2px solid var(--text);border-radius:10px;
+  background:var(--accent);color:var(--on-accent);box-shadow:4px 4px 0 var(--text)}
+.ghost{background:transparent;color:var(--text);box-shadow:none}
+.ghost:hover{background:var(--surface-2)}
+.danger{background:transparent;color:var(--danger);border-color:var(--danger);box-shadow:none}
+.danger:hover,.danger:focus-visible{background:var(--danger);color:var(--on-danger)}
+@media (prefers-reduced-motion:no-preference){
+  button,.btn{transition:transform .12s,box-shadow .12s,background-color .12s}
+  button:not(.ghost):not(.danger):hover,.btn:not(.ghost):hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--text)}
+  button:not(.ghost):not(.danger):active,.btn:not(.ghost):active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--text)}}
+.actions{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
+.actions form{display:contents}
+
+/* text */
+.hint{color:var(--muted);font-size:.92rem}
+.notice{padding:12px 14px;border-radius:10px;background:var(--surface-2);color:var(--text);font-size:.92rem}
+.problem{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-left:4px solid var(--danger);border-radius:10px;
+  background:color-mix(in srgb,var(--danger) 12%,var(--surface));color:var(--text);font-weight:600}
+.problem::before{content:"!";content:"!" / "";flex:none;display:grid;place-items:center;width:1.4em;height:1.4em;border-radius:50%;
+  background:var(--danger);color:var(--on-danger);font-weight:800;line-height:1}
+.back{color:var(--muted);text-decoration:none;font-size:.92rem}
+.back::before{content:"<- ";content:"<- " / ""}
+.back:hover{color:var(--text)}
+
+/* account */
+.rows div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding-block:10px;border-bottom:1px solid var(--line)}
+.rows dt{color:var(--muted);font-size:.92rem}
+.rows dd{font-weight:600;text-align:right;overflow-wrap:anywhere}
+.rows dd a{font-weight:400;margin-left:8px}
+hr{width:100%;margin:0;border:0;border-top:1px solid var(--line)}
+.zone{display:grid;gap:12px;margin-top:8px;padding-top:24px;border-top:2px solid var(--line)}
+.danger-zone{border-top-color:var(--danger)}
+
+/* development only: never mistaken for a real way in */
+.dev{margin-top:8px;padding:16px;border:2px dashed var(--edge);border-radius:10px;color:var(--muted)}
+.dev::before{content:"Development only";font:600 .72rem/1.3 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--danger)}
+
+@media (max-width:420px){.panel{padding:20px;box-shadow:4px 4px 0 var(--accent)}h2{font-size:1.4rem}button,.btn{width:100%}.actions form{display:block;width:100%}}`;
+
 export function page(title: string, body: string, dev: boolean, status = 200): Response {
   const html = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
 <title>${escapeHtml(title)} - CodeOni Passport</title>
-<style>body{font-family:system-ui,sans-serif;max-width:26rem;margin:3rem auto;padding:0 1rem;line-height:1.5}input{font:inherit;padding:.4rem;width:100%;box-sizing:border-box;margin:.25rem 0 .75rem}button{font:inherit;padding:.4rem 1rem}.problem{color:#b00020}</style>
-</head><body><h1>CodeOni Passport</h1>
+<style>${STYLE}</style>
+</head><body>
+<header class="top"><h1 class="word">code<span class="oni">oni</span> <span class="sub">passport</span></h1></header>
+<main class="panel">
 ${body}
+</main>
+<footer class="bottom"><a href="/privacy">Privacy</a></footer>
 </body></html>`;
   return new Response(html, { status, headers: pageHeaders(dev) });
 }
@@ -24,9 +102,9 @@ export function messagePage(title: string, text: string, dev: boolean, status = 
 export function chooseUsernamePage(returnTo: string, dev: boolean, problem?: string): Response {
   const body = `<h2>Choose a username</h2>
 ${problem ? `<p class="problem" role="alert">${escapeHtml(problem)}</p>` : ''}<form method="post" action="/choose-username">
-<label>Username<input name="handle" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" autocomplete="off" autofocus></label>
+<label>Username<input name="handle" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" autocomplete="off" autofocus aria-describedby="handle-hint"></label>
 <input type="hidden" name="return" value="${escapeHtml(returnTo)}">
-<p>3 to 20 letters, digits or _. You can change it once every 30 days.</p>
+<p class="hint" id="handle-hint">3 to 20 letters, digits or _. You can change it once every 30 days.</p>
 <button type="submit">Save username</button>
 </form>`;
   return page('Choose a username', body, dev, problem ? 400 : 200);
@@ -38,18 +116,18 @@ export function signInPage(opts: { returnTo: string; dev: boolean; googleEnabled
   const returnField = `<input type="hidden" name="return" value="${back}">`;
   const body = `<h2>Sign in</h2>
 ${problem ? `<p class="problem" role="alert">${escapeHtml(problem)}</p>` : ''}${
-    current?.kind === 'full' ? `<p>Signed in as ${escapeHtml(current.handle ? `@${current.handle}` : current.display_name)}. <a href="${back}">Go back</a></p>\n` : ''
-  }${googleEnabled ? `<p><a href="/auth/google?return=${encodeURIComponent(returnTo)}">Continue with Google</a></p>\n` : ''}<form method="post" action="/auth/email">
+    current?.kind === 'full' ? `<p class="notice">Signed in as ${escapeHtml(current.handle ? `@${current.handle}` : current.display_name)}. <a href="${back}">Go back</a></p>\n` : ''
+  }${googleEnabled ? `<p><a class="btn ghost" href="/auth/google?return=${encodeURIComponent(returnTo)}">Continue with Google</a></p>\n<hr>\n` : ''}<form method="post" action="/auth/email">
 <label>Email<input name="email" type="email" required maxlength="254" autocomplete="email"></label>
 ${returnField}
 <button type="submit">Email me a sign-in link</button>
 </form>${
     dev
       ? `
-<form method="post" action="/auth/dev">
+<form class="dev" method="post" action="/auth/dev">
 <label>Email<input name="email" type="email" required maxlength="254"></label>
 ${returnField}
-<button type="submit">Sign in without email (development)</button>
+<button class="ghost" type="submit">Sign in without email (development)</button>
 </form>`
       : ''
   }`;
@@ -64,8 +142,8 @@ export function checkEmailPage(dev: boolean): Response {
 // It names the address because a link can be forwarded: the person pressing the button must see whose it is.
 export function confirmEmailPage(token: string, returnTo: string, email: string, guest: boolean, dev: boolean): Response {
   const body = `<h2>Sign in to CodeOni as ${escapeHtml(email)}?</h2>
-<p>Only continue if this is your email address and you asked for this link.</p>
-${guest ? '<p>The games you have played as a guest on this device will move to this account.</p>\n' : ''}<form method="post" action="/auth/email/confirm">
+<p class="hint">Only continue if this is your email address and you asked for this link.</p>
+${guest ? '<p class="notice">The games you have played as a guest on this device will move to this account.</p>\n' : ''}<form method="post" action="/auth/email/confirm">
 <input type="hidden" name="token" value="${escapeHtml(token)}">
 <input type="hidden" name="return" value="${escapeHtml(returnTo)}">
 <button type="submit">Sign in</button>
@@ -74,36 +152,36 @@ ${guest ? '<p>The games you have played as a guest on this device will move to t
 }
 
 // A form button that posts; the return address rides along so every hop is checked again.
-function postForm(action: string, returnTo: string, button: string): string {
-  return `<form method="post" action="${action}">\n<input type="hidden" name="return" value="${escapeHtml(returnTo)}">\n<button type="submit">${button}</button>\n</form>`;
+function postForm(action: string, returnTo: string, button: string, cls = ''): string {
+  return `<form method="post" action="${action}">\n<input type="hidden" name="return" value="${escapeHtml(returnTo)}">\n<button${cls ? ` class="${cls}"` : ''} type="submit">${button}</button>\n</form>`;
 }
 
 // backTo is set only when the player came from a game, so the link never points anywhere else.
 export function accountPage(opts: { account: AccountRow; returnTo: string; backTo: string | null; dev: boolean; problem?: string }): Response {
   const { account, returnTo, backTo, dev, problem } = opts;
-  const back = backTo ? `<p><a href="${escapeHtml(backTo)}">Back to the game</a></p>\n` : '';
+  const back = backTo ? `<p><a class="back" href="${escapeHtml(backTo)}">Back to the game</a></p>\n` : '';
   const alert = problem ? `<p class="problem" role="alert">${escapeHtml(problem)}</p>\n` : '';
-  const signOut = postForm('/sign-out', returnTo, 'Sign out');
+  const signOut = postForm('/sign-out', returnTo, 'Sign out', 'ghost');
   const guest = `<h2>Your account</h2>
 ${alert}${back}<p>You are playing as ${escapeHtml(account.display_name)}, a guest on this browser. Sign in to keep your games on any device.</p>
-<p><a href="/sign-in?return=${encodeURIComponent(returnTo)}">Sign in</a></p>
+<p><a class="btn" href="/sign-in?return=${encodeURIComponent(returnTo)}">Sign in</a></p>
 ${signOut}`;
   const full = `<h2>Your account</h2>
-${alert}${back}<p>Username: ${account.handle ? `@${escapeHtml(account.handle)}` : 'not chosen yet'} <a href="/choose-username?return=${encodeURIComponent(returnTo)}">${account.handle ? 'Change' : 'Choose one'}</a></p>
+${alert}${back}<dl class="rows"><div><dt>Username</dt><dd>${account.handle ? `@${escapeHtml(account.handle)}` : 'not chosen yet'} <a href="/choose-username?return=${encodeURIComponent(returnTo)}">${account.handle ? 'Change' : 'Choose one'}</a></dd></div></dl>
 <form method="post" action="/account/name">
 <input type="hidden" name="return" value="${escapeHtml(returnTo)}">
 <label>Display name<input name="name" value="${escapeHtml(account.display_name)}" maxlength="20" autocomplete="off"></label>
 <button type="submit">Save name</button>
 </form>
-<p><a href="/account/data">Download my data</a></p>
-${signOut}
+<div class="actions"><a href="/account/data">Download my data</a>${signOut}</div>
+<section class="zone danger-zone">
 <h3>Delete my account</h3>
-<p>This removes your account and cannot be undone. Type delete to confirm.</p>
+<p class="hint">This removes your account and cannot be undone. Type delete to confirm.</p>
 <form method="post" action="/account/delete">
 <label>Type delete<input name="confirm" autocomplete="off" required></label>
-<button type="submit">Delete my account</button>
+<button class="danger" type="submit">Delete my account</button>
 </form>
-<p><a href="/privacy">Privacy</a></p>`;
+</section>`;
   return page('Your account', account.kind === 'full' ? full : guest, dev, problem ? 400 : 200);
 }
 
