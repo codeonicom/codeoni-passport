@@ -6,7 +6,7 @@ export const HANDLE_HOLD_DAYS = 90;
 
 export const RESERVED_HANDLES: readonly string[] = [
   'admin', 'administrator', 'codeoni', 'guest', 'support', 'help', 'root', 'system', 'moderator', 'mod',
-  'staff', 'official', 'bingo', 'accounts', 'api', 'null', 'undefined', 'deleted', 'former_guest', 'me', 'you',
+  'staff', 'official', 'bingo', 'accounts', 'passport', 'api', 'null', 'undefined', 'deleted', 'former_guest', 'me', 'you',
 ];
 
 // Usernames show on leaderboards, so a short list of common profanities and slurs is refused anywhere inside a name.
