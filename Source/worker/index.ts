@@ -14,6 +14,8 @@ export interface Deps {
   fetch: typeof fetch;
   now: () => number;
   sendEmail: (env: Env, message: MailMessage) => Promise<void>;
+  /** How long the download waits for Bingo, in milliseconds. Tests shorten it. */
+  exportTimeout?: number;
 }
 
 type Route = (request: Request, env: Env, deps: Deps) => Promise<Response>;

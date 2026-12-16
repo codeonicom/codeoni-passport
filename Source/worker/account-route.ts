@@ -9,6 +9,27 @@ import { endSession, findSession } from './sessions';
 
 const MAX_FORM = 4096;
 const FALLBACK = '/account';
+const EXPORT_TIMEOUT = 8000;
+
+// The games live in Bingo. A download must be whole or not given, so any failure, absence or delay is a refusal.
+async function gamesOf(env: Env, id: string, timeout: number): Promise<unknown[] | null> {
+  if (!env.BINGO) return null;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    const games = await Promise.race([
+      env.BINGO.exportAccount(id),
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error('timeout')), timeout);
+      }),
+    ]);
+    return Array.isArray(games) ? games : null;
+  } catch (error) {
+    console.error('games not exported', error instanceof Error ? error.name : 'unknown');
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 const plain = (text: string, status: number) => new Response(text, { status, headers: { 'X-Content-Type-Options': 'nosniff' } });
 const see = (location: string, cookie?: string) => new Response(null, { status: 303, headers: cookie ? { Location: location, 'Set-Cookie': cookie } : { Location: location } });
@@ -64,7 +85,11 @@ export async function accountRoute(request: Request, env: Env, deps: Deps): Prom
   if (!full) return path === '/account/delete' ? deleteRefused(dev) : plain('Forbidden.', 403);
 
   if (path === '/account/data') {
-    const data = await exportAccount(env.DB, account.id, deps.now());
+    // A merge still waiting must reach Bingo first, or the games under the old guest id would be missing.
+    await deliverNotices(env);
+    const games = await gamesOf(env, account.id, deps.exportTimeout ?? EXPORT_TIMEOUT);
+    if (!games) return messagePage('Try again in a minute', 'We could not gather your games just now, so the download would be incomplete. Please try again in a minute.', dev, 503);
+    const data = { ...(await exportAccount(env.DB, account.id, deps.now())), games };
     return new Response(JSON.stringify(data, null, 2), {
       headers: {
         'Content-Type': 'application/json; charset=utf-8',

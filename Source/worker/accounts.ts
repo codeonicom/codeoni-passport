@@ -59,11 +59,12 @@ export interface AccountExport {
   account: Omit<AccountRow, 'status'>;
   identities: { provider: string; email: string; created: number }[];
   sessions: { created: number; last_seen: number; expires: number }[];
+  games: unknown[];
 }
 
 // Everything we keep about one person, and nothing about anyone else. No session tokens or their hashes:
 // the file may be saved or shared, and a token would be a key to the account. The moderation status stays out too.
-export async function exportAccount(db: D1Database, id: string, now: number): Promise<AccountExport> {
+export async function exportAccount(db: D1Database, id: string, now: number): Promise<Omit<AccountExport, 'games'>> {
   const [account, identities, sessions] = await db.batch([
     db.prepare('SELECT id, kind, handle, display_name, created, upgraded, last_seen, handle_changed FROM accounts WHERE id = ?').bind(id),
     db.prepare('SELECT provider, email, created FROM identities WHERE account_id = ? ORDER BY created, provider').bind(id),
