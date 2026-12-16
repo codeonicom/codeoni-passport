@@ -17,12 +17,29 @@ export function newSecret(): string {
   return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-export async function createSession(db: D1Database, accountId: string, now: number, mergedFrom: string | null = null): Promise<string> {
+// The insert as a statement, so a sign-in can run it in the same transaction as the account change it belongs to.
+// With onlyIfGuest the row is written only while that account is still a guest (used by an upgrade, which must
+// not hand out a session for an account another tab has since turned into someone else's full account).
+export async function sessionInsert(
+  db: D1Database,
+  accountId: string,
+  now: number,
+  mergedFrom: string | null = null,
+  onlyIfGuest = false,
+): Promise<{ token: string; statement: D1PreparedStatement }> {
   const token = newSecret();
-  await db
-    .prepare('INSERT INTO sessions (token_hash, account_id, created, expires, last_seen, merged_from) VALUES (?, ?, ?, ?, ?, ?)')
-    .bind(await sha256Hex(token), accountId, now, now + SESSION_DAYS * DAY, now, mergedFrom)
-    .run();
+  const guard = onlyIfGuest ? " WHERE EXISTS (SELECT 1 FROM accounts WHERE id = ? AND kind = 'guest')" : '';
+  const binds: unknown[] = [await sha256Hex(token), accountId, now, now + SESSION_DAYS * DAY, now, mergedFrom];
+  if (onlyIfGuest) binds.push(accountId);
+  const statement = db
+    .prepare(`INSERT INTO sessions (token_hash, account_id, created, expires, last_seen, merged_from) SELECT ?, ?, ?, ?, ?, ?${guard}`)
+    .bind(...binds);
+  return { token, statement };
+}
+
+export async function createSession(db: D1Database, accountId: string, now: number, mergedFrom: string | null = null): Promise<string> {
+  const { token, statement } = await sessionInsert(db, accountId, now, mergedFrom);
+  await statement.run();
   return token;
 }
 

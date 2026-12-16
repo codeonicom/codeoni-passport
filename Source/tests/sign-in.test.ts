@@ -1,6 +1,7 @@
 import { env } from 'cloudflare:workers';
 import { expect, it } from 'vitest';
 import { type AccountRow, createGuest, getAccount } from '../worker/accounts';
+import { sha256Hex } from '../worker/limits';
 import { createSession } from '../worker/sessions';
 import { type Identity, completeSignIn, finishSignIn } from '../worker/sign-in';
 import { verifyTicket } from '../shared/ticket-verify';
@@ -33,7 +34,7 @@ it('merges a guest into the existing account it signs into, and names the guest'
   const guest = await createGuest(env.DB, 'Ann', T);
   await createSession(env.DB, guest.id, T);
   const result = await completeSignIn(env.DB, email('ann2@example.com'), guest, T);
-  expect(result).toEqual({ account: expect.objectContaining({ id: existing.id }), mergedFrom: guest.id });
+  expect(result).toEqual({ account: expect.objectContaining({ id: existing.id }), mergedFrom: guest.id, token: expect.any(String) });
   expect(await getAccount(env.DB, guest.id)).toBeNull();
   expect(await count('SELECT COUNT(*) AS n FROM sessions WHERE account_id = ?', guest.id)).toBe(0);
 });
@@ -41,7 +42,7 @@ it('merges a guest into the account found by email and adds the new identity to 
   const existing = await accountOf(email('ann2b@example.com'));
   const guest = await createGuest(env.DB, 'Ann', T);
   const result = await completeSignIn(env.DB, google('g-2b', 'ann2b@example.com'), guest, T);
-  expect(result).toEqual({ account: expect.objectContaining({ id: existing.id }), mergedFrom: guest.id });
+  expect(result).toEqual({ account: expect.objectContaining({ id: existing.id }), mergedFrom: guest.id, token: expect.any(String) });
   expect(await count('SELECT COUNT(*) AS n FROM identities WHERE account_id = ?', existing.id)).toBe(2);
   expect(await getAccount(env.DB, guest.id)).toBeNull();
 });
@@ -63,7 +64,7 @@ it('switches from one full account to another without merging', async () => {
 it('changes nothing when a full account signs into itself', async () => {
   const a = await accountOf(email('self@example.com'));
   const again = await completeSignIn(env.DB, email('self@example.com'), a, T + 9);
-  expect(again).toEqual({ account: a, mergedFrom: null });
+  expect(again).toEqual({ account: a, mergedFrom: null, token: expect.any(String) });
 });
 it('refuses a banned account', async () => {
   const a = await accountOf(email('ban@example.com'));
@@ -132,4 +133,77 @@ it('answers 403 with no cookie for a banned account', async () => {
   const response = await finishSignIn(new Request('https://accounts.codeoni.com/x'), env, email('ban4@example.com'), '/account', T);
   expect(response.status).toBe(403);
   expect(response.headers.get('Set-Cookie')).toBeNull();
+});
+
+it('reaches the same account whatever spaces or case surround the email', async () => {
+  const first = await accountOf(email('trim1@example.com'));
+  const again = await accountOf({ provider: 'email', subject: 'whatever', email: '  Trim1@Example.COM \n', name: null });
+  expect(again.id).toBe(first.id);
+});
+it('stores an email identity under the normalised address, not the caller subject', async () => {
+  const account = await accountOf({ provider: 'email', subject: 'wrong', email: ' Subj1@Example.com ', name: null });
+  const row = await env.DB.prepare('SELECT subject, email FROM identities WHERE account_id = ?').bind(account.id).first<{ subject: string; email: string }>();
+  expect(row).toEqual({ subject: 'subj1@example.com', email: 'subj1@example.com' });
+});
+it('refuses an empty email or one with no @', async () => {
+  for (const bad of ['', '   ', 'nobody']) {
+    expect(await completeSignIn(env.DB, email(bad), null, T)).toEqual({ problem: 'That email address is not valid.' });
+  }
+});
+it('merges, ends the guest and starts the target session naming the guest, all from one call', async () => {
+  const existing = await accountOf(email('tx1@example.com'));
+  const guest = await createGuest(env.DB, 'Ann', T);
+  await createSession(env.DB, guest.id, T);
+  const result = (await completeSignIn(env.DB, email('tx1@example.com'), guest, T)) as { token: string; mergedFrom: string };
+  expect(await getAccount(env.DB, guest.id)).toBeNull();
+  expect(await count('SELECT COUNT(*) AS n FROM sessions WHERE account_id = ?', guest.id)).toBe(0);
+  const row = await env.DB.prepare('SELECT account_id, merged_from FROM sessions WHERE token_hash = ?').bind(await sha256Hex(result.token)).first();
+  expect(row).toEqual({ account_id: existing.id, merged_from: guest.id });
+});
+it('starts a session in the same call for an upgrade and for a new account', async () => {
+  const guest = await createGuest(env.DB, 'Ann', T);
+  const up = (await completeSignIn(env.DB, email('tx2@example.com'), guest, T)) as { token: string };
+  const fresh = (await completeSignIn(env.DB, email('tx3@example.com'), null, T)) as { token: string; account: AccountRow };
+  expect(await count('SELECT COUNT(*) AS n FROM sessions WHERE token_hash IN (?, ?) AND merged_from IS NULL', await sha256Hex(up.token), await sha256Hex(fresh.token))).toBe(2);
+});
+it('does not delete a stale guest row that has since become a full account', async () => {
+  const guest = await createGuest(env.DB, 'Ann', T);
+  await completeSignIn(env.DB, email('stale1@example.com'), guest, T); // another tab upgrades it
+  const target = await accountOf(email('stale2@example.com'));
+  const result = (await completeSignIn(env.DB, email('stale2@example.com'), guest, T)) as { account: AccountRow };
+  expect(result.account.id).toBe(target.id);
+  expect(await getAccount(env.DB, guest.id)).toMatchObject({ kind: 'full' });
+  expect(await count('SELECT COUNT(*) AS n FROM sessions WHERE account_id = ?', guest.id)).toBe(1);
+});
+it('signs in as a new full account when the guest it would upgrade was upgraded by another tab', async () => {
+  const guest = await createGuest(env.DB, 'Ann', T);
+  await completeSignIn(env.DB, email('stale3@example.com'), guest, T); // another tab upgrades it; `guest` is now stale
+  const result = (await completeSignIn(env.DB, email('stale4@example.com'), guest, T)) as { account: AccountRow };
+  expect(result.account.id).not.toBe(guest.id);
+  expect(await count('SELECT COUNT(*) AS n FROM identities WHERE account_id = ?', guest.id)).toBe(1);
+  expect(await count('SELECT COUNT(*) AS n FROM identities WHERE account_id = ?', result.account.id)).toBe(1);
+});
+it('signs in to the account that won the race for the same identity instead of throwing', async () => {
+  const winner = await accountOf(email('race-owner@example.com'));
+  // Simulated: just before our batch runs, "another request" adds the identity we looked up and did not find.
+  let raced = false;
+  const racing = new Proxy(env.DB, {
+    get(db, key) {
+      if (key === 'batch') {
+        return async (statements: D1PreparedStatement[]) => {
+          if (!raced) {
+            raced = true;
+            await db.prepare('INSERT INTO identities (provider, subject, account_id, email, created) VALUES (?, ?, ?, ?, ?)').bind('google', 'g-race', winner.id, 'race@example.com', T).run();
+          }
+          return db.batch(statements);
+        };
+      }
+      const value = Reflect.get(db, key) as unknown;
+      return typeof value === 'function' ? value.bind(db) : value;
+    },
+  });
+  const result = (await completeSignIn(racing, google('g-race', 'race@example.com', 'Racer'), null, T)) as { account: AccountRow };
+  expect(raced).toBe(true);
+  expect(result.account.id).toBe(winner.id);
+  expect(await count("SELECT COUNT(*) AS n FROM accounts WHERE display_name = 'Racer' AND id != ?", winner.id)).toBe(0);
 });
