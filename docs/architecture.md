@@ -74,7 +74,7 @@ The whole of one sign-in is **one database transaction**, so a merge can never d
 
 Opening the link does **not** sign anyone in. It shows a page: "Sign in to CodeOni as `address`?", and, if the browser holds a guest, a line saying its games will move to that account. Only pressing the button (a POST) uses the link up. There are two reasons. Mail scanners open every link in a message, and a link that signed in on open would be spent before the person saw it. And a link can be forwarded, so the page names whose address it is for before anyone presses the button.
 
-Mail goes out through Cloudflare Email Service's `EMAIL` binding (`email.ts`), from `sign-in@codeoni.com`. That service needs the Workers Paid plan, and the sending domain has to be set up by the owner. The sender is on an allow list in `wrangler.jsonc`, so a bug cannot send as any other address. The address is not given to the log: a failure logs only its code.
+Mail goes out through Cloudflare Email Service's `EMAIL` binding (`email.ts`), from `sign-in@mail.codeoni.com`. That service needs the Workers Paid plan, and the sending domain has to be set up by the owner. The sender is on an allow list in `wrangler.jsonc`, so a bug cannot send as any other address. The address is not given to the log: a failure logs only its code.
 
 In development mode the link is printed to the console instead of sent.
 
