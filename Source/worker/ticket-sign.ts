@@ -16,6 +16,7 @@ export function ticketClaims(
   return claims;
 }
 
+// The key text must only ever come from configuration, never from a request.
 // Imported keys are kept so each ticket does not re-parse the private JWK.
 const keyCache = new Map<string, Promise<CryptoKey>>();
 function importPrivateKey(jwkText: string): Promise<CryptoKey> {
@@ -28,6 +29,7 @@ function importPrivateKey(jwkText: string): Promise<CryptoKey> {
   return key;
 }
 
+// Claim order (and so the signed bytes) is guaranteed only when the claims come from ticketClaims.
 export async function signTicket(claims: TicketClaims, privateKeyJwk: string): Promise<string> {
   const encode = (value: unknown) => base64UrlEncode(new TextEncoder().encode(JSON.stringify(value)));
   const signingInput = `${encode({ alg: 'EdDSA', typ: 'JWT' })}.${encode(claims)}`;

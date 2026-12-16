@@ -28,9 +28,13 @@ export function base64UrlEncode(bytes: Uint8Array): string {
 export function base64UrlDecode(text: string): Uint8Array {
   if (!BASE64URL.test(text) || text.length % 4 === 1) throw new Error('not base64url');
   const binary = atob(text.replace(/-/g, '+').replace(/_/g, '/'));
-  return Uint8Array.from(binary, (char) => char.charCodeAt(0));
+  const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+  // atob ignores unused trailing bits, so several spellings decode alike; only the one canonical spelling is accepted.
+  if (base64UrlEncode(bytes) !== text) throw new Error('not canonical base64url');
+  return bytes;
 }
 
+// The key text must only ever come from configuration, never from a request.
 // Imported keys are kept so a busy game does not parse the same JWK on every request.
 const keyCache = new Map<string, Promise<CryptoKey>>();
 function importPublicKey(jwkText: string): Promise<CryptoKey> {

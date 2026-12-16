@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import devKey from './dev-ticket-key.json';
 import vector from '../shared/ticket-vector.json';
-import { TICKET_ISSUER, base64UrlEncode, verifyTicket } from '../shared/ticket-verify';
+import { TICKET_ISSUER, base64UrlDecode, base64UrlEncode, verifyTicket } from '../shared/ticket-verify';
 import { signTicket, ticketClaims } from '../worker/ticket-sign';
 
 const NOW = vector.now;
@@ -55,4 +55,36 @@ it('refuses validly signed tickets with the wrong issuer, wrong claim types or w
   const [, p, s] = (await signTicket(good, priv)).split('.');
   const wrongTyp = base64UrlEncode(new TextEncoder().encode('{"alg":"EdDSA","typ":"JOSE"}'));
   expect(await verifyTicket([wrongTyp, p, s].join('.'), pub, 'bingo', NOW)).toBeNull();
+});
+
+const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+const key = () => JSON.stringify(vector.publicKey);
+it('refuses a signature spelled with different unused trailing bits', async () => {
+  const [h, p, s] = vector.ticket.split('.');
+  // The last of the 86 characters carries only 2 real bits; the other 4 are ignored by a lenient decoder.
+  const last = ALPHABET.indexOf(s[s.length - 1]);
+  const twin = ALPHABET[(last & 0b110000) | ((last + 1) & 0b001111)];
+  expect(twin).not.toBe(s[s.length - 1]);
+  expect(await verifyTicket([h, p, s.slice(0, -1) + twin].join('.'), key(), 'bingo', NOW)).toBeNull();
+});
+it('refuses a flipped or truncated signature', async () => {
+  const [h, p, s] = vector.ticket.split('.');
+  const bytes = base64UrlDecode(s);
+  bytes[10] ^= 1;
+  expect(await verifyTicket([h, p, base64UrlEncode(bytes)].join('.'), key(), 'bingo', NOW)).toBeNull();
+  expect(await verifyTicket([h, p, base64UrlEncode(base64UrlDecode(s).slice(0, 63))].join('.'), key(), 'bingo', NOW)).toBeNull();
+});
+it('refuses a different but valid header text with the original signature', async () => {
+  const [, p, s] = vector.ticket.split('.');
+  const reordered = base64UrlEncode(new TextEncoder().encode('{"typ":"JWT","alg":"EdDSA"}'));
+  expect(await verifyTicket([reordered, p, s].join('.'), key(), 'bingo', NOW)).toBeNull();
+});
+it('accepts iat exactly at the skew limit and refuses one second later', async () => {
+  const priv = JSON.stringify(devKey.privateKey);
+  const pub = JSON.stringify(devKey.publicKey);
+  const now = 1800000300000;
+  const edge = { ...vector.claims, iat: now / 1000 + 60, exp: now / 1000 + 660 };
+  expect(await verifyTicket(await signTicket(edge as never, priv), pub, 'bingo', now)).toEqual(edge);
+  const late = { ...edge, iat: edge.iat + 1 };
+  expect(await verifyTicket(await signTicket(late as never, priv), pub, 'bingo', now)).toBeNull();
 });
