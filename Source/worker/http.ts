@@ -49,9 +49,10 @@ const FALLBACK_RETURN = '/account';
 // A return address is where we send a signed-in player, so it must stay on CodeOni. We parse it
 // and judge the parsed parts; the value we hand back is the parsed form, never the raw input.
 export function safeReturn(input: string | null, dev: boolean): string {
+  if (input !== null && input.length > 2048) return FALLBACK_RETURN;
   const url = parse(input);
   if (!url || url.username || url.password) return FALLBACK_RETURN;
-  const live = url.protocol === 'https:' && (url.hostname === 'codeoni.com' || url.hostname.endsWith('.codeoni.com'));
+  const live = url.protocol === 'https:' && url.port === '' && (url.hostname === 'codeoni.com' || url.hostname.endsWith('.codeoni.com'));
   const local = dev && url.protocol === 'http:' && isLocal(url);
   return live || local ? url.href : FALLBACK_RETURN;
 }
@@ -66,18 +67,24 @@ export function cookieName(url: URL, base: CookieBase): string {
 export function readCookie(request: Request, name: string): string | null {
   for (const part of (request.headers.get('Cookie') ?? '').split(';')) {
     const at = part.indexOf('=');
-    if (at > 0 && part.slice(0, at).trim() === name) return part.slice(at + 1).trim();
+    if (at > 0 && part.slice(0, at).trim() === name) return part.slice(at + 1).trim() || null;
   }
   return null;
 }
 
-export function setCookie(url: URL, base: CookieBase, value: string, maxAgeSeconds: number): string {
+function cookie(url: URL, base: CookieBase, value: string, maxAgeSeconds: number): string {
   const secure = url.protocol === 'https:' ? ' Secure;' : '';
   return `${cookieName(url, base)}=${value}; Path=/; Max-Age=${maxAgeSeconds}; HttpOnly;${secure} SameSite=Lax`;
 }
 
+// Values are always hex made by this service; refusing anything else stops attribute injection via ';'.
+export function setCookie(url: URL, base: CookieBase, value: string, maxAgeSeconds: number): string {
+  if (!/^[0-9a-f]+$/.test(value)) throw new Error('cookie value must be lowercase hex');
+  return cookie(url, base, value, maxAgeSeconds);
+}
+
 export function clearCookie(url: URL, base: CookieBase): string {
-  return setCookie(url, base, '', 0);
+  return cookie(url, base, '', 0);
 }
 
 // Sibling subdomains are same-site, so SameSite=Lax alone does not stop them posting here.
@@ -90,7 +97,7 @@ export function clientIp(request: Request): string {
 }
 
 export function pageHeaders(dev: boolean): Record<string, string> {
-  const local = dev ? ' http://localhost:* http://127.0.0.1:*' : '';
+  const local = dev ? ' http://localhost:* http://127.0.0.1:* http://[::1]:*' : '';
   return {
     'Content-Type': 'text/html; charset=utf-8',
     'Content-Security-Policy': `default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com${local}; frame-ancestors 'none'; base-uri 'none'`,

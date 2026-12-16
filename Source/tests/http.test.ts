@@ -64,6 +64,7 @@ it('reads a missing or empty cookie as null, and keeps values containing =', () 
   const live = new URL('https://accounts.codeoni.com/');
   expect(readCookie(new Request(live), 'x')).toBeNull();
   expect(readCookie(new Request(live, { headers: { Cookie: 'a=1' } }), 'x')).toBeNull();
+  expect(readCookie(new Request(live, { headers: { Cookie: 'x=; y=1' } }), 'x')).toBeNull();
   expect(readCookie(new Request(live, { headers: { Cookie: 'xa=1; x=a=b' } }), 'x')).toBe('a=b');
 });
 it('accepts a form post only from its own origin', () => {
@@ -77,10 +78,21 @@ it('reads the client address from Cloudflare, else "local"', () => {
   expect(clientIp(new Request('https://a/', { headers: { 'CF-Connecting-IP': '1.2.3.4' } }))).toBe('1.2.3.4');
   expect(clientIp(new Request('https://a/'))).toBe('local');
 });
+it('refuses a cookie value that is not lowercase hex', () => {
+  const live = new URL('https://accounts.codeoni.com/');
+  expect(() => setCookie(live, 'session', 'abc; Domain=evil.example', 10)).toThrow();
+  expect(() => setCookie(live, 'session', '', 10)).toThrow();
+});
+it('refuses return addresses with a port, or very long ones, unless local in development', () => {
+  expect(safeReturn('https://codeoni.com:8443/', false)).toBe('/account');
+  expect(safeReturn('https://bingo.codeoni.com:443/x', false)).toBe('https://bingo.codeoni.com/x');
+  expect(safeReturn('http://localhost:9999/x', true)).toBe('http://localhost:9999/x');
+  expect(safeReturn('https://codeoni.com/' + 'a'.repeat(2048), false)).toBe('/account');
+});
 it('lets a form send the player back to a game subdomain', () =>
   expect(pageHeaders(false)['Content-Security-Policy']).toContain("form-action 'self' https://codeoni.com https://*.codeoni.com;"));
 it('adds local form targets only in development', () => {
-  expect(pageHeaders(true)['Content-Security-Policy']).toContain('https://*.codeoni.com http://localhost:* http://127.0.0.1:*;');
+  expect(pageHeaders(true)['Content-Security-Policy']).toContain('https://*.codeoni.com http://localhost:* http://127.0.0.1:* http://[::1]:*;');
   expect(pageHeaders(false)['Content-Security-Policy']).not.toContain('localhost');
   const h = pageHeaders(false);
   expect(h['Content-Type']).toBe('text/html; charset=utf-8');
