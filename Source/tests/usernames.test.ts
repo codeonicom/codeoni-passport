@@ -9,7 +9,7 @@ import { T, call, fullAccount, signedInCookie } from './helpers';
 
 const NOT_AVAILABLE = 'That username is not available.';
 const form = (fields: Record<string, string>) => new URLSearchParams(fields);
-const post = (fields: Record<string, string>, cookie?: string, origin = 'https://accounts.codeoni.com') =>
+const post = (fields: Record<string, string>, cookie?: string, origin = 'https://passport.codeoni.com') =>
   call('/choose-username', { method: 'POST', body: form(fields), headers: { Origin: origin }, cookie });
 
 it('accepts 3 to 20 of a-z, 0-9 and _, lowercased', () => {
@@ -90,7 +90,7 @@ it('lets a database error other than a taken name through', async () => {
 });
 it('turns back an unreadable form with a 400 page', async () => {
   const cookie = await signedInCookie();
-  const wrongType = await call('/choose-username', { method: 'POST', body: 'handle=cat', headers: { Origin: 'https://accounts.codeoni.com', 'Content-Type': 'text/plain' }, cookie });
+  const wrongType = await call('/choose-username', { method: 'POST', body: 'handle=cat', headers: { Origin: 'https://passport.codeoni.com', 'Content-Type': 'text/plain' }, cookie });
   expect(wrongType.status).toBe(400);
   expect(wrongType.headers.get('Content-Type')).toContain('text/html');
   expect((await post({ handle: 'a'.repeat(5000) }, cookie)).status).toBe(400);

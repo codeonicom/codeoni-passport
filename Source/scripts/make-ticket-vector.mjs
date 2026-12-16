@@ -7,7 +7,7 @@ const b64url = (bytes) => Buffer.from(bytes).toString('base64url');
 const key = JSON.parse(readFileSync(new URL('../tests/dev-ticket-key.json', import.meta.url), 'utf8'));
 
 const claims = {
-  iss: 'https://accounts.codeoni.com',
+  iss: 'https://passport.codeoni.com',
   aud: 'bingo',
   sub: 'test-account',
   kind: 'full',

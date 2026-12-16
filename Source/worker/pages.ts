@@ -9,9 +9,9 @@ export function escapeHtml(text: string): string {
 export function page(title: string, body: string, dev: boolean, status = 200): Response {
   const html = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escapeHtml(title)} - CodeOni accounts</title>
+<title>${escapeHtml(title)} - CodeOni Passport</title>
 <style>body{font-family:system-ui,sans-serif;max-width:26rem;margin:3rem auto;padding:0 1rem;line-height:1.5}input{font:inherit;padding:.4rem;width:100%;box-sizing:border-box;margin:.25rem 0 .75rem}button{font:inherit;padding:.4rem 1rem}.problem{color:#b00020}</style>
-</head><body><h1>CodeOni accounts</h1>
+</head><body><h1>CodeOni Passport</h1>
 ${body}
 </body></html>`;
   return new Response(html, { status, headers: pageHeaders(dev) });

@@ -37,7 +37,7 @@ it('recognises local hosts', () => {
 });
 it('is in development mode only when asked and local', () => {
   expect(isDevMode({ DEV_MODE: 'yes' }, new URL('http://127.0.0.1:8789/'))).toBe(true);
-  expect(isDevMode({ DEV_MODE: 'yes' }, new URL('https://accounts.codeoni.com/'))).toBe(false);
+  expect(isDevMode({ DEV_MODE: 'yes' }, new URL('https://passport.codeoni.com/'))).toBe(false);
   expect(isDevMode({}, new URL('http://localhost:8789/'))).toBe(false);
 });
 it('answers cross-origin calls with credentials for that one origin', () => {
@@ -51,32 +51,32 @@ it('answers cross-origin calls with credentials for that one origin', () => {
   });
 });
 it('names and flags cookies by scheme', () => {
-  const live = new URL('https://accounts.codeoni.com/');
+  const live = new URL('https://passport.codeoni.com/');
   expect(setCookie(live, 'session', 'abc', 34560000)).toBe('__Host-session=abc; Path=/; Max-Age=34560000; HttpOnly; Secure; SameSite=Lax');
   expect(setCookie(new URL('http://127.0.0.1:8789/'), 'session', 'abc', 10)).toBe('dev-session=abc; Path=/; Max-Age=10; HttpOnly; SameSite=Lax');
   expect(readCookie(new Request(live, { headers: { Cookie: 'a=1; __Host-session=abc' } }), '__Host-session')).toBe('abc');
 });
 it('names oauth cookies and clears cookies', () => {
-  expect(cookieName(new URL('https://accounts.codeoni.com/'), 'oauth')).toBe('__Host-oauth');
+  expect(cookieName(new URL('https://passport.codeoni.com/'), 'oauth')).toBe('__Host-oauth');
   expect(cookieName(new URL('http://localhost:8789/'), 'oauth')).toBe('dev-oauth');
-  expect(clearCookie(new URL('https://accounts.codeoni.com/'), 'session')).toBe('__Host-session=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax');
+  expect(clearCookie(new URL('https://passport.codeoni.com/'), 'session')).toBe('__Host-session=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax');
 });
 it('reads a missing or empty cookie as null, and keeps values containing =', () => {
-  const live = new URL('https://accounts.codeoni.com/');
+  const live = new URL('https://passport.codeoni.com/');
   expect(readCookie(new Request(live), 'x')).toBeNull();
   expect(readCookie(new Request(live, { headers: { Cookie: 'a=1' } }), 'x')).toBeNull();
   expect(readCookie(new Request(live, { headers: { Cookie: 'x=; y=1' } }), 'x')).toBeNull();
   expect(readCookie(new Request(live, { headers: { Cookie: 'xa=1; x=a=b' } }), 'x')).toBe('a=b');
 });
 it('accepts a form post only from its own origin', () => {
-  const post = (origin: string | null) => new Request('https://accounts.codeoni.com/sign-out', { method: 'POST', headers: origin ? { Origin: origin } : {} });
-  expect(formPostAllowed(post('https://accounts.codeoni.com'))).toBe(true);
+  const post = (origin: string | null) => new Request('https://passport.codeoni.com/sign-out', { method: 'POST', headers: origin ? { Origin: origin } : {} });
+  expect(formPostAllowed(post('https://passport.codeoni.com'))).toBe(true);
   expect(formPostAllowed(post('https://bingo.codeoni.com'))).toBe(false);
   expect(formPostAllowed(post(null))).toBe(false);
-  expect(formPostAllowed(new Request('https://accounts.codeoni.com/x', { headers: { Origin: 'https://accounts.codeoni.com' } }))).toBe(false);
+  expect(formPostAllowed(new Request('https://passport.codeoni.com/x', { headers: { Origin: 'https://passport.codeoni.com' } }))).toBe(false);
 });
 it('accepts the browser\'s own same-origin form post when Origin is absent or null', () => {
-  const own = 'https://accounts.codeoni.com';
+  const own = 'https://passport.codeoni.com';
   const post = (headers: Record<string, string>) => new Request(own + '/sign-out', { method: 'POST', headers });
   expect(formPostAllowed(post({ Origin: 'null', 'Sec-Fetch-Site': 'same-origin' }))).toBe(true);
   expect(formPostAllowed(post({ 'Sec-Fetch-Site': 'same-origin' }))).toBe(true);
@@ -94,7 +94,7 @@ it('reads the client address from Cloudflare, else "local"', () => {
   expect(clientIp(new Request('https://a/'))).toBe('local');
 });
 it('refuses a cookie value that is not lowercase hex', () => {
-  const live = new URL('https://accounts.codeoni.com/');
+  const live = new URL('https://passport.codeoni.com/');
   expect(() => setCookie(live, 'session', 'abc; Domain=evil.example', 10)).toThrow();
   expect(() => setCookie(live, 'session', '', 10)).toThrow();
 });

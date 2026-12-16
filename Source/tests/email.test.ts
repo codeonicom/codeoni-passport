@@ -12,7 +12,7 @@ const sent: MailMessage[] = [];
 const sender: Deps['sendEmail'] = async (_env, message) => {
   sent.push(message);
 };
-const ORIGIN = { Origin: 'https://accounts.codeoni.com' };
+const ORIGIN = { Origin: 'https://passport.codeoni.com' };
 const ask = (email: string, ip: string, deps: Partial<Deps> = { sendEmail: sender }) =>
   call('/auth/email', { method: 'POST', body: new URLSearchParams({ email, return: 'https://bingo.codeoni.com/' }), headers: { ...ORIGIN, 'CF-Connecting-IP': ip } }, deps);
 
@@ -20,7 +20,7 @@ afterEach(() => vi.restoreAllMocks());
 
 it('sends one email with a link that signs in once', async () => {
   const form = new URLSearchParams({ email: 'Link@Example.com', return: 'https://bingo.codeoni.com/' });
-  const asked = await call('/auth/email', { method: 'POST', body: form, headers: { Origin: 'https://accounts.codeoni.com' } }, { sendEmail: sender });
+  const asked = await call('/auth/email', { method: 'POST', body: form, headers: { Origin: 'https://passport.codeoni.com' } }, { sendEmail: sender });
   expect(asked.status).toBe(200);
   const mail = sent.at(-1)!;
   expect(mail).toMatchObject({ to: 'link@example.com', subject: 'Sign in to CodeOni' });
@@ -32,7 +32,7 @@ it('sends one email with a link that signs in once', async () => {
   const confirm = () =>
     call('/auth/email/confirm', {
       method: 'POST',
-      headers: { Origin: 'https://accounts.codeoni.com' },
+      headers: { Origin: 'https://passport.codeoni.com' },
       body: new URLSearchParams({ token: link.searchParams.get('token')!, return: link.searchParams.get('return')! }),
     });
   const first = await confirm();
@@ -85,7 +85,7 @@ it('hands Cloudflare the sender, the recipient and both bodies, and refuses with
       return { messageId: 'm1' };
     },
   };
-  const message = magicLinkMessage('a@example.com', 'https://accounts.codeoni.com/auth/email/confirm?token=ab');
+  const message = magicLinkMessage('a@example.com', 'https://passport.codeoni.com/auth/email/confirm?token=ab');
   await sendWithCloudflare({ ...env, EMAIL }, message);
   expect(seen).toEqual([{ from: { email: env.MAIL_FROM, name: 'CodeOni' }, ...message }]);
   await expect(sendWithCloudflare({ ...env, EMAIL: undefined }, message)).rejects.toThrow();
@@ -120,7 +120,7 @@ it('signs in without email only in development mode', async () => {
   const dev = await call('/auth/dev', { base: 'http://127.0.0.1:8789', method: 'POST', headers: { Origin: 'http://127.0.0.1:8789' }, body: form });
   expect(dev.status).toBe(303);
   expect(dev.headers.get('Set-Cookie')).toMatch(/^dev-session=/);
-  expect((await call('/auth/dev', { method: 'POST', headers: { Origin: 'https://accounts.codeoni.com' }, body: form })).status).toBe(404);
+  expect((await call('/auth/dev', { method: 'POST', headers: { Origin: 'https://passport.codeoni.com' }, body: form })).status).toBe(404);
 });
 it('refuses a bad address, a foreign origin and an unreadable form', async () => {
   expect((await ask('nope', '10.0.7.1')).status).toBe(400);
@@ -203,7 +203,7 @@ it('logs only the name of an error with no code', async () => {
 it('builds the link from the fixed address outside development mode, and the request origin in it', async () => {
   const base = 'https://preview.example.workers.dev';
   await call('/auth/email', { base, method: 'POST', headers: { Origin: base, 'CF-Connecting-IP': '10.0.8.1' }, body: new URLSearchParams({ email: 'origin@example.com' }) }, { sendEmail: sender });
-  expect(sent.at(-1)!.text).toContain('https://accounts.codeoni.com/auth/email/confirm?token=');
+  expect(sent.at(-1)!.text).toContain('https://passport.codeoni.com/auth/email/confirm?token=');
   const log = vi.spyOn(console, 'log').mockImplementation(() => {});
   const dev = 'http://127.0.0.1:8789';
   await call('/auth/email', { base: dev, method: 'POST', headers: { Origin: dev, 'CF-Connecting-IP': '10.0.8.2' }, body: new URLSearchParams({ email: 'origin2@example.com' }) });

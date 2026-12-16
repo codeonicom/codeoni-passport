@@ -10,9 +10,9 @@
     "x": "xFnJzPduavLnTik0tz0dENtX0hOh7aZEJzWDmxrZaeY"
   },
   "now": 1800000300000,
-  "ticket": "eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2FjY291bnRzLmNvZGVvbmkuY29tIiwiYXVkIjoiYmluZ28iLCJzdWIiOiJ0ZXN0LWFjY291bnQiLCJraW5kIjoiZnVsbCIsIm5hbWUiOiJUZXN0IFBsYXllciIsImhhbmRsZSI6InRlc3RfcGxheWVyIiwiaWF0IjoxODAwMDAwMDAwLCJleHAiOjE4MDAwMDA2MDAsIm1lcmdlZF9mcm9tIjoidGVzdC1ndWVzdCJ9.B5NO8XqJJH7O0Da4pfIX6qsXzrf-WOaHUGqSaZd3lKb17im3fV5HV8NdQwDKzvuIycxk2s9XpKhSmMK-ZF-LDw",
+  "ticket": "eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL3Bhc3Nwb3J0LmNvZGVvbmkuY29tIiwiYXVkIjoiYmluZ28iLCJzdWIiOiJ0ZXN0LWFjY291bnQiLCJraW5kIjoiZnVsbCIsIm5hbWUiOiJUZXN0IFBsYXllciIsImhhbmRsZSI6InRlc3RfcGxheWVyIiwiaWF0IjoxODAwMDAwMDAwLCJleHAiOjE4MDAwMDA2MDAsIm1lcmdlZF9mcm9tIjoidGVzdC1ndWVzdCJ9.mf22eSvDbkBHk7xCCOznmi_q4wC2GP8TYF1W_xjh7ZsbJwNmcRwIMpl3yoBm5J15EIqgkh3c9WI7Kz4oRLkJDQ",
   "claims": {
-    "iss": "https://accounts.codeoni.com",
+    "iss": "https://passport.codeoni.com",
     "aud": "bingo",
     "sub": "test-account",
     "kind": "full",

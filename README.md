@@ -1,4 +1,4 @@
-# Accounts
+# CodeOni Passport
 
 One CodeOni account for every game on [codeoni.com](https://codeoni.com).
 
@@ -29,14 +29,14 @@ cd Source
 npm install
 cd ..
 cp .dev.vars.example .dev.vars
-npx wrangler d1 migrations apply accounts --local
+npx wrangler d1 migrations apply codeonipassport --local
 npx wrangler dev --port 8789 --local-upstream 127.0.0.1:8789
 ```
 
 Then open http://127.0.0.1:8789/sign-in. In development mode the page has a "sign in without email" form, and an emailed link is printed in the terminal instead of sent.
 
 - `.dev.vars` is not committed. The copy holds a development signing key that is public on purpose. Outside development mode the service refuses to sign with it, and games can refuse a public key whose `x` is `DEV_TICKET_KEY_X` (in `Source/shared/ticket-verify.ts`).
-- `--local-upstream` is needed. Without it Wrangler tells the Worker its host is `accounts.codeoni.com` (from the route in `wrangler.jsonc`), and development mode, which needs a local host, stays off.
+- `--local-upstream` is needed. Without it Wrangler tells the Worker its host is `passport.codeoni.com` (from the route in `wrangler.jsonc`), and development mode, which needs a local host, stays off.
 - The `--local` migration command and `wrangler dev` use a local database in `.wrangler/`, never the live one. Never add `--remote` to either.
 
 ## Tests
@@ -63,13 +63,13 @@ It ends with `All checks passed.`, and can be run again against the same local d
 
 Not done yet. These steps are the owner's, and nothing in this repository does them:
 
-1. Create the D1 database (`npx wrangler d1 create accounts`) and paste its id into `wrangler.jsonc`.
-2. Apply the migrations to it (`npx wrangler d1 migrations apply accounts --remote`).
+1. Create the D1 database (`npx wrangler d1 create codeonipassport`) and paste its id into `wrangler.jsonc`.
+2. Apply the migrations to it (`npx wrangler d1 migrations apply codeonipassport --remote`).
 3. Make a signing key with `node Source/scripts/make-ticket-key.mjs`. Set the private half as the secret `TICKET_PRIVATE_KEY` (`npx wrangler secret put TICKET_PRIVATE_KEY`). The public half goes into each game's settings.
-4. For Google sign-in, make an OAuth client in Google Cloud with the redirect `https://accounts.codeoni.com/auth/google/callback`, put its id in `GOOGLE_CLIENT_ID` in `wrangler.jsonc`, and set the secret `GOOGLE_CLIENT_SECRET`. Without an id the Google link does not show.
+4. For Google sign-in, make an OAuth client in Google Cloud with the redirect `https://passport.codeoni.com/auth/google/callback`, put its id in `GOOGLE_CLIENT_ID` in `wrangler.jsonc`, and set the secret `GOOGLE_CLIENT_SECRET`. Without an id the Google link does not show.
 5. For emailed links, put `codeoni.com` on Cloudflare Email Service so `sign-in@codeoni.com` can send. Sending needs the Workers Paid plan.
-6. `npx wrangler deploy`. The service answers only on `accounts.codeoni.com` (no workers.dev or preview address).
-7. In the Cloudflare dashboard, add a rate-limiting rule for POST requests to `accounts.codeoni.com`, as a second layer in front of the limits in the code.
+6. `npx wrangler deploy`. The service answers only on `passport.codeoni.com` (no workers.dev or preview address).
+7. In the Cloudflare dashboard, add a rate-limiting rule for POST requests to `passport.codeoni.com`, as a second layer in front of the limits in the code.
 
 ## What it keeps
 

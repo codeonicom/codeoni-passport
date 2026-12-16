@@ -2,11 +2,11 @@
 // asking for tickets, becoming a guest, signing in (an upgrade, then a merge), a username,
 // the data download, signing out and deleting the account.
 //
-//   npx wrangler d1 migrations apply accounts --local   (in the repo's top folder, once)
+//   npx wrangler d1 migrations apply codeonipassport --local   (in the repo's top folder, once)
 //   npx wrangler dev --port 8789 --local-upstream 127.0.0.1:8789   (in the repo's top folder; needs .dev.vars)
 //
 // --local-upstream matters: without it wrangler hands the Worker the host of the route in wrangler.jsonc
-// (accounts.codeoni.com), and development mode, which needs a local host, stays off.
+// (passport.codeoni.com), and development mode, which needs a local host, stays off.
 //   node tests/accounts.live.mjs                        (in Source; add an address to test another copy)
 //
 // Sign-in uses the development form (POST /auth/dev), so no email is needed. The email and username
@@ -69,7 +69,7 @@ async function verify(text) {
   const key = await crypto.subtle.importKey('jwk', publicKey, { name: 'Ed25519' }, false, ['verify']);
   assert.ok(await crypto.subtle.verify({ name: 'Ed25519' }, key, base64Url(signature), new TextEncoder().encode(`${header}.${payload}`)), 'the signature');
   const claims = JSON.parse(new TextDecoder().decode(base64Url(payload)));
-  assert.equal(claims.iss, 'https://accounts.codeoni.com');
+  assert.equal(claims.iss, 'https://passport.codeoni.com');
   assert.equal(claims.aud, 'bingo');
   assert.equal(claims.exp, claims.iat + 600);
   return claims;

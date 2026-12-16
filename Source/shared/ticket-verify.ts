@@ -1,9 +1,9 @@
 // Copied verbatim into every CodeOni game. Change it here first, then copy; `ticket-vector.json` must still pass in both places.
 // It imports nothing, so it runs unchanged in Workers and Node 22.
 
-export const TICKET_ISSUER = 'https://accounts.codeoni.com';
+export const TICKET_ISSUER = 'https://passport.codeoni.com';
 
-// The public half (`x`) of the dev signing key committed in the accounts repo (Source/tests/dev-ticket-key.json).
+// The public half (`x`) of the dev signing key committed in the codeonipassport repo (Source/tests/dev-ticket-key.json).
 // Its private half is public, so anyone can forge tickets with it: the service refuses to sign with it outside
 // development mode, and a game should refuse to trust a public key whose `x` equals this.
 export const DEV_TICKET_KEY_X = 'xFnJzPduavLnTik0tz0dENtX0hOh7aZEJzWDmxrZaeY';

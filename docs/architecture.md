@@ -1,4 +1,4 @@
-# How the accounts service works
+# How CodeOni Passport works
 
 This is a walk through the service, from a player's first game to deleting their account, naming the file that does each step. All paths are under `Source/worker/` unless they say otherwise.
 
@@ -39,7 +39,7 @@ A ticket is a compact JWT: three base64url parts joined by dots. Its header is a
 
 | Claim | Meaning |
 |---|---|
-| `iss` | Always `https://accounts.codeoni.com`. |
+| `iss` | Always `https://passport.codeoni.com`. |
 | `aud` | The game it is for, such as `bingo`. A ticket for one game is no use in another. |
 | `sub` | The account id. |
 | `kind` | `guest` or `full`. |
@@ -101,7 +101,7 @@ Development mode is on only when `DEV_MODE` is `yes` **and** the host is `localh
 
 Local runs use a local database, so they never touch the live one. A key pair for signing tickets is committed in `Source/tests/dev-ticket-key.json`, and its private half is in `.dev.vars.example`. Live never trusts it: the live private key is a secret set by the owner, and outside development mode the ticket route refuses to sign when the key's public `x` equals `DEV_TICKET_KEY_X` (exported from `ticket-verify.ts`, so a game can refuse that key too).
 
-One catch: `wrangler dev` gives the Worker the host of the route in `wrangler.jsonc` (`accounts.codeoni.com`) unless told otherwise, and development mode would then stay off. Run it with `--local-upstream 127.0.0.1:8789`, as the README says.
+One catch: `wrangler dev` gives the Worker the host of the route in `wrangler.jsonc` (`passport.codeoni.com`) unless told otherwise, and development mode would then stay off. Run it with `--local-upstream 127.0.0.1:8789`, as the README says.
 
 ## Limits
 

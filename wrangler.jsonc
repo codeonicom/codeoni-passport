@@ -1,9 +1,9 @@
 {
-  "name": "accounts",
+  "name": "codeonipassport",
   "main": "Source/worker/index.ts",
   "compatibility_date": "2026-06-01",
   // The service lives only on its own domain. A workers.dev copy could never share the sign-in cookie with the games.
-  "routes": [{ "pattern": "accounts.codeoni.com", "custom_domain": true }],
+  "routes": [{ "pattern": "passport.codeoni.com", "custom_domain": true }],
   "workers_dev": false,
   // No per-version preview addresses either: a copy on workers.dev would run against the live database and secrets.
   "preview_urls": false,
@@ -11,7 +11,7 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "accounts",
+      "database_name": "codeonipassport",
       "database_id": "00000000-0000-0000-0000-000000000000",
       "migrations_dir": "Source/migrations"
     }

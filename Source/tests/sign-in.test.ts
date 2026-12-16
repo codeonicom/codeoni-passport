@@ -107,7 +107,7 @@ it('finishes a merge with a new session whose tickets name the guest', async () 
   const guestId = (await first.json<{ account: { id: string } }>()).account.id;
   const existing = await accountOf(email('m@example.com'));
 
-  const request = new Request('https://accounts.codeoni.com/auth/finish', { headers: { Cookie: guestCookie } });
+  const request = new Request('https://passport.codeoni.com/auth/finish', { headers: { Cookie: guestCookie } });
   const response = await finishSignIn(request, env, email('m@example.com'), 'https://bingo.codeoni.com/', T);
   expect(response.status).toBe(303);
   expect(response.headers.get('Location')).toBe('/choose-username?return=https%3A%2F%2Fbingo.codeoni.com%2F');
@@ -122,14 +122,14 @@ it('finishes a merge with a new session whose tickets name the guest', async () 
 it('sends an account that has a username straight to where it was going', async () => {
   const account = await accountOf(email('handled@example.com'));
   await env.DB.prepare("UPDATE accounts SET handle = 'handled' WHERE id = ?").bind(account.id).run();
-  const response = await finishSignIn(new Request('https://accounts.codeoni.com/x'), env, email('handled@example.com'), 'https://bingo.codeoni.com/play', T);
+  const response = await finishSignIn(new Request('https://passport.codeoni.com/x'), env, email('handled@example.com'), 'https://bingo.codeoni.com/play', T);
   expect(response.status).toBe(303);
   expect(response.headers.get('Location')).toBe('https://bingo.codeoni.com/play');
 });
 it('answers 403 with no cookie for a banned account', async () => {
   const account = await accountOf(email('ban4@example.com'));
   await env.DB.prepare("UPDATE accounts SET status = 'banned' WHERE id = ?").bind(account.id).run();
-  const response = await finishSignIn(new Request('https://accounts.codeoni.com/x'), env, email('ban4@example.com'), '/account', T);
+  const response = await finishSignIn(new Request('https://passport.codeoni.com/x'), env, email('ban4@example.com'), '/account', T);
   expect(response.status).toBe(403);
   expect(response.headers.get('Set-Cookie')).toBeNull();
 });

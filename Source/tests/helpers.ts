@@ -9,7 +9,7 @@ export const T = 1_800_000_000_000;
 // Runs a request through the real router with the test database. The default fetch and sendEmail throw,
 // so a test that reaches the network or sends mail without injecting one fails loudly.
 export function call(path: string, init: RequestInit & { cookie?: string; base?: string; env?: Partial<typeof env> } = {}, deps: Partial<Deps> = {}): Promise<Response> {
-  const { cookie, base = 'https://accounts.codeoni.com', env: envOverride, ...rest } = init;
+  const { cookie, base = 'https://passport.codeoni.com', env: envOverride, ...rest } = init;
   const headers = new Headers(rest.headers);
   if (cookie) headers.set('Cookie', cookie);
   const handler = makeHandler({

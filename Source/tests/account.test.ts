@@ -6,7 +6,7 @@ import { createSession } from '../worker/sessions';
 import { setHandle } from '../worker/usernames';
 import { T, call, fullAccount } from './helpers';
 
-const OWN = 'https://accounts.codeoni.com';
+const OWN = 'https://passport.codeoni.com';
 const GAME = 'https://bingo.codeoni.com';
 const form = (fields: Record<string, string>) => new URLSearchParams(fields);
 const post = (path: string, fields: Record<string, string>, cookie?: string, origin = OWN) =>

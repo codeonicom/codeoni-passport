@@ -30,7 +30,7 @@ it('sends the player to Google with PKCE and remembers where to come back to', a
   expect(response.status).toBe(302);
   const to = new URL(response.headers.get('Location')!);
   expect(to.origin + to.pathname).toBe(GOOGLE_AUTH);
-  expect(Object.fromEntries(to.searchParams)).toMatchObject({ client_id: 'client-1', redirect_uri: 'https://accounts.codeoni.com/auth/google/callback', response_type: 'code', scope: 'openid email profile', code_challenge_method: 'S256' });
+  expect(Object.fromEntries(to.searchParams)).toMatchObject({ client_id: 'client-1', redirect_uri: 'https://passport.codeoni.com/auth/google/callback', response_type: 'code', scope: 'openid email profile', code_challenge_method: 'S256' });
   expect(response.headers.get('Set-Cookie')).toMatch(/^__Host-oauth=.+; Max-Age=600;/);
 });
 
@@ -50,7 +50,7 @@ it('signs in on the way back and sends the player on', async () => {
   expect(form.get('code')).toBe('c1');
   expect(form.get('client_secret')).toBe('secret-1');
   expect(form.get('grant_type')).toBe('authorization_code');
-  expect(form.get('redirect_uri')).toBe('https://accounts.codeoni.com/auth/google/callback');
+  expect(form.get('redirect_uri')).toBe('https://passport.codeoni.com/auth/google/callback');
   expect(await pkceChallenge(form.get('code_verifier')!)).toBe(challenge);
 });
 
