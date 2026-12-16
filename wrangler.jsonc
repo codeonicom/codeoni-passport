@@ -1,0 +1,22 @@
+{
+  "name": "accounts",
+  "main": "Source/worker/index.ts",
+  "compatibility_date": "2026-06-01",
+  // The service lives only on its own domain. A workers.dev copy could never share the sign-in cookie with the games.
+  "routes": [{ "pattern": "accounts.codeoni.com", "custom_domain": true }],
+  "workers_dev": false,
+  // Where players, sign-ins and sessions are kept. The real id is pasted in at the first deploy; local runs ignore it.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "accounts",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "Source/migrations"
+    }
+  ],
+  // Plain settings that are safe to publish. Secrets (the signing key, Google and Resend keys) are set by the owner, never kept here.
+  "vars": {
+    "MAIL_FROM": "CodeOni <sign-in@mail.codeoni.com>",
+    "GOOGLE_CLIENT_ID": ""
+  }
+}
