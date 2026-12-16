@@ -11,5 +11,6 @@ it('wraps every page in the shared layout: wordmark, privacy link, no script', a
 it('tells a deleted account that its games stay as "Deleted player"', async () => {
   const text = await deletedPage(false).text();
   expect(text).toContain('Deleted player');
+  expect(text).toContain('Former guest');
   expect(text).toContain('90 days');
 });

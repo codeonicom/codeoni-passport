@@ -119,7 +119,7 @@ Forms are accepted only from the service's own pages, because a sibling subdomai
 
 ## The account page, and deleting
 
-`/account` shows the username, the display name, a download of everything kept about the person (`/account/data`, with no session tokens in it), sign-out, and delete. Deleting needs the word `delete` typed. It removes the account, its identities, its sessions and any sign-in links for its addresses, in one batch, and holds the username for 90 days. `/privacy` says what is kept. Deleting also writes a `forget` notice, so Bingo removes the person's name from its game records (opponents then see "Deleted player").
+`/account` shows the username, the display name, a download of everything kept about the person (`/account/data`, with no session tokens in it), sign-out, and delete. Deleting needs the word `delete` typed. It removes the account, its identities, its sessions and any sign-in links for its addresses, in one batch, and holds the username for 90 days. `/privacy` says what is kept. Deleting also writes a `forget` notice, so Bingo removes the person's name from its game records (opponents then see "Deleted player", or "Former guest" for games played as a guest; Bingo keeps one record linking the old id to a replacement id that belongs to nobody, so repeating is safe, and no name stays).
 
 A guest's page can sign in or sign out, but cannot rename, download or delete.
 
@@ -127,9 +127,9 @@ A guest's page can sign in or sign out, but cannot rename, download or delete.
 
 Games keep their own records of games played. Passport tells Bingo (the `BINGO` service binding, entrypoint `Games`) about two changes: `mergeAccount(from, to)` when a guest joins an account, and `forgetAccount(id)` when an account is deleted or a guest lapses. The data download asks it `exportAccount(id)`.
 
-A change and its notice are written in **one D1 batch** (`game_notices`, `notices.ts`), so neither can happen without the other. The notice is sent after the reply (`ctx.waitUntil`), so a request never waits on Bingo. `deliverNotices` sends the oldest first and stops at the first failure, so a merge always goes before a later forget of the same account. A notice is removed only once Bingo has it; a failed one stays and is retried by the daily clean-up (and by the next data download, for merges). Bingo's calls are safe to repeat. A person's own action succeeds whether or not Bingo answers.
+A change and its notice are written in **one D1 batch** (`game_notices`, `notices.ts`), so neither can happen without the other. The notice is sent after the reply (`ctx.waitUntil`), so a request never waits on Bingo. `deliverNotices` sends the oldest first and stops at the first failure, so a merge always goes before a later forget of the same account. A notice is removed only once Bingo has it; a failed one stays and is retried by the daily clean-up (and, for merges into a person's own account, by that person's next data download). Bingo's calls are safe to repeat. A person's own action succeeds whether or not Bingo answers.
 
-The data download (`/account/data`) is the exception: it needs the games, so it first delivers waiting notices, then asks Bingo with an 8 second limit. If Bingo is absent, fails or is slow, the download is **refused** with a "try again in a minute" page (503) rather than given without the games.
+The data download (`/account/data`) is the exception: it needs the games, so it first delivers only that account's own waiting merge notices (oldest first), then asks Bingo for the games, all inside one 8 second limit. Other accounts' notices are not touched. If Bingo is absent, fails or is slow, or any of the account's merges is still waiting afterwards, the download is **refused** with a "try again in a minute" page (503) rather than given without the games.
 
 ## The daily clean-up
 

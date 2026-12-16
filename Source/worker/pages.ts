@@ -163,7 +163,7 @@ export function accountPage(opts: { account: AccountRow; returnTo: string; backT
   const alert = problem ? `<p class="problem" role="alert">${escapeHtml(problem)}</p>\n` : '';
   const signOut = postForm('/sign-out', returnTo, 'Sign out', 'ghost');
   const guest = `<h2>Your account</h2>
-${alert}${back}<p>You are playing as ${escapeHtml(account.display_name)}, a guest on this browser. Sign in to keep your games on any device.</p>
+${alert}${back}<p>You are playing as ${escapeHtml(account.display_name)}, a guest on this browser. Sign in to keep your games on any device. A guest not used for 3 months is removed.</p>
 <p><a class="btn" href="/sign-in?return=${encodeURIComponent(returnTo)}">Sign in</a></p>
 ${signOut}`;
   const full = `<h2>Your account</h2>
@@ -190,7 +190,7 @@ export function signOutPage(returnTo: string, dev: boolean): Response {
 }
 
 export function deletedPage(dev: boolean): Response {
-  return messagePage('Your account is deleted', 'Your account is deleted. Your games stay in other players\' histories as "Deleted player". Your username is held for 90 days so nobody can pose as you.', dev);
+  return messagePage('Your account is deleted', 'Your account is deleted. Your games stay in other players\' histories as "Deleted player", or "Former guest" for games you played as a guest. Your username is held for 90 days so nobody can pose as you.', dev);
 }
 
 export function privacyPage(dev: boolean): Response {
@@ -200,8 +200,9 @@ export function privacyPage(dev: boolean): Response {
 <p>Games keep a record of each game played with an account: when it was played, the type of game, how it ended, the numbers called, both boards, and the name you played under. Your stats are worked out from those records.</p>
 <p>The profile and stats of a signed-in account can be seen by other players. A guest's stats can be seen only by that guest.</p>
 <p>You can download your data, including your game records, or delete your account at any time from <a href="/account">your account page</a>. If the game records cannot be gathered at that moment, the download is not given at all, and you can try again in a minute.</p>
-<p>Deleting your account also removes your name from those game records. The games stay, and your opponents see "Deleted player". This usually happens straight away. If a game cannot be reached, we keep trying every day. Your username is held for 90 days.</p>
+<p>Deleting your account also removes your name from those game records. The games stay, and your opponents see "Deleted player", or "Former guest" for games you played as a guest. This usually happens straight away. If a game cannot be reached, we keep trying every day. Your username is held for 90 days.</p>
+<p>The games keep one record linking your old account id to a new id that belongs to nobody, so that repeating the removal is safe. That id has no name or email address attached.</p>
 <p>A guest account that has not been used for 3 months is removed, with its sessions. Its games stay, and your opponents see "Former guest". This check runs every day.</p>
-<p>To stop abuse we keep short-lived counts tied to a scrambled form of your network address or email address. They are removed after a day. Sign-in links are removed once they expire.</p>`;
+<p>To stop abuse we keep short-lived counts tied to a scrambled form of your network address or email address. They are removed within two days. Sign-in links are removed once they expire.</p>`;
   return page('Privacy', body, dev);
 }

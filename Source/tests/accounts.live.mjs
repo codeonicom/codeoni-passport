@@ -195,8 +195,9 @@ let guestB;
   step('deleting needs the word delete, and afterwards the browser has no ticket');
 }
 
-// --- deleting while no game can be told ---
-// Run without Bingo on 8788, the notice waits for the next try; the person's delete must still go through.
+// --- deleting never depends on a game answering ---
+// True whether or not Bingo is running on 8788: the delete, the reply and the cleared cookie must not depend on it. If Bingo
+// is down the notice waits for the next try; if it is up the notice is sent after the reply. The checks below hold either way.
 {
   const c = browser();
   const { reply } = await ticket(c, { create: true });
@@ -206,7 +207,7 @@ let guestB;
   assert.equal(response.status, 200);
   assert.match(await response.text(), /Deleted player/);
   assert.equal(c.cookie, null);
-  step('deleting works even when a game cannot be told at once');
+  step('deleting works whether or not a game can be told');
 }
 
 console.log('All checks passed.');
