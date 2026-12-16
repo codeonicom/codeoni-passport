@@ -3,6 +3,7 @@ import { deleteAccount, exportAccount, setDisplayName } from './accounts';
 import type { Env } from './env';
 import { clearCookie, cookieName, formPostAllowed, isDevMode, readBodyText, readCookie, safeReturn } from './http';
 import type { Deps } from './index';
+import { deliverNotices } from './notices';
 import { accountPage, deletedPage, messagePage, privacyPage, signOutPage } from './pages';
 import { endSession, findSession } from './sessions';
 
@@ -77,6 +78,7 @@ export async function accountRoute(request: Request, env: Env, deps: Deps): Prom
   // path === '/account/delete'
   if ((fields!.get('confirm') ?? '').trim().toLowerCase() !== 'delete') return view('Type the word delete to confirm.');
   await deleteAccount(env.DB, account.id, deps.now());
+  await deliverNotices(env);
   const response = deletedPage(dev);
   response.headers.append('Set-Cookie', clearCookie(url, 'session'));
   return response;

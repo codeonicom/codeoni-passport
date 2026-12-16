@@ -22,7 +22,7 @@ export function call(path: string, init: RequestInit & { cookie?: string; base?:
     },
     ...deps,
   });
-  return handler.fetch!(new Request(new URL(path, base), { ...rest, headers }) as never, { ...env, ...envOverride }, {} as never) as Promise<Response>;
+  return handler.fetch!(new Request(new URL(path, base), { ...rest, headers }) as never, { ...env, BINGO: undefined, ...envOverride }, {} as never) as Promise<Response>;
 }
 
 // The name=value pair to send back as a Cookie header.
