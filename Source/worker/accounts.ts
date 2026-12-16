@@ -12,11 +12,15 @@ export interface AccountRow {
 
 export const NAME_MAX_LENGTH = 20;
 
+// Display names reach other players' screens, so strip control characters (a newline could fake a chat line)
+// and cut by code point, not UTF-16 unit, so an emoji is never split into a broken half.
 export function cleanDisplayName(input: unknown): string {
-  const name = typeof input === 'string' ? input.trim().slice(0, NAME_MAX_LENGTH).trim() : '';
+  const text = typeof input === 'string' ? input.replace(/\p{Cc}/gu, '').trim() : '';
+  const name = [...text].slice(0, NAME_MAX_LENGTH).join('').trim();
   return name || 'Player';
 }
 
+// A guest is a real row from the start, so its history and stats can follow it if it later signs in.
 export async function createGuest(db: D1Database, name: unknown, now: number): Promise<AccountRow> {
   const account: AccountRow = {
     id: crypto.randomUUID(),

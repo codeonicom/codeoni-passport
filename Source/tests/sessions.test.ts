@@ -1,6 +1,6 @@
 import { env } from 'cloudflare:workers';
 import { expect, it } from 'vitest';
-import { createGuest, getAccount } from '../worker/accounts';
+import { cleanDisplayName, createGuest, getAccount } from '../worker/accounts';
 import { DAY, sha256Hex } from '../worker/limits';
 import { SESSION_DAYS, createSession, endSession, findSession, newSecret } from '../worker/sessions';
 
@@ -41,4 +41,31 @@ it('writes last_seen at most once a day', async () => {
   expect((await getAccount(env.DB, guest.id))!.last_seen).toBe(T);
   await findSession(env.DB, token, T + DAY);
   expect((await getAccount(env.DB, guest.id))!.last_seen).toBe(T + DAY);
+});
+it('writes the session row last_seen at most once a day', async () => {
+  const guest = await createGuest(env.DB, 'Ann', T);
+  const token = await createSession(env.DB, guest.id, T);
+  const stored = () => env.DB.prepare('SELECT last_seen FROM sessions WHERE account_id = ?').bind(guest.id).first('last_seen');
+  await findSession(env.DB, token, T + DAY - 1);
+  expect(await stored()).toBe(T);
+  await findSession(env.DB, token, T + DAY);
+  expect(await stored()).toBe(T + DAY);
+});
+it('refuses malformed or oversized tokens', async () => {
+  expect(await findSession(env.DB, 'not-a-token', T)).toBeNull();
+  expect(await findSession(env.DB, 'A'.repeat(64), T)).toBeNull();
+  expect(await findSession(env.DB, 'a'.repeat(1_000_000), T)).toBeNull();
+});
+it('removes control characters from display names', () => {
+  expect(cleanDisplayName('A\nB\tC')).toBe('ABC');
+  expect(cleanDisplayName('\n\t')).toBe('Player');
+});
+it('cuts display names by character, keeping an emoji whole', () => {
+  const name = 'a'.repeat(19) + '\u{1F600}';
+  expect(cleanDisplayName(name)).toBe(name);
+  expect([...cleanDisplayName(name + 'zzz')]).toHaveLength(20);
+});
+it('gives Player for a name that is not a string', () => {
+  expect(cleanDisplayName(42)).toBe('Player');
+  expect(cleanDisplayName(null)).toBe('Player');
 });

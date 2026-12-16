@@ -33,8 +33,10 @@ interface SessionRow {
   merged_from: string | null;
 }
 
+// Returns banned accounts too: the caller must check account.status.
 export async function findSession(db: D1Database, token: string | null, now: number): Promise<Session | null> {
-  if (!token) return null;
+  // A cookie is always 64 hex characters; anything else is refused before any hashing or query.
+  if (!token || !/^[0-9a-f]{64}$/.test(token)) return null;
   const tokenHash = await sha256Hex(token);
   const row = await db
     .prepare('SELECT account_id, expires, last_seen, merged_from FROM sessions WHERE token_hash = ?')
