@@ -103,6 +103,15 @@ let guestA;
   step('creating makes a guest, a cookie, and a ticket that checks out against the public key');
 }
 
+// --- a browser's own form post ---
+{
+  const post = (extra) =>
+    fetch(site + '/sign-out', { method: 'POST', redirect: 'manual', headers: { 'Content-Type': 'application/x-www-form-urlencoded', ...extra }, body: '' });
+  assert.notEqual((await post({ Origin: 'null', 'Sec-Fetch-Site': 'same-origin' })).status, 403);
+  assert.equal((await post({ Origin: 'null' })).status, 403);
+  step('a form post with Origin: null is accepted when the browser says same-origin, and refused without that');
+}
+
 // --- another site ---
 {
   const stranger = browser();

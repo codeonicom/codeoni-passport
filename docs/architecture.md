@@ -115,7 +115,7 @@ Counters are rows in `limits`, in fixed windows (a UTC hour or day), updated wit
 | Tickets per account | 120 an hour |
 | New guests per IP address | 20 an hour |
 
-Forms are accepted only from the service's own pages (the `Origin` must be this site), because a sibling subdomain is the same site to the browser and `SameSite=Lax` alone would let it post here. Bodies are capped at 4 KB while being read.
+Forms are accepted only from the service's own pages, because a sibling subdomain is the same site to the browser and `SameSite=Lax` alone would let it post here. The `Origin` must be this site; an absent or `null` `Origin` is accepted only when the browser itself sends `Sec-Fetch-Site: same-origin` (a page cannot set that header), and any other `Origin` is refused whatever `Sec-Fetch-Site` says. Pages send `Referrer-Policy: same-origin`, so no other site ever sees a sign-in link's address; `no-referrer` must not be used, because browsers then send `Origin: null` on the service's own form posts. Bodies are capped at 4 KB while being read.
 
 ## The account page, and deleting
 

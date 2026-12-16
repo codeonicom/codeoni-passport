@@ -75,6 +75,20 @@ it('accepts a form post only from its own origin', () => {
   expect(formPostAllowed(post(null))).toBe(false);
   expect(formPostAllowed(new Request('https://accounts.codeoni.com/x', { headers: { Origin: 'https://accounts.codeoni.com' } }))).toBe(false);
 });
+it('accepts the browser\'s own same-origin form post when Origin is absent or null', () => {
+  const own = 'https://accounts.codeoni.com';
+  const post = (headers: Record<string, string>) => new Request(own + '/sign-out', { method: 'POST', headers });
+  expect(formPostAllowed(post({ Origin: 'null', 'Sec-Fetch-Site': 'same-origin' }))).toBe(true);
+  expect(formPostAllowed(post({ 'Sec-Fetch-Site': 'same-origin' }))).toBe(true);
+  expect(formPostAllowed(post({ Origin: 'https://bingo.codeoni.com', 'Sec-Fetch-Site': 'same-origin' }))).toBe(false);
+  expect(formPostAllowed(post({ Origin: 'https://evil.example', 'Sec-Fetch-Site': 'same-origin' }))).toBe(false);
+  for (const site of [undefined, 'same-site', 'cross-site', 'none']) {
+    const extra: Record<string, string> = site ? { 'Sec-Fetch-Site': site } : {};
+    expect(formPostAllowed(post({ Origin: 'null', ...extra }))).toBe(false);
+    expect(formPostAllowed(post(extra))).toBe(false);
+  }
+  expect(formPostAllowed(post({ Origin: 'https://bingo.codeoni.com', 'Sec-Fetch-Site': 'cross-site' }))).toBe(false);
+});
 it('reads the client address from Cloudflare, else "local"', () => {
   expect(clientIp(new Request('https://a/', { headers: { 'CF-Connecting-IP': '1.2.3.4' } }))).toBe('1.2.3.4');
   expect(clientIp(new Request('https://a/'))).toBe('local');
@@ -97,7 +111,7 @@ it('adds local form targets only in development', () => {
   expect(pageHeaders(false)['Content-Security-Policy']).not.toContain('localhost');
   const h = pageHeaders(false);
   expect(h['Content-Type']).toBe('text/html; charset=utf-8');
-  expect(h['Referrer-Policy']).toBe('no-referrer');
+  expect(h['Referrer-Policy']).toBe('same-origin');
   expect(h['X-Content-Type-Options']).toBe('nosniff');
   expect(h['Content-Security-Policy']).toBe("default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'");
 });

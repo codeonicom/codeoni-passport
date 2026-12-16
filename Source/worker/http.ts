@@ -88,8 +88,15 @@ export function clearCookie(url: URL, base: CookieBase): string {
 }
 
 // Sibling subdomains are same-site, so SameSite=Lax alone does not stop them posting here.
+// The Origin must be this site. A browser may send no Origin, or the literal "null", on a form post that is
+// still same-origin (it does under a no-referrer policy); Sec-Fetch-Site is set by the browser itself and
+// cannot be set or forged by a page, so "same-origin" there stands in for the Origin. Any other Origin is
+// refused whatever Sec-Fetch-Site says.
 export function formPostAllowed(request: Request): boolean {
-  return request.method === 'POST' && request.headers.get('Origin') === new URL(request.url).origin;
+  if (request.method !== 'POST') return false;
+  const origin = request.headers.get('Origin');
+  if (origin === new URL(request.url).origin) return true;
+  return (origin === null || origin === 'null') && request.headers.get('Sec-Fetch-Site') === 'same-origin';
 }
 
 export function clientIp(request: Request): string {
@@ -117,8 +124,10 @@ export function pageHeaders(dev: boolean): Record<string, string> {
   return {
     'Content-Type': 'text/html; charset=utf-8',
     'Content-Security-Policy': `default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com${local}; frame-ancestors 'none'; base-uri 'none'`,
-    // A magic-link page must not leak its token in a Referer header.
-    'Referrer-Policy': 'no-referrer',
+    // A magic-link page must not leak its token in a Referer header: same-origin sends no referrer to any other
+    // site. Do not use no-referrer: browsers then send "Origin: null" on this site's own form posts, which
+    // would make every form fail the origin check.
+    'Referrer-Policy': 'same-origin',
     // Every page is for one person (a link's address, a signed-in line), so nothing may keep a copy.
     'Cache-Control': 'no-store',
     'X-Content-Type-Options': 'nosniff',

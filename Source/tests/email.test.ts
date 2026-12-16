@@ -129,6 +129,11 @@ it('refuses a bad address, a foreign origin and an unreadable form', async () =>
   const wrongType = await call('/auth/email', { method: 'POST', headers: { ...ORIGIN, 'Content-Type': 'text/plain' }, body: 'email=a@example.com' });
   expect(wrongType.status).toBe(400);
 });
+it('accepts a form from a browser that sends Origin: null only when it says same-origin', async () => {
+  const send = (site: string) => call('/auth/email', { method: 'POST', headers: { Origin: 'null', 'Sec-Fetch-Site': site, 'CF-Connecting-IP': '10.0.9.1' }, body: new URLSearchParams({ email: 'null-origin@example.com' }) }, { sendEmail: sender });
+  expect((await send('same-origin')).status).toBe(200);
+  expect((await send('cross-site')).status).toBe(403);
+});
 it('shows the sign-in page, with Google only when it is set up', async () => {
   const plain = await (await call('/sign-in?return=https://bingo.codeoni.com/')).text();
   expect(plain).toContain('action="/auth/email"');
