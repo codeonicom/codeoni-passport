@@ -12,12 +12,24 @@ const FALLBACK = '/account';
 const EXPORT_TIMEOUT = 8000;
 
 // The games live in Bingo. A download must be whole or not given, so any failure, absence or delay is a refusal.
+// First this account's own waiting merges go to Bingo (without them a merged guest's games would be missing), then the
+// export is asked for, all inside one time limit. Other accounts' notices are not touched here.
 async function gamesOf(env: Env, id: string, timeout: number): Promise<unknown[] | null> {
-  if (!env.BINGO) return null;
+  const bingo = env.BINGO;
+  if (!bingo) return null;
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     const games = await Promise.race([
-      env.BINGO.exportAccount(id),
+      (async () => {
+        const { results } = await env.DB.prepare("SELECT id, account_id FROM game_notices WHERE kind = 'merge' AND to_id = ? ORDER BY id").bind(id).all<{ id: number; account_id: string }>();
+        for (const notice of results) {
+          await bingo.mergeAccount(notice.account_id, id);
+          await env.DB.prepare('DELETE FROM game_notices WHERE id = ?').bind(notice.id).run();
+        }
+        const left = await env.DB.prepare("SELECT COUNT(*) AS n FROM game_notices WHERE kind = 'merge' AND to_id = ?").bind(id).first<number>('n');
+        if (left) throw new Error('merge waiting');
+        return bingo.exportAccount(id);
+      })(),
       new Promise<never>((_, reject) => {
         timer = setTimeout(() => reject(new Error('timeout')), timeout);
       }),
@@ -85,8 +97,6 @@ export async function accountRoute(request: Request, env: Env, deps: RouteDeps):
   if (!full) return path === '/account/delete' ? deleteRefused(dev) : plain('Forbidden.', 403);
 
   if (path === '/account/data') {
-    // A merge still waiting must reach Bingo first, or the games under the old guest id would be missing.
-    await deliverNotices(env);
     const games = await gamesOf(env, account.id, deps.exportTimeout ?? EXPORT_TIMEOUT);
     if (!games) return messagePage('Try again in a minute', 'We could not gather your games just now, so the download would be incomplete. Please try again in a minute.', dev, 503);
     const data = { ...(await exportAccount(env.DB, account.id, deps.now())), games };

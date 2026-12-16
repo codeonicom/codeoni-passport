@@ -120,6 +120,53 @@ it('refuses an incomplete download when Bingo cannot be reached, is absent or is
     expect(await response.text()).toContain('Try again in a minute');
   }
 });
+const addMerge = (from: string, to: string) => env.DB.prepare("INSERT INTO game_notices (kind, account_id, to_id, created) VALUES ('merge', ?, ?, ?)").bind(from, to, T).run();
+const waitingFor = (to: string) => env.DB.prepare("SELECT COUNT(*) AS n FROM game_notices WHERE kind = 'merge' AND to_id = ?").bind(to).first<number>('n');
+it('refuses the download when this account\'s merge call hangs, within the one time limit', async () => {
+  const mine = await signedIn('merge_hang');
+  await env.DB.exec('DELETE FROM game_notices');
+  await addMerge('g-old', mine.id);
+  const BINGO: GamesBinding = { ...noGames, mergeAccount: () => new Promise<void>(() => {}) };
+  const started = Date.now();
+  const response = await call('/account/data', { cookie: mine.cookie, env: { BINGO } }, { exportTimeout: 50 });
+  expect(response.status).toBe(503);
+  expect(Date.now() - started).toBeLessThan(1000);
+  expect(await waitingFor(mine.id)).toBe(1);
+});
+it('refuses the download and keeps the row when this account\'s merge fails', async () => {
+  const mine = await signedIn('merge_fail');
+  await env.DB.exec('DELETE FROM game_notices');
+  await addMerge('g-old', mine.id);
+  const BINGO: GamesBinding = {
+    ...noGames,
+    mergeAccount: async () => {
+      throw new Error('down');
+    },
+  };
+  expect((await call('/account/data', { cookie: mine.cookie, env: { BINGO } })).status).toBe(503);
+  expect(await waitingFor(mine.id)).toBe(1);
+  expect((await call('/account/data', { cookie: mine.cookie, env: { BINGO: undefined } })).status).toBe(503);
+});
+it('neither waits on nor delivers another account\'s notices', async () => {
+  const mine = await signedIn('merge_other');
+  await env.DB.exec('DELETE FROM game_notices');
+  await env.DB.prepare("INSERT INTO game_notices (kind, account_id, created) VALUES ('forget', 'someone-else', ?)").bind(T).run();
+  await addMerge('g-theirs', 'another-account');
+  const calls: string[] = [];
+  const BINGO: GamesBinding = {
+    forgetAccount: async () => {
+      calls.push('forget');
+      throw new Error('stuck');
+    },
+    mergeAccount: async (from) => {
+      calls.push('merge ' + from);
+    },
+    exportAccount: async () => [],
+  };
+  expect((await call('/account/data', { cookie: mine.cookie, env: { BINGO } })).status).toBe(200);
+  expect(calls).toEqual([]);
+  expect(await env.DB.prepare('SELECT COUNT(*) AS n FROM game_notices').first('n')).toBe(2);
+});
 it('keeps other accounts out of the download', async () => {
   const mine = await signedIn('mine_a', 'mine@example.com');
   await signedIn('other_b', 'other@example.com');
@@ -164,6 +211,7 @@ it('shows a guest how to sign in, and a full account its username', async () => 
   const guestBody = await guest.text();
   expect(guestBody).toContain('guest');
   expect(guestBody).toContain('/sign-in');
+  expect(guestBody).toContain('A guest not used for 3 months is removed.');
   const full = await call('/account', { cookie: (await signedIn('show_user')).cookie });
   const body = await full.text();
   expect(body).toContain('@show_user');
@@ -226,8 +274,10 @@ it('removes the sign-in links for the deleted address and leaves other people al
 it('says what happens to game records, and that the clean-up runs', async () => {
   const text = await (await call('/privacy')).text();
   for (const fact of ['Deleted player', 'Former guest', '3 months', 'download', 'every day']) expect(text).toContain(fact);
+  expect(text).toContain('within two days');
+  expect(text).toContain('one record linking your old account id to a new id');
   expect(text).not.toContain('not running yet');
   expect(text).not.toContain('does not yet remove');
   expect(text).not.toContain('full account');
-  expect(text).toContain('To stop abuse we keep short-lived counts tied to a scrambled form of your network address or email address. They are removed after a day.');
+  expect(text).toContain('To stop abuse we keep short-lived counts tied to a scrambled form of your network address or email address. They are removed within two days.');
 });
