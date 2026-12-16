@@ -63,8 +63,8 @@ It ends with `All checks passed.`, and can be run again against the same local d
 
 Not done yet. These steps are the owner's, and nothing in this repository does them:
 
-1. Create the D1 database (`npx wrangler d1 create codeonipassport`) and paste its id into `wrangler.jsonc`.
-2. Apply the migrations to it (`npx wrangler d1 migrations apply codeonipassport --remote`).
+1. Create the D1 database (`npx wrangler d1 create codeonipassport`) and paste its id into `wrangler.jsonc`. Done: the id in `wrangler.jsonc` is the live database.
+2. Apply the migrations to it (`npx wrangler d1 migrations apply codeonipassport --remote`). Done for `0001`; run it again after adding a migration.
 3. Make a signing key with `node Source/scripts/make-ticket-key.mjs`. Set the private half as the secret `TICKET_PRIVATE_KEY` (`npx wrangler secret put TICKET_PRIVATE_KEY`). The public half goes into each game's settings.
 4. For Google sign-in, make an OAuth client in Google Cloud with the redirect `https://passport.codeoni.com/auth/google/callback`, put its id in `GOOGLE_CLIENT_ID` in `wrangler.jsonc`, and set the secret `GOOGLE_CLIENT_SECRET`. Without an id the Google link does not show.
 5. For emailed links, put `codeoni.com` on Cloudflare Email Service so `sign-in@codeoni.com` can send. Sending needs the Workers Paid plan.

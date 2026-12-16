@@ -7,12 +7,12 @@
   "workers_dev": false,
   // No per-version preview addresses either: a copy on workers.dev would run against the live database and secrets.
   "preview_urls": false,
-  // Where players, sign-ins and sessions are kept. The real id is pasted in at the first deploy; local runs ignore it.
+  // Where players, sign-ins and sessions are kept. Local runs use a local copy, not this one.
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "codeonipassport",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "444d6186-72b6-43dc-97f0-22f2e67a0cdf",
       "migrations_dir": "Source/migrations"
     }
   ],
