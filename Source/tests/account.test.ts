@@ -223,11 +223,11 @@ it('removes the sign-in links for the deleted address and leaves other people al
   expect(await rows('login_tokens', 'lower(email)', 'tok@example.com')).toBe(0);
   expect(await rows('login_tokens', 'email', 'other-tok@example.com')).toBe(1);
 });
-it('says only what is true on the privacy page', async () => {
+it('says what happens to game records, and that the clean-up runs', async () => {
   const text = await (await call('/privacy')).text();
-  expect(text).not.toContain('is removed');
+  for (const fact of ['Deleted player', 'Former guest', '3 months', 'download', 'every day']) expect(text).toContain(fact);
+  expect(text).not.toContain('not running yet');
+  expect(text).not.toContain('does not yet remove');
   expect(text).not.toContain('full account');
-  expect(text).toContain('Guest accounts that are not used for 3 months are meant to be removed. That clean-up is not running yet.');
-  expect(text).toContain('To stop abuse we keep short-lived counts tied to a scrambled form of your network address or email address.');
-  expect(text).toContain('it does not yet remove those records');
+  expect(text).toContain('To stop abuse we keep short-lived counts tied to a scrambled form of your network address or email address. They are removed after a day.');
 });

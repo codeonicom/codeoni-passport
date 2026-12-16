@@ -36,6 +36,7 @@ npx wrangler dev --port 8789 --local-upstream 127.0.0.1:8789
 Then open http://127.0.0.1:8789/sign-in. In development mode the page has a "sign in without email" form, and an emailed link is printed in the terminal instead of sent.
 
 - `.dev.vars` is not committed. The copy holds a development signing key that is public on purpose. Outside development mode the service refuses to sign with it, and games can refuse a public key whose `x` is `DEV_TICKET_KEY_X` (in `Source/shared/ticket-verify.ts`).
+- Passport also calls the Bingo Worker (merges, deletions, and the games in the data download). To try those, run Bingo too, from its own repository: `npx wrangler dev --port 8788 --local-upstream 127.0.0.1:8788`, and open both on `127.0.0.1`. Without Bingo, everything else works, but the data download is refused (it would be missing the games) and notices to Bingo wait.
 - `--local-upstream` is needed. Without it Wrangler tells the Worker its host is `passport.codeoni.com` (from the route in `wrangler.jsonc`), and development mode, which needs a local host, stays off.
 - The `--local` migration command and `wrangler dev` use a local database in `.wrangler/`, never the live one. Never add `--remote` to either.
 
@@ -73,13 +74,15 @@ Not done yet. These steps are the owner's, and nothing in this repository does t
 
 ## What it keeps
 
-For a full account: the email address, the username and the display name. A new account is named `Player` whatever Google says; the person chooses a name. A guest has only a display name. There is no analytics. Sessions store a fingerprint of the cookie's secret, never the secret itself. Sign-in links are deleted when used (and expired ones when a new link is made), so they do not keep addresses. Short-lived request counts are kept under a hash of the network address or email address.
+For a full account: the email address, the username and the display name. A new account is named `Player` whatever Google says; the person chooses a name. A guest has only a display name. There is no analytics. Sessions store a fingerprint of the cookie's secret, never the secret itself. Sign-in links are deleted when used (and expired ones when a new link is made), so they do not keep addresses. Short-lived request counts are kept under a hash of the network address or email address, and removed after a day. Games keep their own records of games played; Passport only tells Bingo when a guest merges into an account or an account is deleted or lapses, and fetches the games for the data download.
+
+## Daily clean-up
+
+Once a day (03:30 UTC) a scheduled run lapses guests unused for 3 months, removes finished rows (old counters, expired sign-in links and sessions, lapsed username holds) and retries any notice Bingo has not yet received. See [docs/architecture.md](docs/architecture.md).
 
 ## Not built yet
 
-- Clean-up of old limit counters and lapsed guest accounts.
 - Narrowing return addresses from any `*.codeoni.com` to the known game origins. Do this before any subdomain hosts other people's content.
-- Telling games when accounts merge or are deleted; see [docs/architecture.md](docs/architecture.md).
 
 ## Licence
 

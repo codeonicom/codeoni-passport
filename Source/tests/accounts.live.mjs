@@ -195,4 +195,18 @@ let guestB;
   step('deleting needs the word delete, and afterwards the browser has no ticket');
 }
 
+// --- deleting while no game can be told ---
+// Run without Bingo on 8788, the notice waits for the next try; the person's delete must still go through.
+{
+  const c = browser();
+  const { reply } = await ticket(c, { create: true });
+  assert.ok(reply.ticket);
+  await form(c, '/auth/dev', { email: `live-c-${suffix}@example.com` });
+  const response = await form(c, '/account/delete', { confirm: 'delete' });
+  assert.equal(response.status, 200);
+  assert.match(await response.text(), /Deleted player/);
+  assert.equal(c.cookie, null);
+  step('deleting works even when a game cannot be told at once');
+}
+
 console.log('All checks passed.');

@@ -190,16 +190,18 @@ export function signOutPage(returnTo: string, dev: boolean): Response {
 }
 
 export function deletedPage(dev: boolean): Response {
-  return messagePage('Your account is deleted', 'Your account is deleted. Your username is held for 90 days so nobody can pose as you.', dev);
+  return messagePage('Your account is deleted', 'Your account is deleted. Your games stay in other players\' histories as "Deleted player". Your username is held for 90 days so nobody can pose as you.', dev);
 }
 
 export function privacyPage(dev: boolean): Response {
   const body = `<h2>Privacy</h2>
 <p>We keep your email address (for accounts you sign in to), your username, your display name, and which browsers are signed in.</p>
 <p>We use no outside analytics.</p>
-<p>Games you play may keep their own record of your play, such as results. Deleting your account here removes your account; it does not yet remove those records.</p>
-<p>You can download your data or delete your account at any time from <a href="/account">your account page</a>. Your username is then held for 90 days.</p>
-<p>Guest accounts that are not used for 3 months are meant to be removed. That clean-up is not running yet.</p>
-<p>To stop abuse we keep short-lived counts tied to a scrambled form of your network address or email address.</p>`;
+<p>Games keep a record of each game played with an account: when it was played, the type of game, how it ended, the numbers called, both boards, and the name you played under. Your stats are worked out from those records.</p>
+<p>The profile and stats of a signed-in account can be seen by other players. A guest's stats can be seen only by that guest.</p>
+<p>You can download your data, including your game records, or delete your account at any time from <a href="/account">your account page</a>. If the game records cannot be gathered at that moment, the download is not given at all, and you can try again in a minute.</p>
+<p>Deleting your account also removes your name from those game records. The games stay, and your opponents see "Deleted player". This usually happens straight away. If a game cannot be reached, we keep trying every day. Your username is held for 90 days.</p>
+<p>A guest account that has not been used for 3 months is removed, with its sessions. Its games stay, and your opponents see "Former guest". This check runs every day.</p>
+<p>To stop abuse we keep short-lived counts tied to a scrambled form of your network address or email address. They are removed after a day. Sign-in links are removed once they expire.</p>`;
   return page('Privacy', body, dev);
 }
