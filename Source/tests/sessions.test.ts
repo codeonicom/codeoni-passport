@@ -69,3 +69,9 @@ it('gives Player for a name that is not a string', () => {
   expect(cleanDisplayName(42)).toBe('Player');
   expect(cleanDisplayName(null)).toBe('Player');
 });
+it('removes characters that can spoof or reorder a name, but keeps an emoji joiner', () => {
+  for (const mark of ['\u202E', '\u2066', '\u200B', '\uFEFF', '\u2028', '\u2029']) expect(cleanDisplayName(`A${mark}B`)).toBe('AB');
+  expect(cleanDisplayName('\u202E\u200B')).toBe('Player');
+  const family = '\u{1F468}\u200D\u{1F469}\u200D\u{1F467}';
+  expect(cleanDisplayName(family)).toBe(family);
+});

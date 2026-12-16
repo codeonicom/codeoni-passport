@@ -1,6 +1,6 @@
 import { env } from 'cloudflare:workers';
 import { expect, it } from 'vitest';
-import { verifyTicket } from '../shared/ticket-verify';
+import { DEV_TICKET_KEY_X, verifyTicket } from '../shared/ticket-verify';
 import devKey from './dev-ticket-key.json' with { type: 'json' };
 import { call, sessionCookie } from './helpers';
 
@@ -26,7 +26,7 @@ it('makes a guest and a session when a game starts, and the ticket checks out', 
   const reply = await response.json<TicketReply>();
   expect(reply.account).toMatchObject({ kind: 'guest', name: 'Ann', handle: null });
   expect(response.headers.get('Set-Cookie')).toMatch(/^__Host-session=[0-9a-f]{64}; Path=\/; Max-Age=34560000; HttpOnly; Secure; SameSite=Lax$/);
-  const claims = await verifyTicket(reply.ticket, JSON.stringify(devKey.publicKey), 'bingo', 1_800_000_000_000);
+  const claims = await verifyTicket(reply.ticket, env.TEST_TICKET_PUBLIC_KEY, 'bingo', 1_800_000_000_000);
   expect(claims).toMatchObject({ sub: reply.account!.id, kind: 'guest', name: 'Ann' });
   expect(reply.expires).toBe(claims!.exp * 1000);
 });
@@ -101,8 +101,7 @@ it('answers an unexpected failure as json with CORS headers and no secrets in th
     expect(response.status).toBe(500);
     expect(await response.json()).toEqual({ error: 'Something went wrong. Please try again.' });
     expect(response.headers.get('Access-Control-Allow-Origin')).toBe(BINGO);
-    expect(logged).toHaveLength(1);
-    expect(typeof logged[0][0]).toBe('string');
+    expect(logged).toEqual([['ticket route failed:', 'SyntaxError']]);
   } finally {
     console.error = original;
   }
@@ -127,4 +126,54 @@ it('refuses 3000 two-byte characters, which are few UTF-16 units but over the by
 it('still serves a normal streamed request', async () => {
   const response = await raw(new Blob([JSON.stringify({ aud: 'bingo' })]).stream());
   expect(response.status).toBe(200);
+});
+
+const guestCount = async () => (await env.DB.prepare('SELECT COUNT(*) AS n FROM accounts').first<{ n: number }>('n'))!;
+const askFrom = (ip: string) =>
+  call('/api/ticket', { method: 'POST', headers: { Origin: BINGO, 'CF-Connecting-IP': ip }, body: JSON.stringify({ aud: 'bingo', create: true }) });
+it('counts new guests per IPv6 /64, not per address', async () => {
+  for (let i = 0; i < 20; i++) expect((await askFrom(`2001:db8:9:1::${i + 1}`)).status).toBe(200);
+  expect((await askFrom('2001:db8:9:1:ffff::7')).status).toBe(429);
+  expect((await askFrom('2001:db8:9:2::7')).status).toBe(200);
+});
+it('refuses to sign with the committed dev key outside development mode, and signs with it in development mode', async () => {
+  expect(devKey.privateKey.x).toBe(DEV_TICKET_KEY_X);
+  const log = console.error;
+  console.error = () => {};
+  try {
+    const live = await call('/api/ticket', { method: 'POST', headers: { Origin: BINGO }, body: JSON.stringify({ aud: 'bingo', create: true }), env: { TICKET_PRIVATE_KEY: JSON.stringify(devKey.privateKey) } });
+    expect(live.status).toBe(500);
+    expect(await live.json()).toEqual({ error: 'Something went wrong. Please try again.' });
+  } finally {
+    console.error = log;
+  }
+  const local = await call('/api/ticket', {
+    base: 'http://127.0.0.1:8789',
+    method: 'POST',
+    headers: { Origin: 'http://127.0.0.1:8788' },
+    body: JSON.stringify({ aud: 'bingo', create: true }),
+    env: { TICKET_PRIVATE_KEY: JSON.stringify(devKey.privateKey) },
+  });
+  expect(local.status).toBe(200);
+  expect((await local.json<TicketReply>()).ticket).toMatch(/^ey/);
+});
+it('makes no guest or session when the signing key is missing', async () => {
+  const log = console.error;
+  console.error = () => {};
+  const before = [await guestCount(), (await env.DB.prepare('SELECT COUNT(*) AS n FROM sessions').first<{ n: number }>('n'))!];
+  try {
+    const response = await call('/api/ticket', { method: 'POST', headers: { Origin: BINGO }, body: JSON.stringify({ aud: 'bingo', create: true }), env: { TICKET_PRIVATE_KEY: '' } });
+    expect(response.status).toBe(500);
+    expect(response.headers.get('Set-Cookie')).toBeNull();
+  } finally {
+    console.error = log;
+  }
+  expect([await guestCount(), (await env.DB.prepare('SELECT COUNT(*) AS n FROM sessions').first<{ n: number }>('n'))!]).toEqual(before);
+});
+it('marks ticket replies nosniff, and varies the refused preflight by origin', async () => {
+  expect((await ask({ aud: 'bingo' })).headers.get('X-Content-Type-Options')).toBe('nosniff');
+  expect((await ask({ aud: 'bingo' }, undefined, 'https://evil.example')).headers.get('X-Content-Type-Options')).toBe('nosniff');
+  const refused = await call('/api/ticket', { method: 'OPTIONS', headers: { Origin: 'https://evil.example', 'Access-Control-Request-Method': 'POST' } });
+  expect(refused.status).toBe(403);
+  expect(refused.headers.get('Vary')).toBe('Origin');
 });

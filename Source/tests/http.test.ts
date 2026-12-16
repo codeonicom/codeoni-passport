@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 import { clearCookie, clientIp, cookieName, corsHeaders, formPostAllowed, gameOriginAllowed, ipLimitKey, isDevMode, isLocal, pageHeaders, readBodyText, readCookie, safeReturn, setCookie } from '../worker/http';
+import { call } from './helpers';
 
 it('takes only CodeOni https addresses as return addresses', () => {
   expect(safeReturn('https://bingo.codeoni.com/r/abc234', false)).toBe('https://bingo.codeoni.com/r/abc234');
@@ -128,4 +129,19 @@ it('keys an IPv6 client by its /64 and leaves everything else alone', () => {
   expect(ipLimitKey('203.0.113.7')).toBe('203.0.113.7');
   expect(ipLimitKey('local')).toBe('local');
   expect(ipLimitKey('not an ip:')).toBe('not an ip:');
+});
+
+it('answers an unexpected throw with a plain page, logging only the error name', async () => {
+  const logged: unknown[][] = [];
+  const original = console.error;
+  console.error = (...args: unknown[]) => void logged.push(args);
+  try {
+    const db = { prepare: () => { throw new TypeError('secret detail'); } } as unknown as D1Database;
+    const response = await call('/account', { cookie: `__Host-session=${'a'.repeat(64)}`, env: { DB: db } });
+    expect(response.status).toBe(500);
+    expect(await response.text()).toContain('Something went wrong. Please try again.');
+    expect(logged).toEqual([['request failed:', 'TypeError']]);
+  } finally {
+    console.error = original;
+  }
 });

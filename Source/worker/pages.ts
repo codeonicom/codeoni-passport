@@ -121,6 +121,7 @@ export function privacyPage(dev: boolean): Response {
 <p>We use no outside analytics.</p>
 <p>Games you play may keep their own record of your play, such as results. Deleting your account here removes your account; it does not yet remove those records.</p>
 <p>You can download your data or delete your account at any time from <a href="/account">your account page</a>. Your username is then held for 90 days.</p>
-<p>A guest account that is not used for 3 months will be removed.</p>`;
+<p>Guest accounts that are not used for 3 months are meant to be removed. That clean-up is not running yet.</p>
+<p>To stop abuse we keep short-lived counts tied to a scrambled form of your network address or email address.</p>`;
   return page('Privacy', body, dev);
 }

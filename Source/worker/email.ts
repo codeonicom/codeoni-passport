@@ -24,18 +24,20 @@ export function checkEmail(input: unknown): string | null {
 // The link carries the token; the database keeps only its hash, so a leaked database cannot be replayed as links.
 export async function createLoginToken(db: D1Database, email: string, now: number): Promise<string> {
   const token = newSecret();
-  await db
-    .prepare('INSERT INTO login_tokens (token_hash, email, expires) VALUES (?, ?, ?)')
-    .bind(await sha256Hex(token), email, now + LINK_MINUTES * 60_000)
-    .run();
+  // Expired links are never usable and each holds an address, so they go whenever a new one is made.
+  await db.batch([
+    db.prepare('DELETE FROM login_tokens WHERE expires < ?').bind(now),
+    db.prepare('INSERT INTO login_tokens (token_hash, email, expires) VALUES (?, ?, ?)').bind(await sha256Hex(token), email, now + LINK_MINUTES * 60_000),
+  ]);
   return token;
 }
 
-// One statement, so two clicks at once cannot both use the token. Returns the email stored with it, never one from the request.
+// One statement, so two clicks at once cannot both use the token, and the row (with its address) is gone once used.
+// Returns the email stored with it, never one from the request.
 export async function useLoginToken(db: D1Database, token: string, now: number): Promise<string | null> {
   return db
-    .prepare('UPDATE login_tokens SET used_at = ? WHERE token_hash = ? AND used_at IS NULL AND expires > ? RETURNING email')
-    .bind(now, await sha256Hex(token), now)
+    .prepare('DELETE FROM login_tokens WHERE token_hash = ? AND used_at IS NULL AND expires > ? RETURNING email')
+    .bind(await sha256Hex(token), now)
     .first<string>('email');
 }
 

@@ -4,6 +4,8 @@ import type { MailMessage } from './email';
 import { sendWithCloudflare } from './email';
 import type { Env } from './env';
 import { googleRoute } from './google-route';
+import { isDevMode } from './http';
+import { messagePage } from './pages';
 import { ticketRoute } from './ticket-route';
 import { usernameRoute } from './username-route';
 
@@ -42,8 +44,17 @@ const ROUTES: Record<string, Route> = {
 export function makeHandler(deps: Deps): ExportedHandler<Env> {
   return {
     async fetch(request, env) {
-      const route = ROUTES[`${request.method} ${new URL(request.url).pathname}`];
-      return route ? route(request, env, deps) : new Response('Not found.', { status: 404, headers: { 'X-Content-Type-Options': 'nosniff' } });
+      const path = new URL(request.url).pathname;
+      const route = ROUTES[`${request.method} ${path}`];
+      if (!route) return new Response('Not found.', { status: 404, headers: { 'X-Content-Type-Options': 'nosniff' } });
+      try {
+        return await route(request, env, deps);
+      } catch (error) {
+        // The name only: a message or stack could hold an address or a token. Routes with their own handling never get here.
+        console.error('request failed:', error instanceof Error ? error.name : 'unknown error');
+        if (path.startsWith('/api/')) return Response.json({ error: 'Something went wrong. Please try again.' }, { status: 500, headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
+        return messagePage('Something went wrong', 'Something went wrong. Please try again.', isDevMode(env, new URL(request.url)), 500);
+      }
     },
   };
 }

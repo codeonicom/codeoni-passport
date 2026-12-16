@@ -2,11 +2,11 @@
 // to hand to the game's server. Opening a page never makes an account; starting a game does.
 import { type AccountRow, cleanDisplayName, createGuest, setDisplayName } from './accounts';
 import type { Env } from './env';
-import { GAME_ORIGINS, clientIp, cookieName, corsHeaders, gameOriginAllowed, isDevMode, readBodyText, readCookie, setCookie } from './http';
+import { GAME_ORIGINS, clientIp, cookieName, corsHeaders, gameOriginAllowed, ipLimitKey, isDevMode, readBodyText, readCookie, setCookie } from './http';
 import type { Deps } from './index';
 import { LIMITS, hit, sha256Hex } from './limits';
 import { SESSION_DAYS, createSession, findSession } from './sessions';
-import { signTicket, ticketClaims } from './ticket-sign';
+import { checkSigningKey, signTicket, ticketClaims } from './ticket-sign';
 
 interface TicketReply {
   ticket: string | null;
@@ -15,7 +15,7 @@ interface TicketReply {
 }
 
 const json = (body: unknown, status: number, headers: Record<string, string> = {}, cookie?: string): Response => {
-  const response = Response.json(body, { status, headers: { ...headers, 'Cache-Control': 'no-store' } });
+  const response = Response.json(body, { status, headers: { ...headers, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
   if (cookie) response.headers.append('Set-Cookie', cookie);
   return response;
 };
@@ -29,7 +29,7 @@ export async function ticketRoute(request: Request, env: Env, deps: Deps): Promi
 
   if (request.method === 'OPTIONS') {
     const allowed = origin !== null && Object.keys(GAME_ORIGINS).some((aud) => gameOriginAllowed(origin, aud, dev));
-    return allowed ? new Response(null, { status: 204, headers: corsHeaders(origin) }) : new Response(null, { status: 403 });
+    return allowed ? new Response(null, { status: 204, headers: corsHeaders(origin) }) : new Response(null, { status: 403, headers: { Vary: 'Origin' } });
   }
 
   // Judge the origin before reading anything, so a stranger's request costs us nothing.
@@ -62,8 +62,8 @@ export async function ticketRoute(request: Request, env: Env, deps: Deps): Promi
   try {
     return await issue(request, env, deps, url, body, audience, cors);
   } catch (error) {
-    // The message only: the request carries cookies and the reply carries tickets.
-    console.error('ticket route failed:', error instanceof Error ? error.message : 'unknown error');
+    // The name only: a message could quote the key, and the request carries cookies.
+    console.error('ticket route failed:', error instanceof Error ? error.name : 'unknown error');
     return json({ error: 'Something went wrong. Please try again.' }, 500, cors);
   }
 }
@@ -78,6 +78,8 @@ async function issue(
   cors: Record<string, string>,
 ): Promise<Response> {
   const now = deps.now();
+  // A bad or missing key fails here, before a guest or session is made that no ticket could ever go with.
+  if (body.create === true || readCookie(request, cookieName(url, 'session'))) await checkSigningKey(env.TICKET_PRIVATE_KEY, isDevMode(env, url));
   const existing = await findSession(env.DB, readCookie(request, cookieName(url, 'session')), now);
   let account: AccountRow;
   let mergedFrom: string | null;
@@ -89,7 +91,7 @@ async function issue(
     if (account.status === 'banned') return json({ error: 'This account cannot play.' }, 403, cors);
   } else if (body.create === true) {
     // Without CF-Connecting-IP (only possible off Cloudflare) all callers share one bucket.
-    if (!(await hit(env.DB, `guests:${await sha256Hex(clientIp(request))}`, LIMITS.guestsPerIp, now))) {
+    if (!(await hit(env.DB, `guests:${await sha256Hex(ipLimitKey(clientIp(request)))}`, LIMITS.guestsPerIp, now))) {
       return json({ error: 'Too many new players from here. Try again later.' }, 429, cors);
     }
     account = await createGuest(env.DB, body.name, now);

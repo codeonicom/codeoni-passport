@@ -1,6 +1,6 @@
 // What signing in does to an account. A proven identity lands in exactly one account:
 // the one it already belongs to, else the guest this browser was playing as, else a new one.
-import { type AccountRow, cleanDisplayName, getAccount } from './accounts';
+import { type AccountRow, getAccount } from './accounts';
 import type { Env } from './env';
 import { cookieName, isDevMode, readCookie, setCookie } from './http';
 import { messagePage } from './pages';
@@ -15,6 +15,7 @@ export interface Identity {
   provider: 'google' | 'email';
   subject: string;
   email: string;
+  // Kept for callers, but not used: a new account is always named Player (see completeSignIn).
   name: string | null;
 }
 
@@ -124,7 +125,8 @@ async function attemptSignIn(db: D1Database, identity: Identity, current: Accoun
       id: crypto.randomUUID(),
       kind: 'full',
       handle: null,
-      display_name: cleanDisplayName(identity.name),
+      // Never the provider's name: a real name must not become public without the person choosing it.
+      display_name: 'Player',
       created: now,
       upgraded: now,
       last_seen: now,

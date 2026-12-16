@@ -192,6 +192,7 @@ it('says only what is true on the privacy page', async () => {
   const text = await (await call('/privacy')).text();
   expect(text).not.toContain('is removed');
   expect(text).not.toContain('full account');
-  expect(text).toContain('will be removed');
+  expect(text).toContain('Guest accounts that are not used for 3 months are meant to be removed. That clean-up is not running yet.');
+  expect(text).toContain('To stop abuse we keep short-lived counts tied to a scrambled form of your network address or email address.');
   expect(text).toContain('it does not yet remove those records');
 });

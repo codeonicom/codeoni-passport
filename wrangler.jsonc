@@ -5,6 +5,8 @@
   // The service lives only on its own domain. A workers.dev copy could never share the sign-in cookie with the games.
   "routes": [{ "pattern": "accounts.codeoni.com", "custom_domain": true }],
   "workers_dev": false,
+  // No per-version preview addresses either: a copy on workers.dev would run against the live database and secrets.
+  "preview_urls": false,
   // Where players, sign-ins and sessions are kept. The real id is pasted in at the first deploy; local runs ignore it.
   "d1_databases": [
     {

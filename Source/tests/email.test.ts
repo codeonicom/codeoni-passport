@@ -215,3 +215,21 @@ it('keeps the signed-in line when the sign-in page is shown again with a problem
   expect(response.status).toBe(400);
   expect(await response.text()).toContain('Signed in as Full');
 });
+
+it('deletes a sign-in link when it is used, so no address stays behind', async () => {
+  const token = await createLoginToken(env.DB, 'gone@example.com', T);
+  expect(await useLoginToken(env.DB, token, T + 1)).toBe('gone@example.com');
+  expect(await env.DB.prepare("SELECT COUNT(*) AS n FROM login_tokens WHERE email = 'gone@example.com'").first('n')).toBe(0);
+  expect(await useLoginToken(env.DB, token, T + 2)).toBeNull();
+});
+it('removes expired links for other addresses when a new link is made', async () => {
+  await createLoginToken(env.DB, 'stale@example.com', T - 60 * 60_000);
+  await createLoginToken(env.DB, 'current@example.com', T);
+  expect(await env.DB.prepare("SELECT COUNT(*) AS n FROM login_tokens WHERE email = 'stale@example.com'").first('n')).toBe(0);
+  expect(await env.DB.prepare("SELECT COUNT(*) AS n FROM login_tokens WHERE email = 'current@example.com'").first('n')).toBe(1);
+});
+it('does not spend an address allowance when the IP is already over its limit', async () => {
+  for (let i = 0; i < 10; i++) await ask(`iplimit-${i}@example.com`, '10.0.20.1');
+  expect((await ask('victim@example.com', '10.0.20.1')).status).toBe(429);
+  for (let i = 0; i < 3; i++) expect((await ask('victim@example.com', `10.0.21.${i + 1}`)).status).toBe(200);
+});

@@ -56,9 +56,10 @@ export async function emailRoute(request: Request, env: Env, deps: Deps): Promis
   if (path === '/auth/dev') return finishSignIn(request, env, { provider: 'email', subject: email, email, name: null }, returnTo, deps.now());
 
   const now = deps.now();
+  // The IP counts first: someone over their own limit must not use up another person's links for an address.
   const allowed =
-    (await hit(env.DB, `magic-email:${await sha256Hex(email)}`, LIMITS.magicPerEmail, now)) &&
     (await hit(env.DB, `magic-ip:${await sha256Hex(ipLimitKey(clientIp(request)))}`, LIMITS.magicPerIp, now)) &&
+    (await hit(env.DB, `magic-email:${await sha256Hex(email)}`, LIMITS.magicPerEmail, now)) &&
     (await hit(env.DB, 'magic-all', LIMITS.magicPerDay, now));
   if (!allowed) return again(TOO_MANY, 429);
 

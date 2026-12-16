@@ -5,7 +5,6 @@ import { sha256Hex } from '../worker/limits';
 import { createSession } from '../worker/sessions';
 import { type Identity, completeSignIn, finishSignIn } from '../worker/sign-in';
 import { verifyTicket } from '../shared/ticket-verify';
-import devKey from './dev-ticket-key.json' with { type: 'json' };
 import { T, call, sessionCookie } from './helpers';
 
 const email = (address: string): Identity => ({ provider: 'email', subject: address.toLowerCase(), email: address, name: null });
@@ -17,9 +16,9 @@ it('makes a new full account with no username for a new email', async () => {
   const result = await completeSignIn(env.DB, email('new1@example.com'), null, T);
   expect(result).toMatchObject({ account: { kind: 'full', handle: null, display_name: 'Player' }, mergedFrom: null });
 });
-it('names a new Google account from the profile and stores the email lowercased', async () => {
+it('names a new Google account Player, not by the profile, and stores the email lowercased', async () => {
   const account = await accountOf(google('g-name', 'Name1@Example.com', 'Zed'));
-  expect(account.display_name).toBe('Zed');
+  expect(account.display_name).toBe('Player');
   expect(await env.DB.prepare('SELECT email FROM identities WHERE provider = ? AND subject = ?').bind('google', 'g-name').first('email')).toBe('name1@example.com');
 });
 it('turns a guest signing in for the first time into the full account, keeping its id and name', async () => {
@@ -116,7 +115,7 @@ it('finishes a merge with a new session whose tickets name the guest', async () 
 
   const reply = await (await ask(sessionCookie(response))).json<{ ticket: string; account: { id: string } }>();
   expect(reply.account.id).toBe(existing.id);
-  const claims = await verifyTicket(reply.ticket, JSON.stringify(devKey.publicKey), 'bingo', T);
+  const claims = await verifyTicket(reply.ticket, env.TEST_TICKET_PUBLIC_KEY, 'bingo', T);
   expect(claims).toMatchObject({ sub: existing.id, merged_from: guestId });
   expect(await (await ask(guestCookie)).json()).toEqual({ ticket: null, expires: null, account: null });
 });
