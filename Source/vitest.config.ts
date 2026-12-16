@@ -1,5 +1,6 @@
 import { cloudflareTest, readD1Migrations } from '@cloudflare/vitest-plugin';
 import { defineConfig } from 'vitest/config';
+import devKey from './tests/dev-ticket-key.json' with { type: 'json' };
 
 export default defineConfig({
   plugins: [
@@ -9,7 +10,7 @@ export default defineConfig({
         bindings: {
           // The migrations, handed to tests/apply-migrations.ts so every test file starts with the real tables.
           TEST_MIGRATIONS: await readD1Migrations('./migrations'),
-          TICKET_PRIVATE_KEY: '', // the dev key arrives with the ticket code
+          TICKET_PRIVATE_KEY: JSON.stringify(devKey.privateKey), // the committed dev key, for tests only
           DEV_MODE: 'yes',
         },
       },

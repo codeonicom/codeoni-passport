@@ -1,0 +1,25 @@
+{
+  "publicKey": {
+    "key_ops": [
+      "verify"
+    ],
+    "ext": true,
+    "alg": "Ed25519",
+    "kty": "OKP",
+    "crv": "Ed25519",
+    "x": "xFnJzPduavLnTik0tz0dENtX0hOh7aZEJzWDmxrZaeY"
+  },
+  "now": 1800000300000,
+  "ticket": "eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2FjY291bnRzLmNvZGVvbmkuY29tIiwiYXVkIjoiYmluZ28iLCJzdWIiOiJ0ZXN0LWFjY291bnQiLCJraW5kIjoiZnVsbCIsIm5hbWUiOiJUZXN0IFBsYXllciIsImhhbmRsZSI6InRlc3RfcGxheWVyIiwiaWF0IjoxODAwMDAwMDAwLCJleHAiOjE4MDAwMDA2MDAsIm1lcmdlZF9mcm9tIjoidGVzdC1ndWVzdCJ9.B5NO8XqJJH7O0Da4pfIX6qsXzrf-WOaHUGqSaZd3lKb17im3fV5HV8NdQwDKzvuIycxk2s9XpKhSmMK-ZF-LDw",
+  "claims": {
+    "iss": "https://accounts.codeoni.com",
+    "aud": "bingo",
+    "sub": "test-account",
+    "kind": "full",
+    "name": "Test Player",
+    "handle": "test_player",
+    "iat": 1800000000,
+    "exp": 1800000600,
+    "merged_from": "test-guest"
+  }
+}
