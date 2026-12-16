@@ -1,0 +1,87 @@
+// How a game learns who a browser is: the browser asks, and gets a short-lived signed ticket
+// to hand to the game's server. Opening a page never makes an account; starting a game does.
+import { type AccountRow, cleanDisplayName, createGuest, setDisplayName } from './accounts';
+import type { Env } from './env';
+import { GAME_ORIGINS, clientIp, cookieName, corsHeaders, gameOriginAllowed, isDevMode, readCookie, setCookie } from './http';
+import type { Deps } from './index';
+import { LIMITS, hit, sha256Hex } from './limits';
+import { SESSION_DAYS, createSession, findSession } from './sessions';
+import { signTicket, ticketClaims } from './ticket-sign';
+
+interface TicketReply {
+  ticket: string | null;
+  expires: number | null;
+  account: { id: string; kind: 'guest' | 'full'; name: string; handle: string | null } | null;
+}
+
+const json = (body: unknown, status: number, headers: Record<string, string> = {}, cookie?: string): Response => {
+  const response = Response.json(body, { status, headers });
+  if (cookie) response.headers.append('Set-Cookie', cookie);
+  return response;
+};
+
+export async function ticketRoute(request: Request, env: Env, deps: Deps): Promise<Response> {
+  const url = new URL(request.url);
+  const dev = isDevMode(env, url);
+  const origin = request.headers.get('Origin');
+
+  if (request.method === 'OPTIONS') {
+    const allowed = origin !== null && Object.keys(GAME_ORIGINS).some((aud) => gameOriginAllowed(origin, aud, dev));
+    return allowed ? new Response(null, { status: 204, headers: corsHeaders(origin) }) : new Response(null, { status: 403 });
+  }
+
+  let body: { aud?: unknown; create?: unknown; name?: unknown };
+  try {
+    body = await request.json();
+  } catch {
+    return json({ error: 'Bad request.' }, 400);
+  }
+  if (typeof body !== 'object' || body === null || typeof body.aud !== 'string') return json({ error: 'Bad request.' }, 400);
+  const audience = body.aud;
+  // Only a page on this game's own origin may read the reply; nothing else gets CORS headers.
+  if (!gameOriginAllowed(origin, audience, dev)) return json({ error: 'This site may not ask for tickets.' }, 403);
+  const cors = corsHeaders(origin!);
+
+  const now = deps.now();
+  const existing = await findSession(env.DB, readCookie(request, cookieName(url, 'session')), now);
+  let account: AccountRow;
+  let mergedFrom: string | null;
+  let cookie: string | undefined;
+
+  if (existing) {
+    account = existing.account;
+    mergedFrom = existing.mergedFrom;
+    if (account.status === 'banned') return json({ error: 'This account cannot play.' }, 403, cors);
+  } else if (body.create === true) {
+    if (!(await hit(env.DB, `guests:${await sha256Hex(clientIp(request))}`, LIMITS.guestsPerIp, now))) {
+      return json({ error: 'Too many new players from here. Try again later.' }, 429, cors);
+    }
+    account = await createGuest(env.DB, body.name, now);
+    mergedFrom = null;
+    cookie = setCookie(url, 'session', await createSession(env.DB, account.id, now), SESSION_DAYS * 86_400);
+  } else {
+    return json({ ticket: null, expires: null, account: null } satisfies TicketReply, 200, cors);
+  }
+
+  // Every ticket counts, the first one included.
+  if (!(await hit(env.DB, `tickets:${account.id}`, LIMITS.ticketsPerAccount, now))) {
+    return json({ error: 'Too many requests. Try again in a while.' }, 429, cors, cookie);
+  }
+
+  // A guest's name is whatever its game last said; a full account keeps the name it chose.
+  if (account.kind === 'guest' && body.name !== undefined) {
+    const name = cleanDisplayName(body.name);
+    if (name !== account.display_name) {
+      await setDisplayName(env.DB, account.id, name);
+      account.display_name = name;
+    }
+  }
+
+  const claims = ticketClaims(account, audience, now, mergedFrom);
+  const reply: TicketReply = {
+    ticket: await signTicket(claims, env.TICKET_PRIVATE_KEY),
+    expires: claims.exp * 1000,
+    account: { id: account.id, kind: account.kind, name: account.display_name, handle: account.handle },
+  };
+  return json(reply, 200, cors, cookie);
+}
