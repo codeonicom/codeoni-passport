@@ -1,5 +1,5 @@
 {
-  "name": "codeonipassport",
+  "name": "codeoni-passport",
   "main": "Source/worker/index.ts",
   "compatibility_date": "2026-06-01",
   // The service lives only on its own domain. A workers.dev copy could never share the sign-in cookie with the games.
@@ -7,7 +7,7 @@
   "workers_dev": false,
   // No per-version preview addresses either: a copy on workers.dev would run against the live database and secrets.
   "preview_urls": false,
-  // Where players, sign-ins and sessions are kept. Local runs use a local copy, not this one.
+  // Where players, sign-ins and sessions are kept. The database keeps the name it was made with (no hyphen). Local runs use a local copy, not this one.
   "d1_databases": [
     {
       "binding": "DB",
