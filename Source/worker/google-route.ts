@@ -78,5 +78,14 @@ export async function googleRoute(request: Request, env: Env, deps: Deps): Promi
   );
   if (!profile) return done(messagePage('Google sign-in failed', 'Google did not confirm the sign-in. Please try again.', dev, 502));
   if (!profile.emailVerified) return done(messagePage('Google sign-in failed', 'Google has not confirmed this email address.', dev, 403));
-  return done(await finishSignIn(request, env, { provider: 'google', subject: profile.subject, email: profile.email, name: profile.name }, saved.returnTo, deps.now()));
+  if (!profile.emailTrusted) {
+    return done(messagePage('Use the email link instead', 'Google cannot confirm that this address still belongs to you. Sign in with a link sent to your email instead.', dev, 403));
+  }
+  try {
+    return done(await finishSignIn(request, env, { provider: 'google', subject: profile.subject, email: profile.email, name: profile.name }, saved.returnTo, deps.now()));
+  } catch (error) {
+    // Name only: the error text could carry account details.
+    console.error('google sign-in failed', error instanceof Error ? error.name : 'unknown');
+    return done(messagePage('Something went wrong', 'Something went wrong. Please try again.', dev, 500));
+  }
 }

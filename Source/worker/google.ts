@@ -9,6 +9,10 @@ export interface GoogleProfile {
   subject: string;
   email: string;
   emailVerified: boolean;
+  // Google's guidance: the email claim is authoritative only for gmail.com addresses and Workspace (`hd`)
+  // accounts. Any other address may be one the person no longer controls, and signing in links accounts by
+  // email, so a verified-but-untrusted address must not be used to sign in.
+  emailTrusted: boolean;
   name: string | null;
 }
 
@@ -46,6 +50,8 @@ export async function exchangeGoogleCode(input: Input, fetchImpl: typeof fetch, 
   try {
     const reply = await fetchImpl(GOOGLE_TOKEN, {
       method: 'POST',
+      // The body holds the client secret; it must never be re-posted to another host (workerd has no 'error' mode; a 3xx reply is not 200, so it fails).
+      redirect: 'manual',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({
         grant_type: 'authorization_code',
@@ -68,11 +74,13 @@ export async function exchangeGoogleCode(input: Input, fetchImpl: typeof fetch, 
     if (typeof claims.exp !== 'number' || claims.exp * 1000 <= now) return null;
     if (typeof claims.sub !== 'string' || claims.sub === '') return null;
     if (typeof claims.email !== 'string' || claims.email === '') return null;
+    const verified = claims.email_verified === true || claims.email_verified === 'true';
     return {
       subject: claims.sub,
       email: claims.email,
       // Strictly true: anything else (missing, "false", 1) counts as unverified.
-      emailVerified: claims.email_verified === true || claims.email_verified === 'true',
+      emailVerified: verified,
+      emailTrusted: verified && (claims.email.toLowerCase().endsWith('@gmail.com') || (typeof claims.hd === 'string' && claims.hd !== '')),
       name: typeof claims.name === 'string' ? claims.name : null,
     };
   } catch {

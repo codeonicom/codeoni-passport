@@ -11,7 +11,7 @@ const fakeGoogle = (claims: object, seen: Request[] = []) =>
     seen.push(new Request(input, init));
     return Response.json({ id_token: idToken(claims) });
   }) as typeof fetch;
-const good = { iss: 'https://accounts.google.com', aud: 'client-1', sub: 'g-77', email: 'Gee@Example.com', email_verified: true, name: 'Gee', exp: 1_800_000_600 };
+const good = { iss: 'https://accounts.google.com', aud: 'client-1', sub: 'g-77', email: 'Gee@Example.com', email_verified: true, hd: 'example.com', name: 'Gee', exp: 1_800_000_600 };
 const RETURN = 'https://bingo.codeoni.com/';
 const ORIGIN_CLEARED = /^__Host-oauth=; Path=\/; Max-Age=0;/;
 
@@ -140,6 +140,48 @@ it('returns null for a token with no sub or no email, and reads the accepted sha
   expect(await profileFrom(reply({ ...good, email_verified: 'true', name: undefined }))).toMatchObject({ emailVerified: true, name: null });
   expect((await profileFrom(reply({ ...good, email_verified: 'yes' })))!.emailVerified).toBe(false);
   expect((await profileFrom(reply({ ...good, email_verified: undefined })))!.emailVerified).toBe(false);
+});
+
+const trustOf = async (claims: object) => (await profileFrom(() => Response.json({ id_token: idToken(claims) })))!.emailTrusted;
+
+it('trusts a google email only for gmail and workspace accounts', async () => {
+  const plain = { ...good, hd: undefined };
+  expect(await trustOf({ ...plain, email: 'a@gmail.com' })).toBe(true);
+  expect(await trustOf({ ...plain, email: 'Someone@GMAIL.com' })).toBe(true);
+  expect(await trustOf({ ...plain, email: 'a@example.com', hd: 'example.com' })).toBe(true);
+  expect(await trustOf({ ...plain, email: 'a@example.com' })).toBe(false);
+  expect(await trustOf({ ...plain, email: 'a@example.com', hd: '' })).toBe(false);
+  expect(await trustOf({ ...plain, email: 'a@example.com', hd: 5 })).toBe(false);
+  expect(await trustOf({ ...plain, email: 'x@gmail.com.evil.example' })).toBe(false);
+  expect(await trustOf({ ...plain, email: 'a@gmail.com', email_verified: false })).toBe(false);
+});
+
+it('refuses a verified google email that is neither gmail nor workspace, with no session', async () => {
+  const s = await start();
+  const response = await back(`code=c1&state=${s.state}`, s.cookie, fakeGoogle({ ...good, hd: undefined }));
+  expect(response.status).toBe(403);
+  expect(await response.text()).toContain('Use the email link instead');
+  expect(response.headers.getSetCookie().some((c) => c.startsWith('__Host-session='))).toBe(false);
+  clearsOauth(response);
+  const g = await start();
+  expect((await back(`code=c1&state=${g.state}`, g.cookie, fakeGoogle({ ...good, hd: undefined, email: 'gee@gmail.com' }))).status).toBe(303);
+});
+
+it('never lets the token request follow a redirect, so the secret stays with Google', async () => {
+  let init: RequestInit | undefined;
+  await exchangeGoogleCode({ clientId: 'client-1', clientSecret: 's', code: 'c', verifier: 'v', redirectUri: 'r' }, (async (_i: unknown, i?: RequestInit) => { init = i; return new Response('x'); }) as typeof fetch, T);
+  expect(init?.redirect).toBe('manual');
+});
+
+it('clears the oauth cookie and answers 500 when finishing the sign-in throws', async () => {
+  const s = await start();
+  const broken = { ...googleEnv, DB: { prepare: () => { throw new Error('db down'); }, batch: () => { throw new Error('db down'); } } as never };
+  const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+  const response = await call(`/auth/google/callback?code=c1&state=${s.state}`, { env: broken, cookie: s.cookie }, { fetch: fakeGoogle(good) });
+  expect(response.status).toBe(500);
+  clearsOauth(response);
+  expect(spy).toHaveBeenCalledWith('google sign-in failed', 'Error');
+  vi.restoreAllMocks();
 });
 
 it('never logs the code, the verifier, the id token or the secret', async () => {
