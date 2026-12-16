@@ -21,9 +21,9 @@ game server: checks a ticket with the public key. It never calls us.
 
 ## A guest is made when a game starts
 
-Opening a page makes nothing. When a game's page asks for a ticket and says `create: true`, the service makes a **guest**: an account row with a display name and nothing else. It also makes a session and sets a cookie. If the page asks without `create`, and the browser has no session, the answer is `{ ticket: null }` and no cookie is set. A game can therefore show its page to anyone and only make an account when someone actually starts to play.
+Opening a page makes nothing. When a game's page asks for a ticket and says `create: true`, the service makes a **guest**: an account row with a display name and nothing else. It also makes a session and sets a cookie. If the page asks without `create`, and the browser has no session, the answer is `{ ticket: null, expires: null, account: null }` and no cookie is set. A game can therefore show its page to anyone and only make an account when someone actually starts to play.
 
-Guests are rate limited per IP address (20 an hour), so one machine cannot fill the database.
+Guests are rate limited per IP address (20 an hour; an IPv6 /64 counts as one), so one machine cannot fill the database. The signing key is checked before the guest is made, so a missing or bad key leaves no account behind.
 
 ## The cookie, and what D1 keeps
 
@@ -50,7 +50,7 @@ A ticket is a compact JWT: three base64url parts joined by dots. Its header is a
 
 A game checks a ticket with `verifyTicket` in `ticket-verify.ts`, giving it the public key (a JWK kept in the game's settings), its own name as the audience, and the time. That is all it needs: **a game never sees the cookie**, never calls this service, and never holds a secret. Only this service holds the private key, as a Worker secret.
 
-Who may ask is decided by the page's `Origin`. Only a game's own address is accepted (`https://bingo.codeoni.com` for Bingo), and only that origin gets CORS headers in the reply, so a page on any other site can neither get a ticket nor read one. The answer is judged before the body is read.
+Who may ask is decided by the page's `Origin`. Only a game's own address is accepted (`https://bingo.codeoni.com` for Bingo), and only that origin gets CORS headers in the reply, so a page on any other site can neither get a ticket nor read one. The general origin check (is this origin allowed for any game) runs before the body is read; the per-game check (is it allowed for the `aud` the page named) runs after the body is parsed.
 
 A ticket cannot be taken back once issued. The 10 minutes bound how long a ticket for a deleted account keeps working.
 
@@ -62,7 +62,7 @@ All three ways in (email link, Google, and the development form) end in the same
 2. **Join an existing account.** The identity already belongs to an account (or its email matches one, for example Google and a link with the same address in different letter case). The browser becomes that account. If it was a guest, the guest account is deleted and the new session records `merged_from`, the guest's id.
 3. **Make a new account.** No identity, and no guest: a new full account.
 
-A first-time full account is then sent to `/choose-username`. A username is 3 to 20 letters, digits or `_`, unique whatever the case, not on the reserved list or the short profanity list, changeable once every 30 days, and held for 90 days after the account is deleted so nobody can pose as the person.
+A new account made by signing in is named `Player`, whatever the provider says, so a real name never becomes public unless the person chooses it. Any account with no username yet (not only a first-time one) is then sent to `/choose-username`. A username is 3 to 20 letters, digits or `_`, unique whatever the case, not on the reserved list or the short profanity list, changeable once every 30 days, and held for 90 days after the account is deleted so nobody can pose as the person.
 
 The whole of one sign-in is **one database transaction**, so a merge can never delete the guest without writing the session that names it. A second tab changing the guest at the same time makes the write do nothing, and the sign-in tries once more with fresh data.
 
@@ -70,7 +70,7 @@ The whole of one sign-in is **one database transaction**, so a merge can never d
 
 ## Email links
 
-`POST /auth/email` takes an address, and sends a link that is good once, for 15 minutes. The database keeps only a hash of the link's token, so a copy of the database cannot be replayed as links.
+`POST /auth/email` takes an address, and sends a link that is good once, for 15 minutes. The database keeps only a hash of the link's token, so a copy of the database cannot be replayed as links. The row, with its address, is deleted when the link is used, and expired rows are deleted whenever a new link is made.
 
 Opening the link does **not** sign anyone in. It shows a page: "Sign in to CodeOni as `address`?", and, if the browser holds a guest, a line saying its games will move to that account. Only pressing the button (a POST) uses the link up. There are two reasons. Mail scanners open every link in a message, and a link that signed in on open would be spent before the person saw it. And a link can be forwarded, so the page names whose address it is for before anyone presses the button.
 
@@ -86,7 +86,7 @@ In development mode the link is printed to the console instead of sent.
 
 The id token's **signature is not checked** (`google.ts`). It is not needed: the token arrives straight from Google over TLS as the answer to our own request, which is what OpenID Connect allows. The claims that tie it to us are checked instead: the audience is our client id, the issuer is Google, and it has not expired.
 
-Google's email is trusted only for `@gmail.com` addresses and Workspace accounts (those with an `hd` claim). Any other address at Google may be one the person no longer controls, and sign-in joins accounts by email. So they are told to use the email link, which proves control of the address by delivering to it.
+Google's email is trusted only when `email_verified` is true **and** the address is `@gmail.com` or the account is Workspace (has an `hd` claim). Any other address at Google may be one the person no longer controls, and sign-in joins accounts by email. So they are told to use the email link, which proves control of the address by delivering to it.
 
 Google sign-in costs nothing and is not counted against the email limits. It only appears when `GOOGLE_CLIENT_ID` is set.
 
@@ -96,9 +96,10 @@ Development mode is on only when `DEV_MODE` is `yes` **and** the host is `localh
 
 - a "sign in without email" form (`POST /auth/dev`) that signs in as any address with no link;
 - magic links printed to the console;
-- local `http://` addresses accepted as game origins and as return addresses.
+- local `http://` addresses accepted as game origins and as return addresses;
+- links and the Google return address built from the request's own origin, and a page policy that allows local form targets.
 
-Local runs use a local database, so they never touch the live one. A key pair for signing tickets is committed in `Source/tests/dev-ticket-key.json`, and its private half is in `.dev.vars.example`. Live never trusts it: the live private key is a secret set by the owner.
+Local runs use a local database, so they never touch the live one. A key pair for signing tickets is committed in `Source/tests/dev-ticket-key.json`, and its private half is in `.dev.vars.example`. Live never trusts it: the live private key is a secret set by the owner, and outside development mode the ticket route refuses to sign when the key's public `x` equals `DEV_TICKET_KEY_X` (exported from `ticket-verify.ts`, so a game can refuse that key too).
 
 One catch: `wrangler dev` gives the Worker the host of the route in `wrangler.jsonc` (`accounts.codeoni.com`) unless told otherwise, and development mode would then stay off. Run it with `--local-upstream 127.0.0.1:8789`, as the README says.
 
@@ -124,7 +125,9 @@ A guest's page can sign in or sign out, but cannot rename, download or delete.
 
 ## What is not here yet
 
-- **Lapsing guests.** The privacy page says an unused guest account is removed after 3 months. The job that does this is not built.
+- **Lapsing guests.** The privacy page says unused guest accounts are meant to be removed after 3 months, and that the clean-up is not running. The job is not built.
+- **Clean-up of old limit counters.** Rows in `limits` are never removed.
+- **Narrower return addresses.** A sign-in may return to any `*.codeoni.com` address. Narrow that to the known game origins before any subdomain hosts other people's content.
 - **Telling games.** The calls to a game when a guest merges into an account or an account is deleted (`BINGO.mergeAccount`, `forgetAccount`, `exportAccount`) are not built. Deleting an account removes it here only, and the privacy page says so.
 - **Friends and blocks.**
 - **Passkeys.**
