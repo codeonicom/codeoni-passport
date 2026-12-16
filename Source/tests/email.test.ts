@@ -1,10 +1,12 @@
 import { env } from 'cloudflare:workers';
 import { afterEach, expect, it, vi } from 'vitest';
 import { type EmailBinding } from '../worker/env';
-import { type MailMessage, checkEmail, createLoginToken, magicLinkMessage, sendMagicLink, sendWithCloudflare, useLoginToken } from '../worker/email';
+import { type MailMessage, checkEmail, createLoginToken, magicLinkMessage, sendMagicLink, peekLoginToken, sendWithCloudflare, useLoginToken } from '../worker/email';
 import type { Deps } from '../worker/index';
 import { escapeHtml } from '../worker/pages';
-import { T, call } from './helpers';
+import { createGuest } from '../worker/accounts';
+import { createSession } from '../worker/sessions';
+import { T, call, signedInCookie } from './helpers';
 
 const sent: MailMessage[] = [];
 const sender: Deps['sendEmail'] = async (_env, message) => {
@@ -144,4 +146,72 @@ it('answers an expired confirm with a message and a bad token without signing in
 it('checks email addresses', () => {
   expect(checkEmail(' Ann@Example.COM ')).toBe('ann@example.com');
   for (const bad of ['', 'ann', 'ann@', 'a b@c.d', 'x'.repeat(250) + '@e.com', null]) expect(checkEmail(bad)).toBeNull();
+});
+
+const confirmGet = (token: string, init: Parameters<typeof call>[1] = {}) => call(`/auth/email/confirm?token=${token}&return=https://bingo.codeoni.com/`, init);
+it('shows whose email a link is for and leaves the token usable', async () => {
+  const token = await createLoginToken(env.DB, 'whose@example.com', T);
+  const response = await confirmGet(token);
+  expect(response.status).toBe(200);
+  const html = await response.text();
+  expect(html).toContain('Sign in to CodeOni as whose@example.com?');
+  expect(html).toContain('Only continue if this is your email address and you asked for this link.');
+  expect(html).not.toContain('guest');
+  expect(await peekLoginToken(env.DB, token, T)).toBe('whose@example.com');
+  expect(await useLoginToken(env.DB, token, T)).toBe('whose@example.com');
+});
+it('escapes the address on the confirm page', async () => {
+  const token = await createLoginToken(env.DB, '"><script>x</script>@example.com', T);
+  const html = await (await confirmGet(token)).text();
+  expect(html).not.toContain('<script>');
+  expect(html).toContain('&#60;script&#62;');
+});
+it('answers a used, expired or unknown link with the expired page straight away', async () => {
+  const used = await createLoginToken(env.DB, 'usedget@example.com', T);
+  await useLoginToken(env.DB, used, T);
+  const old = await createLoginToken(env.DB, 'oldget@example.com', T - 16 * 60_000);
+  for (const token of [used, old, 'nope']) {
+    const response = await confirmGet(token);
+    expect(response.status).toBe(400);
+    expect(await response.text()).toContain('This link has expired');
+  }
+});
+it('mentions moving guest games only when the browser has a guest session', async () => {
+  const token = await createLoginToken(env.DB, 'guestline@example.com', T);
+  const guest = await createGuest(env.DB, 'G', T);
+  const cookie = `__Host-session=${await createSession(env.DB, guest.id, T)}`;
+  expect(await (await confirmGet(token, { cookie })).text()).toContain('The games you have played as a guest on this device will move to this account.');
+  expect(await (await confirmGet(token)).text()).not.toContain('will move');
+});
+it('sets no-store on pages', async () => {
+  expect((await call('/sign-in')).headers.get('Cache-Control')).toBe('no-store');
+});
+it('logs only the name of an error with no code', async () => {
+  const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+  const failing: Deps['sendEmail'] = async () => {
+    throw new TypeError('bad address leak@example.com');
+  };
+  expect(await sendMagicLink(env, 'leak@example.com', 'https://l', false, failing)).toBe(false);
+  expect(JSON.stringify(error.mock.calls)).toContain('TypeError');
+  expect(JSON.stringify(error.mock.calls)).not.toContain('leak@example.com');
+});
+it('builds the link from the fixed address outside development mode, and the request origin in it', async () => {
+  const base = 'https://preview.example.workers.dev';
+  await call('/auth/email', { base, method: 'POST', headers: { Origin: base, 'CF-Connecting-IP': '10.0.8.1' }, body: new URLSearchParams({ email: 'origin@example.com' }) }, { sendEmail: sender });
+  expect(sent.at(-1)!.text).toContain('https://accounts.codeoni.com/auth/email/confirm?token=');
+  const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+  const dev = 'http://127.0.0.1:8789';
+  await call('/auth/email', { base: dev, method: 'POST', headers: { Origin: dev, 'CF-Connecting-IP': '10.0.8.2' }, body: new URLSearchParams({ email: 'origin2@example.com' }) });
+  expect(log).toHaveBeenCalledWith(expect.stringContaining(`${dev}/auth/email/confirm?token=`));
+});
+it('counts an IPv6 client by its /64 for magic links', async () => {
+  for (let i = 0; i < 10; i++) expect((await ask(`v6-${i}@example.com`, `2001:db8:7:1::${i + 1}`)).status).toBe(200);
+  expect((await ask('v6-x@example.com', '2001:db8:7:1:ffff::2')).status).toBe(429);
+  expect((await ask('v6-y@example.com', '2001:db8:7:2::2')).status).toBe(200);
+});
+it('keeps the signed-in line when the sign-in page is shown again with a problem', async () => {
+  const cookie = await signedInCookie();
+  const response = await call('/auth/email', { method: 'POST', cookie, headers: { ...ORIGIN, 'CF-Connecting-IP': '10.0.9.1' }, body: new URLSearchParams({ email: 'nope' }) });
+  expect(response.status).toBe(400);
+  expect(await response.text()).toContain('Signed in as Full');
 });

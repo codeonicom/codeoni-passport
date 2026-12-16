@@ -96,6 +96,22 @@ export function clientIp(request: Request): string {
   return request.headers.get('CF-Connecting-IP') ?? 'local';
 }
 
+// One person can hold a whole /64 of IPv6 addresses, so limits count that block, not the single address.
+// IPv4 and anything that does not parse as IPv6 is returned unchanged.
+export function ipLimitKey(ip: string): string {
+  if (!ip.includes(':')) return ip;
+  const halves = ip.split('::');
+  if (halves.length > 2) return ip;
+  const groups = (part: string) => (part === '' ? [] : part.split(':'));
+  const head = groups(halves[0]);
+  const tail = halves.length === 2 ? groups(halves[1]) : [];
+  const missing = 8 - head.length - tail.length;
+  if (halves.length === 1 ? missing !== 0 : missing < 1) return ip;
+  const all = [...head, ...Array<string>(halves.length === 2 ? missing : 0).fill('0'), ...tail];
+  if (!all.every((g) => /^[0-9a-f]{1,4}$/i.test(g))) return ip;
+  return all.slice(0, 4).map((g) => parseInt(g, 16).toString(16)).join(':');
+}
+
 export function pageHeaders(dev: boolean): Record<string, string> {
   const local = dev ? ' http://localhost:* http://127.0.0.1:* http://[::1]:*' : '';
   return {
@@ -103,6 +119,8 @@ export function pageHeaders(dev: boolean): Record<string, string> {
     'Content-Security-Policy': `default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com${local}; frame-ancestors 'none'; base-uri 'none'`,
     // A magic-link page must not leak its token in a Referer header.
     'Referrer-Policy': 'no-referrer',
+    // Every page is for one person (a link's address, a signed-in line), so nothing may keep a copy.
+    'Cache-Control': 'no-store',
     'X-Content-Type-Options': 'nosniff',
   };
 }

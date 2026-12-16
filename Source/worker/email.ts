@@ -39,6 +39,11 @@ export async function useLoginToken(db: D1Database, token: string, now: number):
     .first<string>('email');
 }
 
+// Looks without using the token up, so a link can be shown (and scanned) before anyone presses Sign in.
+export function peekLoginToken(db: D1Database, token: string, now: number): Promise<string | null> {
+  return sha256Hex(token).then((hash) => db.prepare('SELECT email FROM login_tokens WHERE token_hash = ? AND used_at IS NULL AND expires > ?').bind(hash, now).first<string>('email'));
+}
+
 export function magicLinkMessage(to: string, link: string): MailMessage {
   return {
     to,
@@ -53,7 +58,7 @@ export async function sendWithCloudflare(env: Env, message: MailMessage): Promis
   await env.EMAIL.send({ from: { email: env.MAIL_FROM, name: 'CodeOni' }, ...message });
 }
 
-// In development the link is printed, never sent. A failure is logged by its code only: never the address or link.
+// In development the link is printed, never sent. A failure is logged by its code (or the error's name) only: a message could hold the address.
 export async function sendMagicLink(env: Env, to: string, link: string, dev: boolean, send: Deps['sendEmail']): Promise<boolean> {
   if (dev) {
     console.log(`Sign-in link for ${to}: ${link}`);
@@ -64,7 +69,7 @@ export async function sendMagicLink(env: Env, to: string, link: string, dev: boo
     return true;
   } catch (error) {
     const code = (error as { code?: unknown } | null)?.code;
-    console.error('sign-in email failed:', typeof code === 'string' ? code : error instanceof Error ? error.message : 'unknown');
+    console.error('sign-in email failed:', typeof code === 'string' ? code : error instanceof Error ? error.name : 'unknown');
     return false;
   }
 }

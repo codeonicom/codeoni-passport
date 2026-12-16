@@ -32,8 +32,8 @@ ${problem ? `<p class="problem" role="alert">${escapeHtml(problem)}</p>` : ''}<f
   return page('Choose a username', body, dev, problem ? 400 : 200);
 }
 
-export function signInPage(opts: { returnTo: string; dev: boolean; googleEnabled: boolean; current: AccountRow | null; problem?: string }): Response {
-  const { returnTo, dev, googleEnabled, current, problem } = opts;
+export function signInPage(opts: { returnTo: string; dev: boolean; googleEnabled: boolean; current: AccountRow | null; problem?: string; status?: number }): Response {
+  const { returnTo, dev, googleEnabled, current, problem, status = 200 } = opts;
   const back = escapeHtml(returnTo);
   const returnField = `<input type="hidden" name="return" value="${back}">`;
   const body = `<h2>Sign in</h2>
@@ -53,7 +53,7 @@ ${returnField}
 </form>`
       : ''
   }`;
-  return page('Sign in', body, dev, problem ? (problem.startsWith('Too many') ? 429 : problem.startsWith('We could not') ? 503 : 400) : 200);
+  return page('Sign in', body, dev, status);
 }
 
 export function checkEmailPage(dev: boolean): Response {
@@ -61,9 +61,11 @@ export function checkEmailPage(dev: boolean): Response {
 }
 
 // The link only shows this page; a button press does the sign-in, so an email scanner opening the link uses nothing up.
-export function confirmEmailPage(token: string, returnTo: string, dev: boolean): Response {
-  const body = `<h2>Sign in to CodeOni</h2>
-<form method="post" action="/auth/email/confirm">
+// It names the address because a link can be forwarded: the person pressing the button must see whose it is.
+export function confirmEmailPage(token: string, returnTo: string, email: string, guest: boolean, dev: boolean): Response {
+  const body = `<h2>Sign in to CodeOni as ${escapeHtml(email)}?</h2>
+<p>Only continue if this is your email address and you asked for this link.</p>
+${guest ? '<p>The games you have played as a guest on this device will move to this account.</p>\n' : ''}<form method="post" action="/auth/email/confirm">
 <input type="hidden" name="token" value="${escapeHtml(token)}">
 <input type="hidden" name="return" value="${escapeHtml(returnTo)}">
 <button type="submit">Sign in</button>

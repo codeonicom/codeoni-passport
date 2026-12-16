@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { clearCookie, clientIp, cookieName, corsHeaders, formPostAllowed, gameOriginAllowed, isDevMode, isLocal, pageHeaders, readBodyText, readCookie, safeReturn, setCookie } from '../worker/http';
+import { clearCookie, clientIp, cookieName, corsHeaders, formPostAllowed, gameOriginAllowed, ipLimitKey, isDevMode, isLocal, pageHeaders, readBodyText, readCookie, safeReturn, setCookie } from '../worker/http';
 
 it('takes only CodeOni https addresses as return addresses', () => {
   expect(safeReturn('https://bingo.codeoni.com/r/abc234', false)).toBe('https://bingo.codeoni.com/r/abc234');
@@ -119,4 +119,13 @@ it('does not pull more of a body than it needs after the cap', async () => {
   const body = new ReadableStream<Uint8Array>({ pull: (c) => { pulled++; c.enqueue(new Uint8Array(1000)); } });
   expect(await readBodyText(new Request('https://x.test/', { method: 'POST', body, duplex: 'half' } as RequestInit), 2500)).toBeNull();
   expect(pulled).toBeLessThan(10);
+});
+
+it('keys an IPv6 client by its /64 and leaves everything else alone', () => {
+  expect(ipLimitKey('2001:db8:1:2:3:4:5:6')).toBe(ipLimitKey('2001:db8:1:2::9'));
+  expect(ipLimitKey('2001:db8:1:3::9')).not.toBe(ipLimitKey('2001:db8:1:2::9'));
+  expect(ipLimitKey('::1')).toBe('0:0:0:0');
+  expect(ipLimitKey('203.0.113.7')).toBe('203.0.113.7');
+  expect(ipLimitKey('local')).toBe('local');
+  expect(ipLimitKey('not an ip:')).toBe('not an ip:');
 });
