@@ -2,7 +2,7 @@
 // to hand to the game's server. Opening a page never makes an account; starting a game does.
 import { type AccountRow, cleanDisplayName, createGuest, setDisplayName } from './accounts';
 import type { Env } from './env';
-import { GAME_ORIGINS, clientIp, cookieName, corsHeaders, gameOriginAllowed, isDevMode, readCookie, setCookie } from './http';
+import { GAME_ORIGINS, clientIp, cookieName, corsHeaders, gameOriginAllowed, isDevMode, readBodyText, readCookie, setCookie } from './http';
 import type { Deps } from './index';
 import { LIMITS, hit, sha256Hex } from './limits';
 import { SESSION_DAYS, createSession, findSession } from './sessions';
@@ -38,10 +38,15 @@ export async function ticketRoute(request: Request, env: Env, deps: Deps): Promi
     return json({ error: 'This site may not ask for tickets.' }, 403, sameOrigin);
   }
 
-  // A ticket request is a few dozen bytes; refuse anything big before parsing it.
-  const length = Number(request.headers.get('Content-Length') ?? 0);
-  const text = length > MAX_BODY ? '' : await request.text();
-  if (length > MAX_BODY || text.length > MAX_BODY) return json({ error: 'Bad request.' }, 400, sameOrigin);
+  // A ticket request is a few dozen bytes; the read itself stops at the cap. The audience is not known
+  // yet, so a failure here cannot carry CORS headers.
+  let text: string | null;
+  try {
+    text = await readBodyText(request, MAX_BODY);
+  } catch {
+    return json({ error: 'Bad request.' }, 400, sameOrigin);
+  }
+  if (text === null) return json({ error: 'Bad request.' }, 400, sameOrigin);
   let body: { aud?: unknown; create?: unknown; name?: unknown };
   try {
     body = JSON.parse(text);

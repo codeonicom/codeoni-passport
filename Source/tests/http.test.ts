@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { clearCookie, clientIp, cookieName, corsHeaders, formPostAllowed, gameOriginAllowed, isDevMode, isLocal, pageHeaders, readCookie, safeReturn, setCookie } from '../worker/http';
+import { clearCookie, clientIp, cookieName, corsHeaders, formPostAllowed, gameOriginAllowed, isDevMode, isLocal, pageHeaders, readBodyText, readCookie, safeReturn, setCookie } from '../worker/http';
 
 it('takes only CodeOni https addresses as return addresses', () => {
   expect(safeReturn('https://bingo.codeoni.com/r/abc234', false)).toBe('https://bingo.codeoni.com/r/abc234');
@@ -99,4 +99,24 @@ it('adds local form targets only in development', () => {
   expect(h['Referrer-Policy']).toBe('no-referrer');
   expect(h['X-Content-Type-Options']).toBe('nosniff');
   expect(h['Content-Security-Policy']).toBe("default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'");
+});
+
+const streamOf = (...chunks: Uint8Array[]) =>
+  new Request('https://x.test/', { method: 'POST', body: new ReadableStream({ start: (c) => { for (const k of chunks) c.enqueue(k); c.close(); } }), duplex: 'half' } as RequestInit);
+
+it('reads a body up to the byte cap and decodes it as UTF-8', async () => {
+  expect(await readBodyText(new Request('https://x.test/', { method: 'POST', body: 'héllo' }), 6)).toBe('héllo');
+  expect(await readBodyText(new Request('https://x.test/', { method: 'POST' }), 10)).toBe('');
+});
+it('stops reading and returns null once a body passes the byte cap, however it announces its size', async () => {
+  const chunk = new Uint8Array(1000).fill(97);
+  expect(await readBodyText(streamOf(chunk, chunk, chunk), 2500)).toBeNull();
+  expect(await readBodyText(new Request('https://x.test/', { method: 'POST', body: '😀'.repeat(3) }), 10)).toBeNull();
+  expect(await readBodyText(new Request('https://x.test/', { method: 'POST', body: 'abc', headers: { 'Content-Length': '99999' } }), 2)).toBeNull();
+});
+it('does not pull more of a body than it needs after the cap', async () => {
+  let pulled = 0;
+  const body = new ReadableStream<Uint8Array>({ pull: (c) => { pulled++; c.enqueue(new Uint8Array(1000)); } });
+  expect(await readBodyText(new Request('https://x.test/', { method: 'POST', body, duplex: 'half' } as RequestInit), 2500)).toBeNull();
+  expect(pulled).toBeLessThan(10);
 });

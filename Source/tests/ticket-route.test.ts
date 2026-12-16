@@ -113,3 +113,18 @@ it('never lets a ticket reply be cached, and marks the 404 nosniff', async () =>
   expect(missing.status).toBe(404);
   expect(missing.headers.get('X-Content-Type-Options')).toBe('nosniff');
 });
+
+const raw = (body: BodyInit) => call('/api/ticket', { method: 'POST', headers: { Origin: BINGO }, body, duplex: 'half' } as RequestInit);
+it('refuses 5000 streamed bytes that announce no length', async () => {
+  const bytes = new TextEncoder().encode(JSON.stringify({ aud: 'bingo', name: 'x'.repeat(5000) }));
+  const response = await raw(new Blob([bytes]).stream());
+  expect(response.status).toBe(400);
+});
+it('refuses 3000 two-byte characters, which are few UTF-16 units but over the byte cap', async () => {
+  const response = await raw(new Blob([JSON.stringify({ aud: 'bingo', name: 'é'.repeat(3000) })]).stream());
+  expect(response.status).toBe(400);
+});
+it('still serves a normal streamed request', async () => {
+  const response = await raw(new Blob([JSON.stringify({ aud: 'bingo' })]).stream());
+  expect(response.status).toBe(200);
+});
