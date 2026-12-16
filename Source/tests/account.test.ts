@@ -69,6 +69,7 @@ it('downloads a full account as a JSON file, and refuses a guest', async () => {
   const { id, cookie } = await signedIn('dl_user', 'dl@example.com');
   const response = await call('/account/data', { cookie });
   expect(response.status).toBe(200);
+  expect(response.headers.get('Access-Control-Allow-Origin')).toBeNull();
   expect(response.headers.get('Content-Disposition')).toBe('attachment; filename="codeoni-account.json"');
   expect(response.headers.get('Content-Type')).toContain('application/json');
   expect(response.headers.get('Cache-Control')).toBe('no-store');
@@ -114,7 +115,12 @@ it('holds nothing when the deleted account had no username, and refuses a guest'
   await deleteAccount(env.DB, id, T);
   expect((await env.DB.prepare('SELECT COUNT(*) AS n FROM held_handles').first<{ n: number }>())!.n).toBe(before);
   const guest = await guestIn();
-  expect((await post('/account/delete', { confirm: 'delete' }, guest.cookie)).status).toBe(403);
+  const refused = await post('/account/delete', { confirm: 'delete' }, guest.cookie);
+  expect(refused.status).toBe(403);
+  expect(await refused.text()).toContain('Only a signed-in account can be deleted.');
+  const nobody = await post('/account/delete', { confirm: 'delete' });
+  expect(nobody.status).toBe(403);
+  expect(await nobody.text()).toContain('Sign in first');
   expect(await getAccount(env.DB, guest.id)).not.toBeNull();
 });
 it('shows a guest how to sign in, and a full account its username', async () => {
@@ -170,4 +176,22 @@ it('serves the privacy page to anyone', async () => {
   const response = await call('/privacy');
   expect(response.status).toBe(200);
   expect(response.headers.get('Cache-Control')).toBe('no-store');
+});
+it('removes the sign-in links for the deleted address and leaves other people alone', async () => {
+  const { id } = await signedIn('tok_user', 'Tok@Example.com');
+  const insert = (hash: string, email: string, used: number | null) =>
+    env.DB.prepare('INSERT INTO login_tokens (token_hash, email, expires, used_at) VALUES (?, ?, ?, ?)').bind(hash, email, T + DAY, used).run();
+  await insert('tok-used', 'tok@example.com', T);
+  await insert('tok-open', 'tok@example.com', null);
+  await insert('tok-other', 'other-tok@example.com', null);
+  await deleteAccount(env.DB, id, T);
+  expect(await rows('login_tokens', 'lower(email)', 'tok@example.com')).toBe(0);
+  expect(await rows('login_tokens', 'email', 'other-tok@example.com')).toBe(1);
+});
+it('says only what is true on the privacy page', async () => {
+  const text = await (await call('/privacy')).text();
+  expect(text).not.toContain('is removed');
+  expect(text).not.toContain('full account');
+  expect(text).toContain('will be removed');
+  expect(text).toContain('it does not yet remove those records');
 });

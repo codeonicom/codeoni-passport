@@ -117,10 +117,10 @@ export function deletedPage(dev: boolean): Response {
 
 export function privacyPage(dev: boolean): Response {
   const body = `<h2>Privacy</h2>
-<p>We keep your email address (full accounts only), your username, your display name, and which browsers are signed in.</p>
+<p>We keep your email address (for accounts you sign in to), your username, your display name, and which browsers are signed in.</p>
 <p>We use no outside analytics.</p>
-<p>Each game also keeps its own record of your play.</p>
-<p>You can download your data or delete your account at any time from <a href="/account">your account page</a>. Deleting removes your account. Your username is then held for 90 days.</p>
-<p>A guest who has not been seen for 3 months is removed.</p>`;
+<p>Games you play may keep their own record of your play, such as results. Deleting your account here removes your account; it does not yet remove those records.</p>
+<p>You can download your data or delete your account at any time from <a href="/account">your account page</a>. Your username is then held for 90 days.</p>
+<p>A guest account that is not used for 3 months will be removed.</p>`;
   return page('Privacy', body, dev);
 }

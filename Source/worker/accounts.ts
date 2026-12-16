@@ -75,13 +75,15 @@ export async function exportAccount(db: D1Database, id: string, now: number): Pr
 }
 
 // One batch, so a failure leaves the account whole. The username is held first, from the row about to go,
-// so nobody can take it and pose as the person who left.
+// so nobody can take it and pose as the person who left. Sign-in links for the account's addresses go too.
+// Callers must only pass a signed-in full account.
 export async function deleteAccount(db: D1Database, id: string, now: number): Promise<void> {
   await db.batch([
     db
       .prepare('INSERT OR REPLACE INTO held_handles (handle, until) SELECT handle, ? FROM accounts WHERE id = ? AND handle IS NOT NULL')
       .bind(now + HANDLE_HOLD_DAYS * DAY, id),
     db.prepare('DELETE FROM sessions WHERE account_id = ?').bind(id),
+    db.prepare('DELETE FROM login_tokens WHERE lower(email) IN (SELECT lower(email) FROM identities WHERE account_id = ?)').bind(id),
     db.prepare('DELETE FROM identities WHERE account_id = ?').bind(id),
     db.prepare('DELETE FROM accounts WHERE id = ?').bind(id),
   ]);
