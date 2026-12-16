@@ -1,0 +1,62 @@
+import { accountRoute } from './account-route';
+import { emailRoute } from './email-route';
+import type { MailMessage } from './email';
+import { sendWithCloudflare } from './email';
+import type { Env } from './env';
+import { googleRoute } from './google-route';
+import { isDevMode } from './http';
+import { messagePage } from './pages';
+import { ticketRoute } from './ticket-route';
+import { usernameRoute } from './username-route';
+
+// What routes may use from outside; tests swap these for fakes.
+export interface Deps {
+  fetch: typeof fetch;
+  now: () => number;
+  sendEmail: (env: Env, message: MailMessage) => Promise<void>;
+}
+
+type Route = (request: Request, env: Env, deps: Deps) => Promise<Response>;
+
+// One row per method and exact path; later tasks add rows.
+const ROUTES: Record<string, Route> = {
+  'OPTIONS /api/ticket': ticketRoute,
+  'POST /api/ticket': ticketRoute,
+  'GET /choose-username': usernameRoute,
+  'POST /choose-username': usernameRoute,
+  'GET /sign-in': emailRoute,
+  'POST /auth/email': emailRoute,
+  'GET /auth/email/confirm': emailRoute,
+  'POST /auth/email/confirm': emailRoute,
+  'POST /auth/dev': emailRoute,
+  'GET /auth/google': googleRoute,
+  'GET /auth/google/callback': googleRoute,
+  'GET /': accountRoute,
+  'GET /account': accountRoute,
+  'POST /account/name': accountRoute,
+  'GET /account/data': accountRoute,
+  'POST /account/delete': accountRoute,
+  'GET /sign-out': accountRoute,
+  'POST /sign-out': accountRoute,
+  'GET /privacy': accountRoute,
+};
+
+export function makeHandler(deps: Deps): ExportedHandler<Env> {
+  return {
+    async fetch(request, env) {
+      const path = new URL(request.url).pathname;
+      const route = ROUTES[`${request.method} ${path}`];
+      if (!route) return new Response('Not found.', { status: 404, headers: { 'X-Content-Type-Options': 'nosniff' } });
+      try {
+        return await route(request, env, deps);
+      } catch (error) {
+        // The name only: a message or stack could hold an address or a token. Routes with their own handling never get here.
+        console.error('request failed:', error instanceof Error ? error.name : 'unknown error');
+        if (path.startsWith('/api/')) return Response.json({ error: 'Something went wrong. Please try again.' }, { status: 500, headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
+        return messagePage('Something went wrong', 'Something went wrong. Please try again.', isDevMode(env, new URL(request.url)), 500);
+      }
+    },
+  };
+}
+
+export default makeHandler({ fetch: (input, init) => fetch(input, init), now: Date.now, sendEmail: sendWithCloudflare });

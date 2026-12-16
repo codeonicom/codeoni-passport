@@ -1,0 +1,83 @@
+// The account page and what hangs off it: rename, sign out, download, delete, and the privacy page.
+import { deleteAccount, exportAccount, setDisplayName } from './accounts';
+import type { Env } from './env';
+import { clearCookie, cookieName, formPostAllowed, isDevMode, readBodyText, readCookie, safeReturn } from './http';
+import type { Deps } from './index';
+import { accountPage, deletedPage, messagePage, privacyPage, signOutPage } from './pages';
+import { endSession, findSession } from './sessions';
+
+const MAX_FORM = 4096;
+const FALLBACK = '/account';
+
+const plain = (text: string, status: number) => new Response(text, { status, headers: { 'X-Content-Type-Options': 'nosniff' } });
+const see = (location: string, cookie?: string) => new Response(null, { status: 303, headers: cookie ? { Location: location, 'Set-Cookie': cookie } : { Location: location } });
+
+const deleteRefused = (dev: boolean) => messagePage('Sign in first', 'Only a signed-in account can be deleted.', dev, 403);
+
+export async function accountRoute(request: Request, env: Env, deps: Deps): Promise<Response> {
+  const url = new URL(request.url);
+  const dev = isDevMode(env, url);
+  const path = url.pathname;
+  const post = request.method === 'POST';
+  if (post && !formPostAllowed(request)) return plain('Forbidden.', 403);
+
+  if (path === '/') return see('/account');
+  if (path === '/privacy') return privacyPage(dev);
+
+  let fields: URLSearchParams | null = null;
+  if (post) {
+    const text = request.headers.get('Content-Type')?.startsWith('application/x-www-form-urlencoded') ? await readBodyText(request, MAX_FORM) : null;
+    if (text === null) return messagePage('Bad request', 'That form could not be read.', dev, 400);
+    fields = new URLSearchParams(text);
+  }
+  const raw = post ? fields!.get('return') : url.searchParams.get('return');
+  const returnTo = safeReturn(raw, dev);
+  const token = readCookie(request, cookieName(url, 'session'));
+  const leave = () => see(returnTo, clearCookie(url, 'session'));
+
+  // Signing out needs no account: it only ends whatever session this browser holds.
+  if (path === '/sign-out') {
+    if (!post) return signOutPage(returnTo, dev);
+    await endSession(env.DB, token);
+    return leave();
+  }
+
+  const session = await findSession(env.DB, token, deps.now());
+  const account = session?.account;
+  // The download is a file, not a page: nobody signed in gets a refusal, not a redirect to a form.
+  if (!account && path === '/account/data') return plain('Forbidden.', 403);
+  if (!account && path === '/account/delete') return deleteRefused(dev);
+  if (!account) return see(`/sign-in?return=${encodeURIComponent(returnTo)}`);
+  const view = (problem?: string) => accountPage({ account, returnTo, backTo: returnTo !== FALLBACK ? returnTo : null, dev, problem });
+  // Banned accounts keep their own page, their data and the right to leave; they just cannot change what others see.
+  const full = account.kind === 'full';
+
+  if (path === '/account') return view();
+
+  if (path === '/account/name') {
+    if (!full || account.status !== 'active') return messagePage('Not allowed', 'This account cannot change its name.', dev, 403);
+    await setDisplayName(env.DB, account.id, fields!.get('name'));
+    return see(returnTo !== FALLBACK ? `/account?return=${encodeURIComponent(returnTo)}` : '/account');
+  }
+
+  if (!full) return path === '/account/delete' ? deleteRefused(dev) : plain('Forbidden.', 403);
+
+  if (path === '/account/data') {
+    const data = await exportAccount(env.DB, account.id, deps.now());
+    return new Response(JSON.stringify(data, null, 2), {
+      headers: {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Content-Disposition': 'attachment; filename="codeoni-account.json"',
+        'Cache-Control': 'no-store',
+        'X-Content-Type-Options': 'nosniff',
+      },
+    });
+  }
+
+  // path === '/account/delete'
+  if ((fields!.get('confirm') ?? '').trim().toLowerCase() !== 'delete') return view('Type the word delete to confirm.');
+  await deleteAccount(env.DB, account.id, deps.now());
+  const response = deletedPage(dev);
+  response.headers.append('Set-Cookie', clearCookie(url, 'session'));
+  return response;
+}

@@ -1,0 +1,27 @@
+{
+  "name": "codeoni-passport",
+  "main": "Source/worker/index.ts",
+  "compatibility_date": "2026-06-01",
+  // The service lives only on its own domain. A workers.dev copy could never share the sign-in cookie with the games.
+  "routes": [{ "pattern": "passport.codeoni.com", "custom_domain": true }],
+  "workers_dev": false,
+  // No per-version preview addresses either: a copy on workers.dev would run against the live database and secrets.
+  "preview_urls": false,
+  // Where players, sign-ins and sessions are kept. The database keeps the name it was made with (no hyphen). Local runs use a local copy, not this one.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "codeonipassport",
+      "database_id": "444d6186-72b6-43dc-97f0-22f2e67a0cdf",
+      "migrations_dir": "Source/migrations"
+    }
+  ],
+  // Sign-in emails go out through Cloudflare's email sending. The allowlist means a bug cannot send as any other address.
+  // No "remote": true, so a local "wrangler dev" never delivers real mail.
+  "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["sign-in@codeoni.com"] }],
+  // Plain settings that are safe to publish. Secrets (the signing key and the Google secret) are set by the owner, never kept here.
+  "vars": {
+    "MAIL_FROM": "sign-in@codeoni.com",
+    "GOOGLE_CLIENT_ID": ""
+  }
+}
