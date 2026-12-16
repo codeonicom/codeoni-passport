@@ -81,9 +81,10 @@ it('lets one failing step not stop the others, and never throws', async () => {
   await reset();
   await env.DB.exec("INSERT INTO limits (key, window_start, n) VALUES ('old', 0, 1)");
   // Only the lapse (a batch) fails; the rest must still run.
-  const lapseFails = new Proxy(env.DB, {
-    get: (db, key) => (key === 'batch' ? () => Promise.reject(new TypeError('secret detail')) : (db as never)[key] instanceof Function ? (db as never as Record<string, Function>)[key as string].bind(db) : (db as never)[key]),
-  });
+  const lapseFails = {
+    prepare: (sql: string) => env.DB.prepare(sql),
+    batch: () => Promise.reject(new TypeError('secret detail')),
+  } as unknown as D1Database;
   const counts = await dailyCleanUp({ DB: lapseFails, BINGO: fakeBingo([]) }, T);
   expect(counts.lapsedGuests).toBe(0);
   expect(counts.limits).toBe(1);
