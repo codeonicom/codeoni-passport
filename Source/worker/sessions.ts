@@ -18,19 +18,20 @@ export function newSecret(): string {
 }
 
 // The insert as a statement, so a sign-in can run it in the same transaction as the account change it belongs to.
-// With onlyIfGuest the row is written only while that account is still a guest (used by an upgrade, which must
-// not hand out a session for an account another tab has since turned into someone else's full account).
+// With onlyIfGuest (an account id) the row is written only while that account is still a guest: an upgrade must
+// not hand out a session for an account another tab has since changed, and a merge must not name a guest that
+// is no longer one.
 export async function sessionInsert(
   db: D1Database,
   accountId: string,
   now: number,
   mergedFrom: string | null = null,
-  onlyIfGuest = false,
+  onlyIfGuest: string | null = null,
 ): Promise<{ token: string; statement: D1PreparedStatement }> {
   const token = newSecret();
-  const guard = onlyIfGuest ? " WHERE EXISTS (SELECT 1 FROM accounts WHERE id = ? AND kind = 'guest')" : '';
+  const guard = onlyIfGuest !== null ? " WHERE EXISTS (SELECT 1 FROM accounts WHERE id = ? AND kind = 'guest')" : '';
   const binds: unknown[] = [await sha256Hex(token), accountId, now, now + SESSION_DAYS * DAY, now, mergedFrom];
-  if (onlyIfGuest) binds.push(accountId);
+  if (onlyIfGuest !== null) binds.push(onlyIfGuest);
   const statement = db
     .prepare(`INSERT INTO sessions (token_hash, account_id, created, expires, last_seen, merged_from) SELECT ?, ?, ?, ?, ?, ?${guard}`)
     .bind(...binds);

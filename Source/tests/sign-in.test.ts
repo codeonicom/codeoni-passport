@@ -146,7 +146,7 @@ it('stores an email identity under the normalised address, not the caller subjec
   expect(row).toEqual({ subject: 'subj1@example.com', email: 'subj1@example.com' });
 });
 it('refuses an empty email or one with no @', async () => {
-  for (const bad of ['', '   ', 'nobody']) {
+  for (const bad of ['', '   ', 'nobody', '@', 'a@', '@b', 'a b@c']) {
     expect(await completeSignIn(env.DB, email(bad), null, T)).toEqual({ problem: 'That email address is not valid.' });
   }
 });
@@ -166,14 +166,27 @@ it('starts a session in the same call for an upgrade and for a new account', asy
   const fresh = (await completeSignIn(env.DB, email('tx3@example.com'), null, T)) as { token: string; account: AccountRow };
   expect(await count('SELECT COUNT(*) AS n FROM sessions WHERE token_hash IN (?, ?) AND merged_from IS NULL', await sha256Hex(up.token), await sha256Hex(fresh.token))).toBe(2);
 });
-it('does not delete a stale guest row that has since become a full account', async () => {
+it('does not delete or record a merge for a stale guest row that has since become a full account', async () => {
   const guest = await createGuest(env.DB, 'Ann', T);
   await completeSignIn(env.DB, email('stale1@example.com'), guest, T); // another tab upgrades it
   const target = await accountOf(email('stale2@example.com'));
-  const result = (await completeSignIn(env.DB, email('stale2@example.com'), guest, T)) as { account: AccountRow };
+  const result = (await completeSignIn(env.DB, email('stale2@example.com'), guest, T)) as { account: AccountRow; mergedFrom: string | null };
   expect(result.account.id).toBe(target.id);
+  expect(result.mergedFrom).toBeNull();
   expect(await getAccount(env.DB, guest.id)).toMatchObject({ kind: 'full' });
   expect(await count('SELECT COUNT(*) AS n FROM sessions WHERE account_id = ?', guest.id)).toBe(1);
+  expect(await count('SELECT COUNT(*) AS n FROM sessions WHERE merged_from = ?', guest.id)).toBe(0);
+});
+it('does not record a merge for a guest another tab already merged away', async () => {
+  const target = await accountOf(email('stale5@example.com'));
+  const guest = await createGuest(env.DB, 'Ann', T);
+  await completeSignIn(env.DB, email('stale5@example.com'), guest, T); // another tab merges it; `guest` is now stale
+  const result = (await completeSignIn(env.DB, email('stale5@example.com'), guest, T)) as { account: AccountRow; mergedFrom: string | null; token: string };
+  expect(result.account.id).toBe(target.id);
+  expect(result.mergedFrom).toBeNull();
+  expect(await count('SELECT COUNT(*) AS n FROM sessions WHERE merged_from = ? AND account_id = ?', guest.id, target.id)).toBe(1);
+  const row = await env.DB.prepare('SELECT merged_from FROM sessions WHERE token_hash = ?').bind(await sha256Hex(result.token)).first();
+  expect(row).toEqual({ merged_from: null });
 });
 it('signs in as a new full account when the guest it would upgrade was upgraded by another tab', async () => {
   const guest = await createGuest(env.DB, 'Ann', T);
@@ -206,4 +219,16 @@ it('signs in to the account that won the race for the same identity instead of t
   expect(raced).toBe(true);
   expect(result.account.id).toBe(winner.id);
   expect(await count("SELECT COUNT(*) AS n FROM accounts WHERE display_name = 'Racer' AND id != ?", winner.id)).toBe(0);
+});
+it('does not retry on errors other than a unique-key clash', async () => {
+  let batches = 0;
+  const failing = new Proxy(env.DB, {
+    get(db, key) {
+      if (key === 'batch') return async () => { batches++; throw new Error('D1_ERROR: FOREIGN KEY constraint failed'); };
+      const value = Reflect.get(db, key) as unknown;
+      return typeof value === 'function' ? value.bind(db) : value;
+    },
+  });
+  await expect(completeSignIn(failing, email('fk1@example.com'), null, T)).rejects.toThrow('FOREIGN KEY');
+  expect(batches).toBe(1);
 });

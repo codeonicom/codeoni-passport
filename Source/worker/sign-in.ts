@@ -38,7 +38,7 @@ interface Plan {
  */
 export async function completeSignIn(db: D1Database, identity: Identity, current: AccountRow | null, now: number): Promise<SignInResult> {
   const email = identity.email.trim().toLowerCase();
-  if (!email || !email.includes('@')) return { problem: 'That email address is not valid.' };
+  if (!/^[^\s@]+@[^\s@]+$/.test(email)) return { problem: 'That email address is not valid.' };
   const proven: Identity = { ...identity, email, subject: identity.provider === 'email' ? email : identity.subject };
 
   // A second tab can change the guest or add the same identity between our lookup and our write; either
@@ -48,7 +48,7 @@ export async function completeSignIn(db: D1Database, identity: Identity, current
     try {
       outcome = await attemptSignIn(db, proven, current, now, attempt === 0);
     } catch (error) {
-      if (attempt === 0 && /UNIQUE|constraint/i.test(String(error instanceof Error ? error.message : error))) outcome = 'again';
+      if (attempt === 0 && /UNIQUE constraint|PRIMARY KEY/i.test(String(error instanceof Error ? error.message : error))) outcome = 'again';
       else throw error;
     }
     if (outcome !== 'again') return outcome;
@@ -84,10 +84,11 @@ async function attemptSignIn(db: D1Database, identity: Identity, current: Accoun
     const join = known ? [] : [addIdentity(target.id)];
     if (current?.kind === 'guest' && current.id !== target.id) {
       // Phase 2 will call BINGO.mergeAccount(current.id, target.id) here, so the guest's games follow it.
-      const session = await sessionInsert(db, target.id, now, current.id);
+      const session = await sessionInsert(db, target.id, now, current.id, current.id);
       plan = {
         statements: [
           ...join,
+          // Written only while the guest is still a guest, so a merge that did not happen is never recorded.
           session.statement,
           // Guarded so a stale row can never delete the sessions or the account of someone who is no longer a guest.
           db.prepare("DELETE FROM sessions WHERE account_id = ? AND EXISTS (SELECT 1 FROM accounts WHERE id = ? AND kind = 'guest')").bind(current.id, current.id),
@@ -96,7 +97,7 @@ async function attemptSignIn(db: D1Database, identity: Identity, current: Accoun
         account: target,
         mergedFrom: current.id,
         token: session.token,
-        guestCheck: -1,
+        guestCheck: join.length,
       };
     } else {
       const session = await sessionInsert(db, target.id, now);
@@ -105,7 +106,7 @@ async function attemptSignIn(db: D1Database, identity: Identity, current: Accoun
   } else if (current?.kind === 'guest') {
     // Upgrading keeps the account, so a banned guest would stay banned: refuse rather than hand it a full account.
     if (current.status === 'banned') return { problem: CANNOT };
-    const session = await sessionInsert(db, current.id, now, null, true);
+    const session = await sessionInsert(db, current.id, now, null, current.id);
     plan = {
       // The identity and session are written only while the account is still a guest, and before the update turns it full.
       statements: [
