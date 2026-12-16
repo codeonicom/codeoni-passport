@@ -1,4 +1,5 @@
 // The plain CodeOni layout. Pages carry no script; every value written into them is escaped.
+import type { AccountRow } from './accounts';
 import { pageHeaders } from './http';
 
 export function escapeHtml(text: string): string {
@@ -29,4 +30,43 @@ ${problem ? `<p class="problem" role="alert">${escapeHtml(problem)}</p>` : ''}<f
 <button type="submit">Save username</button>
 </form>`;
   return page('Choose a username', body, dev, problem ? 400 : 200);
+}
+
+export function signInPage(opts: { returnTo: string; dev: boolean; googleEnabled: boolean; current: AccountRow | null; problem?: string }): Response {
+  const { returnTo, dev, googleEnabled, current, problem } = opts;
+  const back = escapeHtml(returnTo);
+  const returnField = `<input type="hidden" name="return" value="${back}">`;
+  const body = `<h2>Sign in</h2>
+${problem ? `<p class="problem" role="alert">${escapeHtml(problem)}</p>` : ''}${
+    current?.kind === 'full' ? `<p>Signed in as ${escapeHtml(current.handle ? `@${current.handle}` : current.display_name)}. <a href="${back}">Go back</a></p>\n` : ''
+  }${googleEnabled ? `<p><a href="/auth/google?return=${encodeURIComponent(returnTo)}">Continue with Google</a></p>\n` : ''}<form method="post" action="/auth/email">
+<label>Email<input name="email" type="email" required maxlength="254" autocomplete="email"></label>
+${returnField}
+<button type="submit">Email me a sign-in link</button>
+</form>${
+    dev
+      ? `
+<form method="post" action="/auth/dev">
+<label>Email<input name="email" type="email" required maxlength="254"></label>
+${returnField}
+<button type="submit">Sign in without email (development)</button>
+</form>`
+      : ''
+  }`;
+  return page('Sign in', body, dev, problem ? (problem.startsWith('Too many') ? 429 : problem.startsWith('We could not') ? 503 : 400) : 200);
+}
+
+export function checkEmailPage(dev: boolean): Response {
+  return messagePage('Check your email', 'If that address can sign in, a link is on its way. It works once, within 15 minutes.', dev);
+}
+
+// The link only shows this page; a button press does the sign-in, so an email scanner opening the link uses nothing up.
+export function confirmEmailPage(token: string, returnTo: string, dev: boolean): Response {
+  const body = `<h2>Sign in to CodeOni</h2>
+<form method="post" action="/auth/email/confirm">
+<input type="hidden" name="token" value="${escapeHtml(token)}">
+<input type="hidden" name="return" value="${escapeHtml(returnTo)}">
+<button type="submit">Sign in</button>
+</form>`;
+  return page('Sign in', body, dev);
 }

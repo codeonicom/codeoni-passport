@@ -1,3 +1,6 @@
+import { emailRoute } from './email-route';
+import type { MailMessage } from './email';
+import { sendWithCloudflare } from './email';
 import type { Env } from './env';
 import { ticketRoute } from './ticket-route';
 import { usernameRoute } from './username-route';
@@ -6,6 +9,7 @@ import { usernameRoute } from './username-route';
 export interface Deps {
   fetch: typeof fetch;
   now: () => number;
+  sendEmail: (env: Env, message: MailMessage) => Promise<void>;
 }
 
 type Route = (request: Request, env: Env, deps: Deps) => Promise<Response>;
@@ -16,6 +20,11 @@ const ROUTES: Record<string, Route> = {
   'POST /api/ticket': ticketRoute,
   'GET /choose-username': usernameRoute,
   'POST /choose-username': usernameRoute,
+  'GET /sign-in': emailRoute,
+  'POST /auth/email': emailRoute,
+  'GET /auth/email/confirm': emailRoute,
+  'POST /auth/email/confirm': emailRoute,
+  'POST /auth/dev': emailRoute,
 };
 
 export function makeHandler(deps: Deps): ExportedHandler<Env> {
@@ -27,4 +36,4 @@ export function makeHandler(deps: Deps): ExportedHandler<Env> {
   };
 }
 
-export default makeHandler({ fetch: (input, init) => fetch(input, init), now: Date.now });
+export default makeHandler({ fetch: (input, init) => fetch(input, init), now: Date.now, sendEmail: sendWithCloudflare });

@@ -3,7 +3,7 @@ export const HOUR = 3_600_000, DAY = 86_400_000;
 export const LIMITS = {
   magicPerEmail: { max: 3, window: HOUR },
   magicPerIp: { max: 10, window: HOUR },
-  magicPerDay: { max: 80, window: DAY },
+  magicPerDay: { max: 300, window: DAY },
   ticketsPerAccount: { max: 120, window: HOUR },
   guestsPerIp: { max: 20, window: HOUR },
 } as const;
