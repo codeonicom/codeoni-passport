@@ -3,6 +3,7 @@
 import { type AccountRow, getAccount } from './accounts';
 import type { Env } from './env';
 import { cookieName, isDevMode, readCookie, setCookie } from './http';
+import { deliverNotices, mergeNotice } from './notices';
 import { messagePage } from './pages';
 import { SESSION_DAYS, endSession, findSession, sessionInsert } from './sessions';
 
@@ -84,13 +85,14 @@ async function attemptSignIn(db: D1Database, identity: Identity, current: Accoun
     if (target.status === 'banned') return { problem: CANNOT };
     const join = known ? [] : [addIdentity(target.id)];
     if (current?.kind === 'guest' && current.id !== target.id) {
-      // Phase 2 will call BINGO.mergeAccount(current.id, target.id) here, so the guest's games follow it.
       const session = await sessionInsert(db, target.id, now, current.id, current.id);
       plan = {
         statements: [
           ...join,
           // Written only while the guest is still a guest, so a merge that did not happen is never recorded.
           session.statement,
+          // Tells the games to move the guest's records to the account; sent after this batch (see deliverNotices).
+          mergeNotice(db, current.id, target.id, now),
           // Guarded so a stale row can never delete the sessions or the account of someone who is no longer a guest.
           db.prepare("DELETE FROM sessions WHERE account_id = ? AND EXISTS (SELECT 1 FROM accounts WHERE id = ? AND kind = 'guest')").bind(current.id, current.id),
           db.prepare("DELETE FROM accounts WHERE id = ? AND kind = 'guest'").bind(current.id),
@@ -162,7 +164,7 @@ async function attemptSignIn(db: D1Database, identity: Identity, current: Accoun
 // `returnTo` must already have passed safeReturn.
 // After a merge, `merged_from` stays on the session for its whole life, so every ticket names the guest and
 // a game must treat the merge as idempotent.
-export async function finishSignIn(request: Request, env: Env, identity: Identity, returnTo: string, now: number): Promise<Response> {
+export async function finishSignIn(request: Request, env: Env, identity: Identity, returnTo: string, now: number, defer: (work: Promise<unknown>) => void): Promise<Response> {
   const url = new URL(request.url);
   const oldToken = readCookie(request, cookieName(url, 'session'));
   const old = await findSession(env.DB, oldToken, now);
@@ -171,6 +173,8 @@ export async function finishSignIn(request: Request, env: Env, identity: Identit
 
   // Separate from the transaction on purpose: if this write is lost the old session just expires on its own.
   await endSession(env.DB, oldToken);
+  // Never changes the reply, and never holds it up: sent after the response, and a notice Bingo has not heard stays queued for the next try.
+  if (result.mergedFrom) defer(deliverNotices(env));
   const location = result.account.handle === null ? `/choose-username?return=${encodeURIComponent(returnTo)}` : returnTo;
   return new Response(null, {
     status: 303,

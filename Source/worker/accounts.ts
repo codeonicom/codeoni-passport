@@ -1,4 +1,5 @@
 import { DAY } from './limits';
+import { forgetNotice } from './notices';
 import { HANDLE_HOLD_DAYS } from './usernames';
 
 export interface AccountRow {
@@ -58,11 +59,12 @@ export interface AccountExport {
   account: Omit<AccountRow, 'status'>;
   identities: { provider: string; email: string; created: number }[];
   sessions: { created: number; last_seen: number; expires: number }[];
+  games: unknown[];
 }
 
 // Everything we keep about one person, and nothing about anyone else. No session tokens or their hashes:
 // the file may be saved or shared, and a token would be a key to the account. The moderation status stays out too.
-export async function exportAccount(db: D1Database, id: string, now: number): Promise<AccountExport> {
+export async function exportAccount(db: D1Database, id: string, now: number): Promise<Omit<AccountExport, 'games'>> {
   const [account, identities, sessions] = await db.batch([
     db.prepare('SELECT id, kind, handle, display_name, created, upgraded, last_seen, handle_changed FROM accounts WHERE id = ?').bind(id),
     db.prepare('SELECT provider, email, created FROM identities WHERE account_id = ? ORDER BY created, provider').bind(id),
@@ -78,6 +80,7 @@ export async function exportAccount(db: D1Database, id: string, now: number): Pr
 
 // One batch, so a failure leaves the account whole. The username is held first, from the row about to go,
 // so nobody can take it and pose as the person who left. Sign-in links for the account's addresses go too.
+// The notice for the game rides in the same batch, so the games are told in time whatever happens next.
 // Callers must only pass a signed-in full account.
 export async function deleteAccount(db: D1Database, id: string, now: number): Promise<void> {
   await db.batch([
@@ -88,5 +91,6 @@ export async function deleteAccount(db: D1Database, id: string, now: number): Pr
     db.prepare('DELETE FROM login_tokens WHERE lower(email) IN (SELECT lower(email) FROM identities WHERE account_id = ?)').bind(id),
     db.prepare('DELETE FROM identities WHERE account_id = ?').bind(id),
     db.prepare('DELETE FROM accounts WHERE id = ?').bind(id),
+    forgetNotice(db, id, now),
   ]);
 }

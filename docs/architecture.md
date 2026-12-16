@@ -66,7 +66,7 @@ A new account made by signing in is named `Player`, whatever the provider says, 
 
 The whole of one sign-in is **one database transaction**, so a merge can never delete the guest without writing the session that names it. A second tab changing the guest at the same time makes the write do nothing, and the sign-in tries once more with fresh data.
 
-**`merged_from` stays on the new session for as long as the session lives**, so every ticket from that browser keeps naming the guest. This is on purpose: the game may be told only after the sign-in, and may be asked twice. A game must treat "move this guest's games to that account" as safe to repeat. The call that tells games is not built yet; for now `sign-in.ts` only marks the place.
+**`merged_from` stays on the new session for as long as the session lives**, so every ticket from that browser keeps naming the guest. This is on purpose: the game may be told only after the sign-in, and may be asked twice. A game must treat "move this guest's games to that account" as safe to repeat. The merge is told to Bingo as described in "Telling games" below.
 
 ## Email links
 
@@ -119,16 +119,30 @@ Forms are accepted only from the service's own pages, because a sibling subdomai
 
 ## The account page, and deleting
 
-`/account` shows the username, the display name, a download of everything kept about the person (`/account/data`, with no session tokens in it), sign-out, and delete. Deleting needs the word `delete` typed. It removes the account, its identities, its sessions and any sign-in links for its addresses, in one batch, and holds the username for 90 days. `/privacy` says what is kept.
+`/account` shows the username, the display name, a download of everything kept about the person (`/account/data`, with no session tokens in it), sign-out, and delete. Deleting needs the word `delete` typed. It removes the account, its identities, its sessions and any sign-in links for its addresses, in one batch, and holds the username for 90 days. `/privacy` says what is kept. Deleting also writes a `forget` notice, so Bingo removes the person's name from its game records (opponents then see "Deleted player", or "Former guest" for games played as a guest; Bingo keeps one record linking the old id to a replacement id that belongs to nobody, so repeating is safe, and no name stays).
 
 A guest's page can sign in or sign out, but cannot rename, download or delete.
 
+## Telling games
+
+Games keep their own records of games played. Passport tells Bingo (the `BINGO` service binding, entrypoint `Games`) about two changes: `mergeAccount(from, to)` when a guest joins an account, and `forgetAccount(id)` when an account is deleted or a guest lapses. The data download asks it `exportAccount(id)`.
+
+A change and its notice are written in **one D1 batch** (`game_notices`, `notices.ts`), so neither can happen without the other. The notice is sent after the reply (`ctx.waitUntil`), so a request never waits on Bingo. `deliverNotices` sends the oldest first and stops at the first failure, so a merge always goes before a later forget of the same account. A notice is removed only once Bingo has it; a failed one stays and is retried by the daily clean-up (and, for merges into a person's own account, by that person's next data download). Bingo's calls are safe to repeat. A person's own action succeeds whether or not Bingo answers.
+
+The data download (`/account/data`) is the exception: it needs the games, so it first delivers only that account's own waiting merge notices (oldest first), then asks Bingo for the games, all inside one 8 second limit. Other accounts' notices are not touched. If Bingo is absent, fails or is slow, or any of the account's merges is still waiting afterwards, the download is **refused** with a "try again in a minute" page (503) rather than given without the games.
+
+## The daily clean-up
+
+A cron trigger (`30 3 * * *`, in `wrangler.jsonc`) runs `dailyCleanUp` in `clean-up.ts`. Each step is separate, so one failing is logged by name and the others still run:
+
+- **Lapse guests.** A guest whose `accounts.last_seen` is older than 90 days is deleted with its sessions, and a `forget` notice is written in the same batch. Last use is that `last_seen`, which a session lookup refreshes about once a day. Full accounts never lapse. At most 500 a run; the next day continues.
+- **Limit counters** whose window started at least a day ago.
+- **Sign-in links** past their expiry, **sessions** past theirs, and **username holds** that have ended.
+- **Waiting notices**, up to 500, are sent to Bingo.
+
 ## What is not here yet
 
-- **Lapsing guests.** The privacy page says unused guest accounts are meant to be removed after 3 months, and that the clean-up is not running. The job is not built.
-- **Clean-up of old limit counters.** Rows in `limits` are never removed.
 - **Narrower return addresses.** A sign-in may return to any `*.codeoni.com` address. Narrow that to the known game origins before any subdomain hosts other people's content.
-- **Telling games.** The calls to a game when a guest merges into an account or an account is deleted (`BINGO.mergeAccount`, `forgetAccount`, `exportAccount`) are not built. Deleting an account removes it here only, and the privacy page says so.
 - **Friends and blocks.**
 - **Passkeys.**
 - **Revoking a ticket** before its 10 minutes are up.

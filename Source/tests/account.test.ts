@@ -1,6 +1,7 @@
 import { env } from 'cloudflare:workers';
 import { expect, it } from 'vitest';
 import { createGuest, deleteAccount, exportAccount, getAccount } from '../worker/accounts';
+import type { GamesBinding } from '../worker/env';
 import { DAY } from '../worker/limits';
 import { createSession } from '../worker/sessions';
 import { setHandle } from '../worker/usernames';
@@ -24,6 +25,14 @@ async function guestIn() {
   const guest = await createGuest(env.DB, 'Gus', T);
   return { id: guest.id, cookie: `__Host-session=${await createSession(env.DB, guest.id, T)}` };
 }
+const bingoWith = (exportGames: GamesBinding['exportAccount'], log: string[] = []): GamesBinding => ({
+  forgetAccount: async () => {},
+  mergeAccount: async () => {
+    log.push('merge');
+  },
+  exportAccount: exportGames,
+});
+const noGames = bingoWith(async () => []);
 async function rows(table: string, column: string, id: string): Promise<number> {
   return (await env.DB.prepare(`SELECT COUNT(*) AS n FROM ${table} WHERE ${column} = ?`).bind(id).first<{ n: number }>())!.n;
 }
@@ -67,7 +76,7 @@ it('shows the sign-out page on GET and changes nothing', async () => {
 });
 it('downloads a full account as a JSON file, and refuses a guest', async () => {
   const { id, cookie } = await signedIn('dl_user', 'dl@example.com');
-  const response = await call('/account/data', { cookie });
+  const response = await call('/account/data', { cookie, env: { BINGO: noGames } });
   expect(response.status).toBe(200);
   expect(response.headers.get('Access-Control-Allow-Origin')).toBeNull();
   expect(response.headers.get('Content-Disposition')).toBe('attachment; filename="codeoni-account.json"');
@@ -85,10 +94,83 @@ it('downloads a full account as a JSON file, and refuses a guest', async () => {
   expect((await call('/account/data', { cookie: (await guestIn()).cookie })).status).toBe(403);
   expect((await call('/account/data')).status).toBe(403);
 });
+it('puts the games Bingo keeps into the download, after sending any waiting merge', async () => {
+  const mine = await signedIn('games_a');
+  await env.DB.exec('DELETE FROM game_notices');
+  await env.DB.prepare("INSERT INTO game_notices (kind, account_id, to_id, created) VALUES ('merge', 'old-guest', ?, ?)").bind(mine.id, T).run();
+  const calls: string[] = [];
+  let asked = '';
+  const BINGO = bingoWith(async (id) => (calls.push('export'), (asked = id), [{ id: 'g1', outcome: 'win' }]), calls);
+  const response = await call('/account/data', { cookie: mine.cookie, env: { BINGO } });
+  expect(response.status).toBe(200);
+  expect((await response.json<{ games: unknown[] }>()).games).toEqual([{ id: 'g1', outcome: 'win' }]);
+  expect(calls).toEqual(['merge', 'export']);
+  expect(asked).toBe(mine.id);
+});
+it('refuses an incomplete download when Bingo cannot be reached, is absent or is too slow', async () => {
+  const mine = await signedIn('games_b');
+  const down = bingoWith(async () => {
+    throw new Error('down');
+  });
+  const slow = bingoWith(() => new Promise(() => {}));
+  for (const BINGO of [down, undefined, slow]) {
+    const response = await call('/account/data', { cookie: mine.cookie, env: { BINGO } }, { exportTimeout: 20 });
+    expect(response.status).toBe(503);
+    expect(response.headers.get('Content-Disposition')).toBeNull();
+    expect(await response.text()).toContain('Try again in a minute');
+  }
+});
+const addMerge = (from: string, to: string) => env.DB.prepare("INSERT INTO game_notices (kind, account_id, to_id, created) VALUES ('merge', ?, ?, ?)").bind(from, to, T).run();
+const waitingFor = (to: string) => env.DB.prepare("SELECT COUNT(*) AS n FROM game_notices WHERE kind = 'merge' AND to_id = ?").bind(to).first<number>('n');
+it('refuses the download when this account\'s merge call hangs, within the one time limit', async () => {
+  const mine = await signedIn('merge_hang');
+  await env.DB.exec('DELETE FROM game_notices');
+  await addMerge('g-old', mine.id);
+  const BINGO: GamesBinding = { ...noGames, mergeAccount: () => new Promise<void>(() => {}) };
+  const started = Date.now();
+  const response = await call('/account/data', { cookie: mine.cookie, env: { BINGO } }, { exportTimeout: 50 });
+  expect(response.status).toBe(503);
+  expect(Date.now() - started).toBeLessThan(1000);
+  expect(await waitingFor(mine.id)).toBe(1);
+});
+it('refuses the download and keeps the row when this account\'s merge fails', async () => {
+  const mine = await signedIn('merge_fail');
+  await env.DB.exec('DELETE FROM game_notices');
+  await addMerge('g-old', mine.id);
+  const BINGO: GamesBinding = {
+    ...noGames,
+    mergeAccount: async () => {
+      throw new Error('down');
+    },
+  };
+  expect((await call('/account/data', { cookie: mine.cookie, env: { BINGO } })).status).toBe(503);
+  expect(await waitingFor(mine.id)).toBe(1);
+  expect((await call('/account/data', { cookie: mine.cookie, env: { BINGO: undefined } })).status).toBe(503);
+});
+it('neither waits on nor delivers another account\'s notices', async () => {
+  const mine = await signedIn('merge_other');
+  await env.DB.exec('DELETE FROM game_notices');
+  await env.DB.prepare("INSERT INTO game_notices (kind, account_id, created) VALUES ('forget', 'someone-else', ?)").bind(T).run();
+  await addMerge('g-theirs', 'another-account');
+  const calls: string[] = [];
+  const BINGO: GamesBinding = {
+    forgetAccount: async () => {
+      calls.push('forget');
+      throw new Error('stuck');
+    },
+    mergeAccount: async (from) => {
+      calls.push('merge ' + from);
+    },
+    exportAccount: async () => [],
+  };
+  expect((await call('/account/data', { cookie: mine.cookie, env: { BINGO } })).status).toBe(200);
+  expect(calls).toEqual([]);
+  expect(await env.DB.prepare('SELECT COUNT(*) AS n FROM game_notices').first('n')).toBe(2);
+});
 it('keeps other accounts out of the download', async () => {
   const mine = await signedIn('mine_a', 'mine@example.com');
   await signedIn('other_b', 'other@example.com');
-  const text = await (await call('/account/data', { cookie: mine.cookie })).text();
+  const text = await (await call('/account/data', { cookie: mine.cookie, env: { BINGO: noGames } })).text();
   expect(text).not.toContain('other_b');
   expect(text).not.toContain('other@example.com');
   const data = await exportAccount(env.DB, mine.id, T);
@@ -129,6 +211,7 @@ it('shows a guest how to sign in, and a full account its username', async () => 
   const guestBody = await guest.text();
   expect(guestBody).toContain('guest');
   expect(guestBody).toContain('/sign-in');
+  expect(guestBody).toContain('A guest not used for 3 months is removed.');
   const full = await call('/account', { cookie: (await signedIn('show_user')).cookie });
   const body = await full.text();
   expect(body).toContain('@show_user');
@@ -166,7 +249,7 @@ it('lets a banned account see its page, sign out, download and delete, but not r
   expect((await call('/account', { cookie: banned.cookie })).status).toBe(200);
   expect((await post('/account/name', { name: 'New' }, banned.cookie)).status).toBe(403);
   expect((await getAccount(env.DB, banned.id))!.display_name).toBe('Full');
-  expect((await call('/account/data', { cookie: banned.cookie })).status).toBe(200);
+  expect((await call('/account/data', { cookie: banned.cookie, env: { BINGO: noGames } })).status).toBe(200);
   expect((await post('/sign-out', {}, banned.cookie)).status).toBe(303);
   const again = { id: banned.id, cookie: `__Host-session=${await createSession(env.DB, banned.id, T)}` };
   expect((await post('/account/delete', { confirm: 'delete' }, again.cookie)).status).toBe(200);
@@ -188,11 +271,13 @@ it('removes the sign-in links for the deleted address and leaves other people al
   expect(await rows('login_tokens', 'lower(email)', 'tok@example.com')).toBe(0);
   expect(await rows('login_tokens', 'email', 'other-tok@example.com')).toBe(1);
 });
-it('says only what is true on the privacy page', async () => {
+it('says what happens to game records, and that the clean-up runs', async () => {
   const text = await (await call('/privacy')).text();
-  expect(text).not.toContain('is removed');
+  for (const fact of ['Deleted player', 'Former guest', '3 months', 'download', 'every day']) expect(text).toContain(fact);
+  expect(text).toContain('within two days');
+  expect(text).toContain('one record linking your old account id to a new id');
+  expect(text).not.toContain('not running yet');
+  expect(text).not.toContain('does not yet remove');
   expect(text).not.toContain('full account');
-  expect(text).toContain('Guest accounts that are not used for 3 months are meant to be removed. That clean-up is not running yet.');
-  expect(text).toContain('To stop abuse we keep short-lived counts tied to a scrambled form of your network address or email address.');
-  expect(text).toContain('it does not yet remove those records');
+  expect(text).toContain('To stop abuse we keep short-lived counts tied to a scrambled form of your network address or email address. They are removed within two days.');
 });

@@ -19,6 +19,12 @@
   // Sign-in emails go out through Cloudflare's email sending. The allowlist means a bug cannot send as any other address.
   // No "remote": true, so a local "wrangler dev" never delivers real mail.
   "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["no-reply@mail.codeoni.com"] }],
+  // A private call to the Bingo Worker on this account, with no public address. Bingo must be deployed with its Games entrypoint first.
+  "services": [{ "binding": "BINGO", "service": "bingo", "entrypoint": "Games" }],
+  // Keeps the daily clean-up counts line and the error names in the logs.
+  "observability": { "enabled": true },
+  // Once a day at 03:30 UTC: lapse unused guests, clear finished rows, retry waiting game notices.
+  "triggers": { "crons": ["30 3 * * *"] },
   // Plain settings that are safe to publish. Secrets (the signing key and the Google secret) are set by the owner, never kept here.
   "vars": {
     "MAIL_FROM": "no-reply@mail.codeoni.com",

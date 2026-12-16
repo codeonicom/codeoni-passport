@@ -3,7 +3,7 @@ import { TICKET_ISSUER } from '../shared/ticket-verify';
 import { checkEmail, createLoginToken, peekLoginToken, sendMagicLink, useLoginToken } from './email';
 import type { Env } from './env';
 import { clientIp, cookieName, formPostAllowed, ipLimitKey, isDevMode, readBodyText, readCookie, safeReturn } from './http';
-import type { Deps } from './index';
+import type { RouteDeps } from './index';
 import { LIMITS, hit, sha256Hex } from './limits';
 import { checkEmailPage, confirmEmailPage, messagePage, signInPage } from './pages';
 import { findSession } from './sessions';
@@ -14,7 +14,7 @@ const TOO_MANY = 'Too many sign-in emails. Try again later, or continue with Goo
 const EXPIRED = ['This link has expired', 'It was already used, or is more than 15 minutes old. Ask for a new one.'] as const;
 const NOT_SENT = 'We could not send the email just now. Try again later, or continue with Google.';
 
-export async function emailRoute(request: Request, env: Env, deps: Deps): Promise<Response> {
+export async function emailRoute(request: Request, env: Env, deps: RouteDeps): Promise<Response> {
   const url = new URL(request.url);
   const dev = isDevMode(env, url);
   const path = url.pathname;
@@ -45,7 +45,7 @@ export async function emailRoute(request: Request, env: Env, deps: Deps): Promis
     const email = await useLoginToken(env.DB, fields!.get('token') ?? '', deps.now());
     if (email === null) return messagePage(...EXPIRED, dev, 400);
     // The email comes from the used token, never from the request, so it is proven.
-    return finishSignIn(request, env, { provider: 'email', subject: email, email, name: null }, returnTo, deps.now());
+    return finishSignIn(request, env, { provider: 'email', subject: email, email, name: null }, returnTo, deps.now(), deps.defer);
   }
 
   const email = checkEmail(fields!.get('email'));
@@ -53,7 +53,7 @@ export async function emailRoute(request: Request, env: Env, deps: Deps): Promis
     signInPage({ returnTo, dev, googleEnabled: !!env.GOOGLE_CLIENT_ID, current: (await session())?.account ?? null, problem, status });
   if (!email) return again('That does not look like an email address.', 400);
 
-  if (path === '/auth/dev') return finishSignIn(request, env, { provider: 'email', subject: email, email, name: null }, returnTo, deps.now());
+  if (path === '/auth/dev') return finishSignIn(request, env, { provider: 'email', subject: email, email, name: null }, returnTo, deps.now(), deps.defer);
 
   const now = deps.now();
   // The IP counts first: someone over their own limit must not use up another person's links for an address.

@@ -2,19 +2,53 @@
 import { deleteAccount, exportAccount, setDisplayName } from './accounts';
 import type { Env } from './env';
 import { clearCookie, cookieName, formPostAllowed, isDevMode, readBodyText, readCookie, safeReturn } from './http';
-import type { Deps } from './index';
+import type { RouteDeps } from './index';
+import { deliverNotices } from './notices';
 import { accountPage, deletedPage, messagePage, privacyPage, signOutPage } from './pages';
 import { endSession, findSession } from './sessions';
 
 const MAX_FORM = 4096;
 const FALLBACK = '/account';
+const EXPORT_TIMEOUT = 8000;
+
+// The games live in Bingo. A download must be whole or not given, so any failure, absence or delay is a refusal.
+// First this account's own waiting merges go to Bingo (without them a merged guest's games would be missing), then the
+// export is asked for, all inside one time limit. Other accounts' notices are not touched here.
+async function gamesOf(env: Env, id: string, timeout: number): Promise<unknown[] | null> {
+  const bingo = env.BINGO;
+  if (!bingo) return null;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    const games = await Promise.race([
+      (async () => {
+        const { results } = await env.DB.prepare("SELECT id, account_id FROM game_notices WHERE kind = 'merge' AND to_id = ? ORDER BY id").bind(id).all<{ id: number; account_id: string }>();
+        for (const notice of results) {
+          await bingo.mergeAccount(notice.account_id, id);
+          await env.DB.prepare('DELETE FROM game_notices WHERE id = ?').bind(notice.id).run();
+        }
+        const left = await env.DB.prepare("SELECT COUNT(*) AS n FROM game_notices WHERE kind = 'merge' AND to_id = ?").bind(id).first<number>('n');
+        if (left) throw new Error('merge waiting');
+        return bingo.exportAccount(id);
+      })(),
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error('timeout')), timeout);
+      }),
+    ]);
+    return Array.isArray(games) ? games : null;
+  } catch (error) {
+    console.error('games not exported', error instanceof Error ? error.name : 'unknown');
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 const plain = (text: string, status: number) => new Response(text, { status, headers: { 'X-Content-Type-Options': 'nosniff' } });
 const see = (location: string, cookie?: string) => new Response(null, { status: 303, headers: cookie ? { Location: location, 'Set-Cookie': cookie } : { Location: location } });
 
 const deleteRefused = (dev: boolean) => messagePage('Sign in first', 'Only a signed-in account can be deleted.', dev, 403);
 
-export async function accountRoute(request: Request, env: Env, deps: Deps): Promise<Response> {
+export async function accountRoute(request: Request, env: Env, deps: RouteDeps): Promise<Response> {
   const url = new URL(request.url);
   const dev = isDevMode(env, url);
   const path = url.pathname;
@@ -63,7 +97,9 @@ export async function accountRoute(request: Request, env: Env, deps: Deps): Prom
   if (!full) return path === '/account/delete' ? deleteRefused(dev) : plain('Forbidden.', 403);
 
   if (path === '/account/data') {
-    const data = await exportAccount(env.DB, account.id, deps.now());
+    const games = await gamesOf(env, account.id, deps.exportTimeout ?? EXPORT_TIMEOUT);
+    if (!games) return messagePage('Try again in a minute', 'We could not gather your games just now, so the download would be incomplete. Please try again in a minute.', dev, 503);
+    const data = { ...(await exportAccount(env.DB, account.id, deps.now())), games };
     return new Response(JSON.stringify(data, null, 2), {
       headers: {
         'Content-Type': 'application/json; charset=utf-8',
@@ -77,6 +113,8 @@ export async function accountRoute(request: Request, env: Env, deps: Deps): Prom
   // path === '/account/delete'
   if ((fields!.get('confirm') ?? '').trim().toLowerCase() !== 'delete') return view('Type the word delete to confirm.');
   await deleteAccount(env.DB, account.id, deps.now());
+  // After the reply: Bingo being slow or down must not hold the person up. The notice is already saved and waits for the next try.
+  deps.defer(deliverNotices(env));
   const response = deletedPage(dev);
   response.headers.append('Set-Cookie', clearCookie(url, 'session'));
   return response;
