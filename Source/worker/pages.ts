@@ -72,3 +72,55 @@ ${guest ? '<p>The games you have played as a guest on this device will move to t
 </form>`;
   return page('Sign in', body, dev);
 }
+
+// A form button that posts; the return address rides along so every hop is checked again.
+function postForm(action: string, returnTo: string, button: string): string {
+  return `<form method="post" action="${action}">\n<input type="hidden" name="return" value="${escapeHtml(returnTo)}">\n<button type="submit">${button}</button>\n</form>`;
+}
+
+// backTo is set only when the player came from a game, so the link never points anywhere else.
+export function accountPage(opts: { account: AccountRow; returnTo: string; backTo: string | null; dev: boolean; problem?: string }): Response {
+  const { account, returnTo, backTo, dev, problem } = opts;
+  const back = backTo ? `<p><a href="${escapeHtml(backTo)}">Back to the game</a></p>\n` : '';
+  const alert = problem ? `<p class="problem" role="alert">${escapeHtml(problem)}</p>\n` : '';
+  const signOut = postForm('/sign-out', returnTo, 'Sign out');
+  const guest = `<h2>Your account</h2>
+${alert}${back}<p>You are playing as ${escapeHtml(account.display_name)}, a guest on this browser. Sign in to keep your games on any device.</p>
+<p><a href="/sign-in?return=${encodeURIComponent(returnTo)}">Sign in</a></p>
+${signOut}`;
+  const full = `<h2>Your account</h2>
+${alert}${back}<p>Username: ${account.handle ? `@${escapeHtml(account.handle)}` : 'not chosen yet'} <a href="/choose-username?return=${encodeURIComponent(returnTo)}">${account.handle ? 'Change' : 'Choose one'}</a></p>
+<form method="post" action="/account/name">
+<input type="hidden" name="return" value="${escapeHtml(returnTo)}">
+<label>Display name<input name="name" value="${escapeHtml(account.display_name)}" maxlength="20" autocomplete="off"></label>
+<button type="submit">Save name</button>
+</form>
+<p><a href="/account/data">Download my data</a></p>
+${signOut}
+<h3>Delete my account</h3>
+<p>This removes your account and cannot be undone. Type delete to confirm.</p>
+<form method="post" action="/account/delete">
+<label>Type delete<input name="confirm" autocomplete="off" required></label>
+<button type="submit">Delete my account</button>
+</form>
+<p><a href="/privacy">Privacy</a></p>`;
+  return page('Your account', account.kind === 'full' ? full : guest, dev, problem ? 400 : 200);
+}
+
+export function signOutPage(returnTo: string, dev: boolean): Response {
+  return page('Sign out', `<h2>Sign out</h2>\n<p>Sign out of CodeOni on this browser?</p>\n${postForm('/sign-out', returnTo, 'Sign out')}`, dev);
+}
+
+export function deletedPage(dev: boolean): Response {
+  return messagePage('Your account is deleted', 'Your account is deleted. Your username is held for 90 days so nobody can pose as you.', dev);
+}
+
+export function privacyPage(dev: boolean): Response {
+  const body = `<h2>Privacy</h2>
+<p>We keep your email address (full accounts only), your username, your display name, and which browsers are signed in.</p>
+<p>We use no outside analytics.</p>
+<p>Each game also keeps its own record of your play.</p>
+<p>You can download your data or delete your account at any time from <a href="/account">your account page</a>. Deleting removes your account. Your username is then held for 90 days.</p>
+<p>A guest who has not been seen for 3 months is removed.</p>`;
+  return page('Privacy', body, dev);
+}

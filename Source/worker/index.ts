@@ -1,3 +1,4 @@
+import { accountRoute } from './account-route';
 import { emailRoute } from './email-route';
 import type { MailMessage } from './email';
 import { sendWithCloudflare } from './email';
@@ -28,6 +29,14 @@ const ROUTES: Record<string, Route> = {
   'POST /auth/dev': emailRoute,
   'GET /auth/google': googleRoute,
   'GET /auth/google/callback': googleRoute,
+  'GET /': accountRoute,
+  'GET /account': accountRoute,
+  'POST /account/name': accountRoute,
+  'GET /account/data': accountRoute,
+  'POST /account/delete': accountRoute,
+  'GET /sign-out': accountRoute,
+  'POST /sign-out': accountRoute,
+  'GET /privacy': accountRoute,
 };
 
 export function makeHandler(deps: Deps): ExportedHandler<Env> {

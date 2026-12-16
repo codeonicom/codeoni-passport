@@ -1,3 +1,6 @@
+import { DAY } from './limits';
+import { HANDLE_HOLD_DAYS } from './usernames';
+
 export interface AccountRow {
   id: string;
   kind: 'guest' | 'full';
@@ -46,4 +49,40 @@ export async function setDisplayName(db: D1Database, id: string, name: unknown):
 
 export function getAccount(db: D1Database, id: string): Promise<AccountRow | null> {
   return db.prepare('SELECT * FROM accounts WHERE id = ?').bind(id).first<AccountRow>();
+}
+
+export interface AccountExport {
+  exported: string;
+  account: Omit<AccountRow, 'status'>;
+  identities: { provider: string; email: string; created: number }[];
+  sessions: { created: number; last_seen: number; expires: number }[];
+}
+
+// Everything we keep about one person, and nothing about anyone else. No session tokens or their hashes:
+// the file may be saved or shared, and a token would be a key to the account. The moderation status stays out too.
+export async function exportAccount(db: D1Database, id: string, now: number): Promise<AccountExport> {
+  const [account, identities, sessions] = await db.batch([
+    db.prepare('SELECT id, kind, handle, display_name, created, upgraded, last_seen, handle_changed FROM accounts WHERE id = ?').bind(id),
+    db.prepare('SELECT provider, email, created FROM identities WHERE account_id = ? ORDER BY created, provider').bind(id),
+    db.prepare('SELECT created, last_seen, expires FROM sessions WHERE account_id = ? ORDER BY created').bind(id),
+  ]);
+  return {
+    exported: new Date(now).toISOString(),
+    account: account.results[0] as AccountExport['account'],
+    identities: identities.results as AccountExport['identities'],
+    sessions: sessions.results as AccountExport['sessions'],
+  };
+}
+
+// One batch, so a failure leaves the account whole. The username is held first, from the row about to go,
+// so nobody can take it and pose as the person who left.
+export async function deleteAccount(db: D1Database, id: string, now: number): Promise<void> {
+  await db.batch([
+    db
+      .prepare('INSERT OR REPLACE INTO held_handles (handle, until) SELECT handle, ? FROM accounts WHERE id = ? AND handle IS NOT NULL')
+      .bind(now + HANDLE_HOLD_DAYS * DAY, id),
+    db.prepare('DELETE FROM sessions WHERE account_id = ?').bind(id),
+    db.prepare('DELETE FROM identities WHERE account_id = ?').bind(id),
+    db.prepare('DELETE FROM accounts WHERE id = ?').bind(id),
+  ]);
 }
