@@ -63,3 +63,53 @@ it('stops after 120 tickets an hour for one account', async () => {
   for (let i = 0; i < 119; i++) await ask({ aud: 'bingo' }, cookie);
   expect((await ask({ aud: 'bingo' }, cookie)).status).toBe(429);
 });
+
+it('refuses an origin that is allowed for no game before reading the body', async () => {
+  const response = await call('/api/ticket', { method: 'POST', headers: { Origin: 'https://evil.example' }, body: 'not json' });
+  expect(response.status).toBe(403);
+  expect(response.headers.get('Access-Control-Allow-Origin')).toBeNull();
+  expect(response.headers.get('Vary')).toBe('Origin');
+});
+it('refuses a body over 4096 bytes', async () => {
+  const big = JSON.stringify({ aud: 'bingo', name: 'x'.repeat(5000) });
+  const response = await call('/api/ticket', { method: 'POST', headers: { Origin: BINGO }, body: big });
+  expect(response.status).toBe(400);
+  expect(response.headers.get('Access-Control-Allow-Origin')).toBeNull();
+  expect(response.headers.get('Vary')).toBe('Origin');
+});
+it('refuses a big body that does not say its length', async () => {
+  const big = JSON.stringify({ aud: 'bingo', name: 'x'.repeat(5000) });
+  const response = await call('/api/ticket', { method: 'POST', headers: { Origin: BINGO }, body: new Blob([big]).stream(), duplex: 'half' } as RequestInit);
+  expect(response.status).toBe(400);
+});
+it('keeps a guest name when the page sends a null name', async () => {
+  const cookie = sessionCookie(await ask({ aud: 'bingo', create: true, name: 'Ann' }));
+  const reply = await (await ask({ aud: 'bingo', name: null }, cookie)).json<TicketReply>();
+  expect(reply.account!.name).toBe('Ann');
+});
+it('answers an unexpected failure as json with CORS headers and no secrets in the log', async () => {
+  const logged: unknown[][] = [];
+  const original = console.error;
+  console.error = (...args: unknown[]) => void logged.push(args);
+  try {
+    const response = await call('/api/ticket', {
+      method: 'POST',
+      headers: { Origin: BINGO },
+      body: JSON.stringify({ aud: 'bingo', create: true }),
+      env: { TICKET_PRIVATE_KEY: 'garbled' },
+    });
+    expect(response.status).toBe(500);
+    expect(await response.json()).toEqual({ error: 'Something went wrong. Please try again.' });
+    expect(response.headers.get('Access-Control-Allow-Origin')).toBe(BINGO);
+    expect(logged).toHaveLength(1);
+    expect(typeof logged[0][0]).toBe('string');
+  } finally {
+    console.error = original;
+  }
+});
+it('never lets a ticket reply be cached, and marks the 404 nosniff', async () => {
+  expect((await ask({ aud: 'bingo' })).headers.get('Cache-Control')).toBe('no-store');
+  const missing = await call('/nope');
+  expect(missing.status).toBe(404);
+  expect(missing.headers.get('X-Content-Type-Options')).toBe('nosniff');
+});

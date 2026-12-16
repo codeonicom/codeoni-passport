@@ -15,10 +15,12 @@ interface TicketReply {
 }
 
 const json = (body: unknown, status: number, headers: Record<string, string> = {}, cookie?: string): Response => {
-  const response = Response.json(body, { status, headers });
+  const response = Response.json(body, { status, headers: { ...headers, 'Cache-Control': 'no-store' } });
   if (cookie) response.headers.append('Set-Cookie', cookie);
   return response;
 };
+
+const MAX_BODY = 4096;
 
 export async function ticketRoute(request: Request, env: Env, deps: Deps): Promise<Response> {
   const url = new URL(request.url);
@@ -30,18 +32,46 @@ export async function ticketRoute(request: Request, env: Env, deps: Deps): Promi
     return allowed ? new Response(null, { status: 204, headers: corsHeaders(origin) }) : new Response(null, { status: 403 });
   }
 
+  // Judge the origin before reading anything, so a stranger's request costs us nothing.
+  const sameOrigin = { Vary: 'Origin' };
+  if (origin === null || !Object.keys(GAME_ORIGINS).some((aud) => gameOriginAllowed(origin, aud, dev))) {
+    return json({ error: 'This site may not ask for tickets.' }, 403, sameOrigin);
+  }
+
+  // A ticket request is a few dozen bytes; refuse anything big before parsing it.
+  const length = Number(request.headers.get('Content-Length') ?? 0);
+  const text = length > MAX_BODY ? '' : await request.text();
+  if (length > MAX_BODY || text.length > MAX_BODY) return json({ error: 'Bad request.' }, 400, sameOrigin);
   let body: { aud?: unknown; create?: unknown; name?: unknown };
   try {
-    body = await request.json();
+    body = JSON.parse(text);
   } catch {
-    return json({ error: 'Bad request.' }, 400);
+    return json({ error: 'Bad request.' }, 400, sameOrigin);
   }
-  if (typeof body !== 'object' || body === null || typeof body.aud !== 'string') return json({ error: 'Bad request.' }, 400);
+  if (typeof body !== 'object' || body === null || typeof body.aud !== 'string') return json({ error: 'Bad request.' }, 400, sameOrigin);
   const audience = body.aud;
   // Only a page on this game's own origin may read the reply; nothing else gets CORS headers.
-  if (!gameOriginAllowed(origin, audience, dev)) return json({ error: 'This site may not ask for tickets.' }, 403);
-  const cors = corsHeaders(origin!);
+  if (!gameOriginAllowed(origin, audience, dev)) return json({ error: 'This site may not ask for tickets.' }, 403, sameOrigin);
+  const cors = corsHeaders(origin);
 
+  try {
+    return await issue(request, env, deps, url, body, audience, cors);
+  } catch (error) {
+    // The message only: the request carries cookies and the reply carries tickets.
+    console.error('ticket route failed:', error instanceof Error ? error.message : 'unknown error');
+    return json({ error: 'Something went wrong. Please try again.' }, 500, cors);
+  }
+}
+
+async function issue(
+  request: Request,
+  env: Env,
+  deps: Deps,
+  url: URL,
+  body: { create?: unknown; name?: unknown },
+  audience: string,
+  cors: Record<string, string>,
+): Promise<Response> {
   const now = deps.now();
   const existing = await findSession(env.DB, readCookie(request, cookieName(url, 'session')), now);
   let account: AccountRow;
@@ -53,6 +83,7 @@ export async function ticketRoute(request: Request, env: Env, deps: Deps): Promi
     mergedFrom = existing.mergedFrom;
     if (account.status === 'banned') return json({ error: 'This account cannot play.' }, 403, cors);
   } else if (body.create === true) {
+    // Without CF-Connecting-IP (only possible off Cloudflare) all callers share one bucket.
     if (!(await hit(env.DB, `guests:${await sha256Hex(clientIp(request))}`, LIMITS.guestsPerIp, now))) {
       return json({ error: 'Too many new players from here. Try again later.' }, 429, cors);
     }
@@ -69,7 +100,7 @@ export async function ticketRoute(request: Request, env: Env, deps: Deps): Promi
   }
 
   // A guest's name is whatever its game last said; a full account keeps the name it chose.
-  if (account.kind === 'guest' && body.name !== undefined) {
+  if (account.kind === 'guest' && typeof body.name === 'string') {
     const name = cleanDisplayName(body.name);
     if (name !== account.display_name) {
       await setDisplayName(env.DB, account.id, name);

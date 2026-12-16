@@ -19,7 +19,7 @@ export function makeHandler(deps: Deps): ExportedHandler<Env> {
   return {
     async fetch(request, env) {
       const route = ROUTES[`${request.method} ${new URL(request.url).pathname}`];
-      return route ? route(request, env, deps) : new Response('Not found.', { status: 404 });
+      return route ? route(request, env, deps) : new Response('Not found.', { status: 404, headers: { 'X-Content-Type-Options': 'nosniff' } });
     },
   };
 }
