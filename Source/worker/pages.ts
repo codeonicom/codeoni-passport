@@ -1,5 +1,5 @@
 // The plain CodeOni layout. Pages carry no script; every value written into them is escaped.
-import type { AccountRow } from './accounts';
+import { type AccountRow, NAME_MAX_LENGTH } from './accounts';
 import { pageHeaders } from './http';
 
 export function escapeHtml(text: string): string {
@@ -17,7 +17,7 @@ body{margin:0 auto;max-width:30rem;padding:24px 16px 32px;background:var(--bg);c
 h1,h2,h3,p,dl,dd,form{margin:0}
 h2{font-size:1.6rem;font-weight:800;line-height:1.1;letter-spacing:-.02em;overflow-wrap:anywhere}
 h3{font-size:1.15rem;font-weight:700}
-p{color:var(--prose)}
+p{color:var(--prose);overflow-wrap:anywhere}
 a{color:var(--accent-text);text-decoration-thickness:1px;text-underline-offset:.18em}
 a:hover{text-decoration-thickness:2px}
 :focus-visible{outline:3px solid var(--accent-text);outline-offset:2px;border-radius:2px}
@@ -170,7 +170,7 @@ ${signOut}`;
 ${alert}${back}<dl class="rows"><div><dt>Username</dt><dd>${account.handle ? `@${escapeHtml(account.handle)}` : 'not chosen yet'} <a href="/choose-username?return=${encodeURIComponent(returnTo)}">${account.handle ? 'Change' : 'Choose one'}</a></dd></div></dl>
 <form method="post" action="/account/name">
 <input type="hidden" name="return" value="${escapeHtml(returnTo)}">
-<label>Display name<input name="name" value="${escapeHtml(account.display_name)}" maxlength="20" autocomplete="off"></label>
+<label>Display name<input name="name" value="${escapeHtml(account.display_name)}" maxlength="${NAME_MAX_LENGTH}" autocomplete="off"></label>
 <button type="submit">Save name</button>
 </form>
 <div class="actions"><a href="/account/data">Download my data</a>${signOut}</div>

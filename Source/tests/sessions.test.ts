@@ -10,7 +10,7 @@ it('makes a guest with a cleaned display name', async () => {
   const guest = await createGuest(env.DB, '  Ann  ', T);
   expect(guest).toMatchObject({ kind: 'guest', handle: null, display_name: 'Ann', created: T, last_seen: T, status: 'active' });
   expect((await createGuest(env.DB, '', T)).display_name).toBe('Player');
-  expect((await createGuest(env.DB, 'x'.repeat(50), T)).display_name).toHaveLength(20);
+  expect((await createGuest(env.DB, 'x'.repeat(250), T)).display_name).toHaveLength(200);
 });
 it('finds a session by its token and stores only a hash', async () => {
   const guest = await createGuest(env.DB, 'Ann', T);
@@ -61,9 +61,9 @@ it('removes control characters from display names', () => {
   expect(cleanDisplayName('\n\t')).toBe('Player');
 });
 it('cuts display names by character, keeping an emoji whole', () => {
-  const name = 'a'.repeat(19) + '\u{1F600}';
+  const name = 'a'.repeat(199) + '\u{1F600}';
   expect(cleanDisplayName(name)).toBe(name);
-  expect([...cleanDisplayName(name + 'zzz')]).toHaveLength(20);
+  expect([...cleanDisplayName(name + 'zzz')]).toHaveLength(200);
 });
 it('gives Player for a name that is not a string', () => {
   expect(cleanDisplayName(42)).toBe('Player');
