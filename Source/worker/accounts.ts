@@ -14,7 +14,7 @@ export interface AccountRow {
   status: 'active' | 'banned';
 }
 
-export const NAME_MAX_LENGTH = 20;
+export const NAME_MAX_LENGTH = 200;
 
 // Display names reach other players' screens, so strip control characters (a newline could fake a chat line)
 // and format and separator characters that can reorder or hide text (right-to-left marks, zero-width spaces,
