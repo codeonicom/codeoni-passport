@@ -1,7 +1,7 @@
 import { type AccountRow, getAccount } from './accounts';
 import { DAY, sha256Hex } from './limits';
 
-// Same idea as codeoni.com's guests.js: the cookie is the secret, the database keeps a fingerprint.
+// The cookie is the secret, the database keeps a fingerprint.
 // A leaked database therefore cannot be replayed as cookies.
 
 export const SESSION_DAYS = 400;
@@ -29,16 +29,33 @@ export async function sessionInsert(
   onlyIfGuest: string | null = null,
 ): Promise<{ token: string; statement: D1PreparedStatement }> {
   const token = newSecret();
-  const guard = onlyIfGuest !== null ? " WHERE EXISTS (SELECT 1 FROM accounts WHERE id = ? AND kind = 'guest')" : '';
-  const binds: unknown[] = [await sha256Hex(token), accountId, now, now + SESSION_DAYS * DAY, now, mergedFrom];
+  const guard =
+    onlyIfGuest !== null
+      ? " WHERE EXISTS (SELECT 1 FROM accounts WHERE id = ? AND kind = 'guest')"
+      : '';
+  const binds: unknown[] = [
+    await sha256Hex(token),
+    accountId,
+    now,
+    now + SESSION_DAYS * DAY,
+    now,
+    mergedFrom,
+  ];
   if (onlyIfGuest !== null) binds.push(onlyIfGuest);
   const statement = db
-    .prepare(`INSERT INTO sessions (token_hash, account_id, created, expires, last_seen, merged_from) SELECT ?, ?, ?, ?, ?, ?${guard}`)
+    .prepare(
+      `INSERT INTO sessions (token_hash, account_id, created, expires, last_seen, merged_from) SELECT ?, ?, ?, ?, ?, ?${guard}`,
+    )
     .bind(...binds);
   return { token, statement };
 }
 
-export async function createSession(db: D1Database, accountId: string, now: number, mergedFrom: string | null = null): Promise<string> {
+export async function createSession(
+  db: D1Database,
+  accountId: string,
+  now: number,
+  mergedFrom: string | null = null,
+): Promise<string> {
   const { token, statement } = await sessionInsert(db, accountId, now, mergedFrom);
   await statement.run();
   return token;
@@ -52,19 +69,29 @@ interface SessionRow {
 }
 
 // Returns banned accounts too: the caller must check account.status.
-export async function findSession(db: D1Database, token: string | null, now: number): Promise<Session | null> {
+export async function findSession(
+  db: D1Database,
+  token: string | null,
+  now: number,
+): Promise<Session | null> {
   // A cookie is always 64 hex characters; anything else is refused before any hashing or query.
   if (!token || !/^[0-9a-f]{64}$/.test(token)) return null;
   const tokenHash = await sha256Hex(token);
   const row = await db
-    .prepare('SELECT account_id, expires, last_seen, merged_from FROM sessions WHERE token_hash = ?')
+    .prepare(
+      'SELECT account_id, expires, last_seen, merged_from FROM sessions WHERE token_hash = ?',
+    )
     .bind(tokenHash)
     .first<SessionRow>();
   if (!row || row.expires <= now) return null;
   const account = await getAccount(db, row.account_id);
   if (!account) return null;
   // Touch at most once a day so reading a session is almost never a write.
-  if (now - row.last_seen >= DAY) await db.prepare('UPDATE sessions SET last_seen = ? WHERE token_hash = ?').bind(now, tokenHash).run();
+  if (now - row.last_seen >= DAY)
+    await db
+      .prepare('UPDATE sessions SET last_seen = ? WHERE token_hash = ?')
+      .bind(now, tokenHash)
+      .run();
   if (now - account.last_seen >= DAY) {
     await db.prepare('UPDATE accounts SET last_seen = ? WHERE id = ?').bind(now, account.id).run();
     account.last_seen = now;
@@ -74,5 +101,8 @@ export async function findSession(db: D1Database, token: string | null, now: num
 
 export async function endSession(db: D1Database, token: string | null): Promise<void> {
   if (!token) return;
-  await db.prepare('DELETE FROM sessions WHERE token_hash = ?').bind(await sha256Hex(token)).run();
+  await db
+    .prepare('DELETE FROM sessions WHERE token_hash = ?')
+    .bind(await sha256Hex(token))
+    .run();
 }

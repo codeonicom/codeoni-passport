@@ -4,7 +4,9 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { webcrypto } from 'node:crypto';
 
 const b64url = (bytes) => Buffer.from(bytes).toString('base64url');
-const key = JSON.parse(readFileSync(new URL('../tests/dev-ticket-key.json', import.meta.url), 'utf8'));
+const key = JSON.parse(
+  readFileSync(new URL('../tests/dev-ticket-key.json', import.meta.url), 'utf8'),
+);
 
 const claims = {
   iss: 'https://passport.codeoni.com',
@@ -18,8 +20,26 @@ const claims = {
   merged_from: 'test-guest',
 };
 const signingInput = `${b64url(Buffer.from(JSON.stringify({ alg: 'EdDSA', typ: 'JWT' })))}.${b64url(Buffer.from(JSON.stringify(claims)))}`;
-const privateKey = await webcrypto.subtle.importKey('jwk', key.privateKey, { name: 'Ed25519' }, false, ['sign']);
-const signature = await webcrypto.subtle.sign({ name: 'Ed25519' }, privateKey, Buffer.from(signingInput));
+const privateKey = await webcrypto.subtle.importKey(
+  'jwk',
+  key.privateKey,
+  { name: 'Ed25519' },
+  false,
+  ['sign'],
+);
+const signature = await webcrypto.subtle.sign(
+  { name: 'Ed25519' },
+  privateKey,
+  Buffer.from(signingInput),
+);
 
-const vector = { publicKey: key.publicKey, now: 1800000300000, ticket: `${signingInput}.${b64url(new Uint8Array(signature))}`, claims };
-writeFileSync(new URL('../shared/ticket-vector.json', import.meta.url), JSON.stringify(vector, null, 2) + '\n');
+const vector = {
+  publicKey: key.publicKey,
+  now: 1800000300000,
+  ticket: `${signingInput}.${b64url(new Uint8Array(signature))}`,
+  claims,
+};
+writeFileSync(
+  new URL('../shared/ticket-vector.json', import.meta.url),
+  JSON.stringify(vector, null, 2) + '\n',
+);

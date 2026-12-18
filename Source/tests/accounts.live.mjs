@@ -18,7 +18,9 @@ const site = process.argv[2] ?? 'http://127.0.0.1:8789';
 // A game's page address. In development mode any local http address counts as a game.
 const game = 'http://127.0.0.1:8788';
 const cookieName = new URL(site).protocol === 'https:' ? '__Host-session' : 'dev-session';
-const publicKey = JSON.parse(readFileSync(new URL('./dev-ticket-key.json', import.meta.url), 'utf8')).publicKey;
+const publicKey = JSON.parse(
+  readFileSync(new URL('./dev-ticket-key.json', import.meta.url), 'utf8'),
+).publicKey;
 const suffix = crypto.randomUUID().slice(0, 8);
 const email = `live-a-${suffix}@example.com`;
 const handle = `live_a_${suffix.replace(/-/g, '')}`;
@@ -53,21 +55,39 @@ async function form(who, path, fields) {
   const response = await fetch(site + path, {
     method: 'POST',
     redirect: 'manual',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded', Origin: site, ...cookieHeader(who) },
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Origin: site,
+      ...cookieHeader(who),
+    },
     body: new URLSearchParams(fields).toString(),
   });
   remember(who, response);
   return response;
 }
 
-const base64Url = (text) => Uint8Array.from(atob(text.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+const base64Url = (text) =>
+  Uint8Array.from(atob(text.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
 
 /** Checks a ticket against the dev public key, as a game would, and returns its claims. */
 async function verify(text) {
   const [header, payload, signature] = text.split('.');
-  assert.deepEqual(JSON.parse(new TextDecoder().decode(base64Url(header))), { alg: 'EdDSA', typ: 'JWT' });
-  const key = await crypto.subtle.importKey('jwk', publicKey, { name: 'Ed25519' }, false, ['verify']);
-  assert.ok(await crypto.subtle.verify({ name: 'Ed25519' }, key, base64Url(signature), new TextEncoder().encode(`${header}.${payload}`)), 'the signature');
+  assert.deepEqual(JSON.parse(new TextDecoder().decode(base64Url(header))), {
+    alg: 'EdDSA',
+    typ: 'JWT',
+  });
+  const key = await crypto.subtle.importKey('jwk', publicKey, { name: 'Ed25519' }, false, [
+    'verify',
+  ]);
+  assert.ok(
+    await crypto.subtle.verify(
+      { name: 'Ed25519' },
+      key,
+      base64Url(signature),
+      new TextEncoder().encode(`${header}.${payload}`),
+    ),
+    'the signature',
+  );
   const claims = JSON.parse(new TextDecoder().decode(base64Url(payload)));
   assert.equal(claims.iss, 'https://passport.codeoni.com');
   assert.equal(claims.aud, 'bingo');
@@ -106,10 +126,17 @@ let guestA;
 // --- a browser's own form post ---
 {
   const post = (extra) =>
-    fetch(site + '/sign-out', { method: 'POST', redirect: 'manual', headers: { 'Content-Type': 'application/x-www-form-urlencoded', ...extra }, body: '' });
+    fetch(site + '/sign-out', {
+      method: 'POST',
+      redirect: 'manual',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded', ...extra },
+      body: '',
+    });
   assert.notEqual((await post({ Origin: 'null', 'Sec-Fetch-Site': 'same-origin' })).status, 403);
   assert.equal((await post({ Origin: 'null' })).status, 403);
-  step('a form post with Origin: null is accepted when the browser says same-origin, and refused without that');
+  step(
+    'a form post with Origin: null is accepted when the browser says same-origin, and refused without that',
+  );
 }
 
 // --- another site ---
@@ -131,7 +158,7 @@ let guestA;
   const claims = await verify(reply.ticket);
   assert.equal(claims.sub, guestA);
   assert.equal(claims.kind, 'full');
-  step('signing in keeps the guest\'s account and makes it full, then asks for a username');
+  step("signing in keeps the guest's account and makes it full, then asks for a username");
 }
 
 // --- picking a username ---
@@ -158,7 +185,9 @@ let guestB;
   assert.equal(claims.kind, 'full');
   assert.equal(claims.handle, handle);
   assert.equal(claims.merged_from, guestB);
-  step('a second browser signing in as the same email joins the account, and its ticket names the guest it was');
+  step(
+    'a second browser signing in as the same email joins the account, and its ticket names the guest it was',
+  );
 }
 
 // --- the data download ---

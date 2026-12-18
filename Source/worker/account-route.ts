@@ -1,7 +1,15 @@
 // The account page and what hangs off it: rename, sign out, download, delete, and the privacy page.
 import { deleteAccount, exportAccount, setDisplayName } from './accounts';
 import type { Env } from './env';
-import { clearCookie, cookieName, formPostAllowed, isDevMode, readBodyText, readCookie, safeReturn } from './http';
+import {
+  clearCookie,
+  cookieName,
+  formPostAllowed,
+  isDevMode,
+  readBodyText,
+  readCookie,
+  safeReturn,
+} from './http';
 import type { RouteDeps } from './index';
 import { deliverNotices } from './notices';
 import { accountPage, deletedPage, messagePage, privacyPage, signOutPage } from './pages';
@@ -21,12 +29,20 @@ async function gamesOf(env: Env, id: string, timeout: number): Promise<unknown[]
   try {
     const games = await Promise.race([
       (async () => {
-        const { results } = await env.DB.prepare("SELECT id, account_id FROM game_notices WHERE kind = 'merge' AND to_id = ? ORDER BY id").bind(id).all<{ id: number; account_id: string }>();
+        const { results } = await env.DB.prepare(
+          "SELECT id, account_id FROM game_notices WHERE kind = 'merge' AND to_id = ? ORDER BY id",
+        )
+          .bind(id)
+          .all<{ id: number; account_id: string }>();
         for (const notice of results) {
           await bingo.mergeAccount(notice.account_id, id);
           await env.DB.prepare('DELETE FROM game_notices WHERE id = ?').bind(notice.id).run();
         }
-        const left = await env.DB.prepare("SELECT COUNT(*) AS n FROM game_notices WHERE kind = 'merge' AND to_id = ?").bind(id).first<number>('n');
+        const left = await env.DB.prepare(
+          "SELECT COUNT(*) AS n FROM game_notices WHERE kind = 'merge' AND to_id = ?",
+        )
+          .bind(id)
+          .first<number>('n');
         if (left) throw new Error('merge waiting');
         return bingo.exportAccount(id);
       })(),
@@ -43,10 +59,16 @@ async function gamesOf(env: Env, id: string, timeout: number): Promise<unknown[]
   }
 }
 
-const plain = (text: string, status: number) => new Response(text, { status, headers: { 'X-Content-Type-Options': 'nosniff' } });
-const see = (location: string, cookie?: string) => new Response(null, { status: 303, headers: cookie ? { Location: location, 'Set-Cookie': cookie } : { Location: location } });
+const plain = (text: string, status: number) =>
+  new Response(text, { status, headers: { 'X-Content-Type-Options': 'nosniff' } });
+const see = (location: string, cookie?: string) =>
+  new Response(null, {
+    status: 303,
+    headers: cookie ? { Location: location, 'Set-Cookie': cookie } : { Location: location },
+  });
 
-const deleteRefused = (dev: boolean) => messagePage('Sign in first', 'Only a signed-in account can be deleted.', dev, 403);
+const deleteRefused = (dev: boolean) =>
+  messagePage('Sign in first', 'Only a signed-in account can be deleted.', dev, 403);
 
 export async function accountRoute(request: Request, env: Env, deps: RouteDeps): Promise<Response> {
   const url = new URL(request.url);
@@ -60,7 +82,11 @@ export async function accountRoute(request: Request, env: Env, deps: RouteDeps):
 
   let fields: URLSearchParams | null = null;
   if (post) {
-    const text = request.headers.get('Content-Type')?.startsWith('application/x-www-form-urlencoded') ? await readBodyText(request, MAX_FORM) : null;
+    const text = request.headers
+      .get('Content-Type')
+      ?.startsWith('application/x-www-form-urlencoded')
+      ? await readBodyText(request, MAX_FORM)
+      : null;
     if (text === null) return messagePage('Bad request', 'That form could not be read.', dev, 400);
     fields = new URLSearchParams(text);
   }
@@ -82,23 +108,39 @@ export async function accountRoute(request: Request, env: Env, deps: RouteDeps):
   if (!account && path === '/account/data') return plain('Forbidden.', 403);
   if (!account && path === '/account/delete') return deleteRefused(dev);
   if (!account) return see(`/sign-in?return=${encodeURIComponent(returnTo)}`);
-  const view = (problem?: string) => accountPage({ account, returnTo, backTo: returnTo !== FALLBACK ? returnTo : null, dev, problem });
+  const view = (problem?: string) =>
+    accountPage({
+      account,
+      returnTo,
+      backTo: returnTo !== FALLBACK ? returnTo : null,
+      dev,
+      problem,
+    });
   // Banned accounts keep their own page, their data and the right to leave; they just cannot change what others see.
   const full = account.kind === 'full';
 
   if (path === '/account') return view();
 
   if (path === '/account/name') {
-    if (!full || account.status !== 'active') return messagePage('Not allowed', 'This account cannot change its name.', dev, 403);
+    if (!full || account.status !== 'active')
+      return messagePage('Not allowed', 'This account cannot change its name.', dev, 403);
     await setDisplayName(env.DB, account.id, fields!.get('name'));
-    return see(returnTo !== FALLBACK ? `/account?return=${encodeURIComponent(returnTo)}` : '/account');
+    return see(
+      returnTo !== FALLBACK ? `/account?return=${encodeURIComponent(returnTo)}` : '/account',
+    );
   }
 
   if (!full) return path === '/account/delete' ? deleteRefused(dev) : plain('Forbidden.', 403);
 
   if (path === '/account/data') {
     const games = await gamesOf(env, account.id, deps.exportTimeout ?? EXPORT_TIMEOUT);
-    if (!games) return messagePage('Try again in a minute', 'We could not gather your games just now, so the download would be incomplete. Please try again in a minute.', dev, 503);
+    if (!games)
+      return messagePage(
+        'Try again in a minute',
+        'We could not gather your games just now, so the download would be incomplete. Please try again in a minute.',
+        dev,
+        503,
+      );
     const data = { ...(await exportAccount(env.DB, account.id, deps.now())), games };
     return new Response(JSON.stringify(data, null, 2), {
       headers: {
@@ -110,8 +152,9 @@ export async function accountRoute(request: Request, env: Env, deps: RouteDeps):
     });
   }
 
-  // path === '/account/delete'
-  if ((fields!.get('confirm') ?? '').trim().toLowerCase() !== 'delete') return view('Type the word delete to confirm.');
+  if (path !== '/account/delete') return plain('Not found.', 404);
+  if ((fields!.get('confirm') ?? '').trim().toLowerCase() !== 'delete')
+    return view('Type the word delete to confirm.');
   await deleteAccount(env.DB, account.id, deps.now());
   // After the reply: Bingo being slow or down must not hold the person up. The notice is already saved and waits for the next try.
   deps.defer(deliverNotices(env));

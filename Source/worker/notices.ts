@@ -4,13 +4,22 @@
 import type { Env } from './env';
 
 export function forgetNotice(db: D1Database, accountId: string, now: number): D1PreparedStatement {
-  return db.prepare("INSERT INTO game_notices (kind, account_id, created) VALUES ('forget', ?, ?)").bind(accountId, now);
+  return db
+    .prepare("INSERT INTO game_notices (kind, account_id, created) VALUES ('forget', ?, ?)")
+    .bind(accountId, now);
 }
 
 // Written only while `fromId` is still a guest, like the other guarded statements of a merge.
-export function mergeNotice(db: D1Database, fromId: string, toId: string, now: number): D1PreparedStatement {
+export function mergeNotice(
+  db: D1Database,
+  fromId: string,
+  toId: string,
+  now: number,
+): D1PreparedStatement {
   return db
-    .prepare("INSERT INTO game_notices (kind, account_id, to_id, created) SELECT 'merge', ?, ?, ? WHERE EXISTS (SELECT 1 FROM accounts WHERE id = ? AND kind = 'guest')")
+    .prepare(
+      "INSERT INTO game_notices (kind, account_id, to_id, created) SELECT 'merge', ?, ?, ? WHERE EXISTS (SELECT 1 FROM accounts WHERE id = ? AND kind = 'guest')",
+    )
     .bind(fromId, toId, now, fromId);
 }
 
@@ -27,7 +36,11 @@ export async function deliverNotices(env: Pick<Env, 'DB' | 'BINGO'>, max = 100):
   if (!env.BINGO) return 0;
   let sent = 0;
   try {
-    const { results } = await env.DB.prepare('SELECT id, kind, account_id, to_id FROM game_notices ORDER BY id LIMIT ?').bind(max).all<NoticeRow>();
+    const { results } = await env.DB.prepare(
+      'SELECT id, kind, account_id, to_id FROM game_notices ORDER BY id LIMIT ?',
+    )
+      .bind(max)
+      .all<NoticeRow>();
     for (const notice of results) {
       if (notice.kind === 'forget') await env.BINGO.forgetAccount(notice.account_id);
       else await env.BINGO.mergeAccount(notice.account_id, notice.to_id!);

@@ -21,7 +21,10 @@ export const NAME_MAX_LENGTH = 200;
 // line separators). The zero-width joiner stays: emoji sequences such as a family need it.
 // Then cut by code point, not UTF-16 unit, so an emoji is never split into a broken half.
 export function cleanDisplayName(input: unknown): string {
-  const text = typeof input === 'string' ? input.replace(/(?!\u200D)[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, '').trim() : '';
+  const text =
+    typeof input === 'string'
+      ? input.replace(/(?!\u200D)[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, '').trim()
+      : '';
   const name = [...text].slice(0, NAME_MAX_LENGTH).join('').trim();
   return name || 'Player';
 }
@@ -40,14 +43,19 @@ export async function createGuest(db: D1Database, name: unknown, now: number): P
     status: 'active',
   };
   await db
-    .prepare('INSERT INTO accounts (id, kind, display_name, created, last_seen) VALUES (?, ?, ?, ?, ?)')
+    .prepare(
+      'INSERT INTO accounts (id, kind, display_name, created, last_seen) VALUES (?, ?, ?, ?, ?)',
+    )
     .bind(account.id, account.kind, account.display_name, account.created, account.last_seen)
     .run();
   return account;
 }
 
 export async function setDisplayName(db: D1Database, id: string, name: unknown): Promise<void> {
-  await db.prepare('UPDATE accounts SET display_name = ? WHERE id = ?').bind(cleanDisplayName(name), id).run();
+  await db
+    .prepare('UPDATE accounts SET display_name = ? WHERE id = ?')
+    .bind(cleanDisplayName(name), id)
+    .run();
 }
 
 export function getAccount(db: D1Database, id: string): Promise<AccountRow | null> {
@@ -64,11 +72,27 @@ export interface AccountExport {
 
 // Everything we keep about one person, and nothing about anyone else. No session tokens or their hashes:
 // the file may be saved or shared, and a token would be a key to the account. The moderation status stays out too.
-export async function exportAccount(db: D1Database, id: string, now: number): Promise<Omit<AccountExport, 'games'>> {
+export async function exportAccount(
+  db: D1Database,
+  id: string,
+  now: number,
+): Promise<Omit<AccountExport, 'games'>> {
   const [account, identities, sessions] = await db.batch([
-    db.prepare('SELECT id, kind, handle, display_name, created, upgraded, last_seen, handle_changed FROM accounts WHERE id = ?').bind(id),
-    db.prepare('SELECT provider, email, created FROM identities WHERE account_id = ? ORDER BY created, provider').bind(id),
-    db.prepare('SELECT created, last_seen, expires FROM sessions WHERE account_id = ? ORDER BY created').bind(id),
+    db
+      .prepare(
+        'SELECT id, kind, handle, display_name, created, upgraded, last_seen, handle_changed FROM accounts WHERE id = ?',
+      )
+      .bind(id),
+    db
+      .prepare(
+        'SELECT provider, email, created FROM identities WHERE account_id = ? ORDER BY created, provider',
+      )
+      .bind(id),
+    db
+      .prepare(
+        'SELECT created, last_seen, expires FROM sessions WHERE account_id = ? ORDER BY created',
+      )
+      .bind(id),
   ]);
   return {
     exported: new Date(now).toISOString(),
@@ -85,10 +109,16 @@ export async function exportAccount(db: D1Database, id: string, now: number): Pr
 export async function deleteAccount(db: D1Database, id: string, now: number): Promise<void> {
   await db.batch([
     db
-      .prepare('INSERT OR REPLACE INTO held_handles (handle, until) SELECT handle, ? FROM accounts WHERE id = ? AND handle IS NOT NULL')
+      .prepare(
+        'INSERT OR REPLACE INTO held_handles (handle, until) SELECT handle, ? FROM accounts WHERE id = ? AND handle IS NOT NULL',
+      )
       .bind(now + HANDLE_HOLD_DAYS * DAY, id),
     db.prepare('DELETE FROM sessions WHERE account_id = ?').bind(id),
-    db.prepare('DELETE FROM login_tokens WHERE lower(email) IN (SELECT lower(email) FROM identities WHERE account_id = ?)').bind(id),
+    db
+      .prepare(
+        'DELETE FROM login_tokens WHERE lower(email) IN (SELECT lower(email) FROM identities WHERE account_id = ?)',
+      )
+      .bind(id),
     db.prepare('DELETE FROM identities WHERE account_id = ?').bind(id),
     db.prepare('DELETE FROM accounts WHERE id = ?').bind(id),
     forgetNotice(db, id, now),

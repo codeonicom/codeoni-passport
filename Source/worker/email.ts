@@ -22,28 +22,47 @@ export function checkEmail(input: unknown): string | null {
 }
 
 // The link carries the token; the database keeps only its hash, so a leaked database cannot be replayed as links.
-export async function createLoginToken(db: D1Database, email: string, now: number): Promise<string> {
+export async function createLoginToken(
+  db: D1Database,
+  email: string,
+  now: number,
+): Promise<string> {
   const token = newSecret();
   // Expired links are never usable and each holds an address, so they go whenever a new one is made.
   await db.batch([
     db.prepare('DELETE FROM login_tokens WHERE expires < ?').bind(now),
-    db.prepare('INSERT INTO login_tokens (token_hash, email, expires) VALUES (?, ?, ?)').bind(await sha256Hex(token), email, now + LINK_MINUTES * 60_000),
+    db
+      .prepare('INSERT INTO login_tokens (token_hash, email, expires) VALUES (?, ?, ?)')
+      .bind(await sha256Hex(token), email, now + LINK_MINUTES * 60_000),
   ]);
   return token;
 }
 
 // One statement, so two clicks at once cannot both use the token, and the row (with its address) is gone once used.
 // Returns the email stored with it, never one from the request.
-export async function useLoginToken(db: D1Database, token: string, now: number): Promise<string | null> {
+export async function useLoginToken(
+  db: D1Database,
+  token: string,
+  now: number,
+): Promise<string | null> {
   return db
-    .prepare('DELETE FROM login_tokens WHERE token_hash = ? AND used_at IS NULL AND expires > ? RETURNING email')
+    .prepare(
+      'DELETE FROM login_tokens WHERE token_hash = ? AND used_at IS NULL AND expires > ? RETURNING email',
+    )
     .bind(await sha256Hex(token), now)
     .first<string>('email');
 }
 
 // Looks without using the token up, so a link can be shown (and scanned) before anyone presses Sign in.
 export function peekLoginToken(db: D1Database, token: string, now: number): Promise<string | null> {
-  return sha256Hex(token).then((hash) => db.prepare('SELECT email FROM login_tokens WHERE token_hash = ? AND used_at IS NULL AND expires > ?').bind(hash, now).first<string>('email'));
+  return sha256Hex(token).then((hash) =>
+    db
+      .prepare(
+        'SELECT email FROM login_tokens WHERE token_hash = ? AND used_at IS NULL AND expires > ?',
+      )
+      .bind(hash, now)
+      .first<string>('email'),
+  );
 }
 
 export function magicLinkMessage(to: string, link: string): MailMessage {
@@ -61,7 +80,13 @@ export async function sendWithCloudflare(env: Env, message: MailMessage): Promis
 }
 
 // In development the link is printed, never sent. A failure is logged by its code (or the error's name) only: a message could hold the address.
-export async function sendMagicLink(env: Env, to: string, link: string, dev: boolean, send: Deps['sendEmail']): Promise<boolean> {
+export async function sendMagicLink(
+  env: Env,
+  to: string,
+  link: string,
+  dev: boolean,
+  send: Deps['sendEmail'],
+): Promise<boolean> {
   if (dev) {
     console.log(`Sign-in link for ${to}: ${link}`);
     return true;
@@ -71,7 +96,10 @@ export async function sendMagicLink(env: Env, to: string, link: string, dev: boo
     return true;
   } catch (error) {
     const code = (error as { code?: unknown } | null)?.code;
-    console.error('sign-in email failed:', typeof code === 'string' ? code : error instanceof Error ? error.name : 'unknown');
+    console.error(
+      'sign-in email failed:',
+      typeof code === 'string' ? code : error instanceof Error ? error.name : 'unknown',
+    );
     return false;
   }
 }

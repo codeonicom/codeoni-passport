@@ -1,4 +1,4 @@
-# Copy to .dev.vars for local runs. The values are filled in as the service grows.
+# Copy to .dev.vars for local runs.
 # This ticket key is a dev key for local runs and tests only; it is committed on purpose and the live service never trusts it.
 TICKET_PRIVATE_KEY={"key_ops":["sign"],"ext":true,"alg":"Ed25519","kty":"OKP","crv":"Ed25519","x":"xFnJzPduavLnTik0tz0dENtX0hOh7aZEJzWDmxrZaeY","d":"SQAGt3NYyU9W6CWFf7TRojLf6Z25bV9deegONcOZGOU"}
 DEV_MODE=yes

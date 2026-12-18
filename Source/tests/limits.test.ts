@@ -17,4 +17,7 @@ it('keeps keys apart', async () => {
   for (let i = 0; i < 4; i++) await hit(env.DB, 'k3', limit, T);
   expect(await hit(env.DB, 'k4', limit, T)).toBe(true);
 });
-it('hashes text to 64 hex characters', async () => expect(await sha256Hex('a')).toBe('ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb'));
+it('hashes text to 64 hex characters', async () =>
+  expect(await sha256Hex('a')).toBe(
+    'ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb',
+  ));

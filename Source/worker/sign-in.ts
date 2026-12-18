@@ -16,11 +16,12 @@ export interface Identity {
   provider: 'google' | 'email';
   subject: string;
   email: string;
-  // Kept for callers, but not used: a new account is always named Player (see completeSignIn).
+  // Kept for callers, but not used: a new account is always named Player (see attemptSignIn).
   name: string | null;
 }
 
-export type SignInResult = { account: AccountRow; mergedFrom: string | null; token: string } | { problem: string };
+export type SignInResult =
+  { account: AccountRow; mergedFrom: string | null; token: string } | { problem: string };
 
 const CANNOT = 'This account cannot sign in.';
 
@@ -38,10 +39,19 @@ interface Plan {
  * Finds or makes the account for a proven identity and starts its session, all in one transaction, so a merge
  * can never delete the guest without the new session that names it. `identity.email` must be verified (see Identity).
  */
-export async function completeSignIn(db: D1Database, identity: Identity, current: AccountRow | null, now: number): Promise<SignInResult> {
+export async function completeSignIn(
+  db: D1Database,
+  identity: Identity,
+  current: AccountRow | null,
+  now: number,
+): Promise<SignInResult> {
   const email = identity.email.trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+$/.test(email)) return { problem: 'That email address is not valid.' };
-  const proven: Identity = { ...identity, email, subject: identity.provider === 'email' ? email : identity.subject };
+  const proven: Identity = {
+    ...identity,
+    email,
+    subject: identity.provider === 'email' ? email : identity.subject,
+  };
 
   // A second tab can change the guest or add the same identity between our lookup and our write; either
   // way the database refuses or the guard writes nothing, and one fresh pass sees the new state.
@@ -50,7 +60,13 @@ export async function completeSignIn(db: D1Database, identity: Identity, current
     try {
       outcome = await attemptSignIn(db, proven, current, now, attempt === 0);
     } catch (error) {
-      if (attempt === 0 && /UNIQUE constraint|PRIMARY KEY/i.test(String(error instanceof Error ? error.message : error))) outcome = 'again';
+      if (
+        attempt === 0 &&
+        /UNIQUE constraint|PRIMARY KEY/i.test(
+          String(error instanceof Error ? error.message : error),
+        )
+      )
+        outcome = 'again';
       else throw error;
     }
     if (outcome !== 'again') return outcome;
@@ -58,15 +74,30 @@ export async function completeSignIn(db: D1Database, identity: Identity, current
   }
 }
 
-async function attemptSignIn(db: D1Database, identity: Identity, current: AccountRow | null, now: number, mayRetry: boolean): Promise<SignInResult | 'again'> {
+async function attemptSignIn(
+  db: D1Database,
+  identity: Identity,
+  current: AccountRow | null,
+  now: number,
+  mayRetry: boolean,
+): Promise<SignInResult | 'again'> {
   const addIdentity = (accountId: string, onlyIfGuest = false) =>
     db
       .prepare(
         `INSERT INTO identities (provider, subject, account_id, email, created) SELECT ?, ?, ?, ?, ?${
-          onlyIfGuest ? " WHERE EXISTS (SELECT 1 FROM accounts WHERE id = ? AND kind = 'guest')" : ''
+          onlyIfGuest
+            ? " WHERE EXISTS (SELECT 1 FROM accounts WHERE id = ? AND kind = 'guest')"
+            : ''
         }`,
       )
-      .bind(identity.provider, identity.subject, accountId, identity.email, now, ...(onlyIfGuest ? [accountId] : []));
+      .bind(
+        identity.provider,
+        identity.subject,
+        accountId,
+        identity.email,
+        now,
+        ...(onlyIfGuest ? [accountId] : []),
+      );
 
   // The exact provider identity wins over a matching email; the email only finds an account
   // that signed in another way (Google vs. a magic link), which this identity then joins.
@@ -76,7 +107,12 @@ async function attemptSignIn(db: D1Database, identity: Identity, current: Accoun
     .first<string>('account_id');
   const known = targetId !== null;
   if (!known) {
-    targetId = await db.prepare('SELECT account_id FROM identities WHERE email = ? ORDER BY created, account_id LIMIT 1').bind(identity.email).first<string>('account_id');
+    targetId = await db
+      .prepare(
+        'SELECT account_id FROM identities WHERE email = ? ORDER BY created, account_id LIMIT 1',
+      )
+      .bind(identity.email)
+      .first<string>('account_id');
   }
   const target = targetId ? await getAccount(db, targetId) : null;
 
@@ -94,7 +130,11 @@ async function attemptSignIn(db: D1Database, identity: Identity, current: Accoun
           // Tells the games to move the guest's records to the account; sent after this batch (see deliverNotices).
           mergeNotice(db, current.id, target.id, now),
           // Guarded so a stale row can never delete the sessions or the account of someone who is no longer a guest.
-          db.prepare("DELETE FROM sessions WHERE account_id = ? AND EXISTS (SELECT 1 FROM accounts WHERE id = ? AND kind = 'guest')").bind(current.id, current.id),
+          db
+            .prepare(
+              "DELETE FROM sessions WHERE account_id = ? AND EXISTS (SELECT 1 FROM accounts WHERE id = ? AND kind = 'guest')",
+            )
+            .bind(current.id, current.id),
           db.prepare("DELETE FROM accounts WHERE id = ? AND kind = 'guest'").bind(current.id),
         ],
         account: target,
@@ -104,7 +144,13 @@ async function attemptSignIn(db: D1Database, identity: Identity, current: Accoun
       };
     } else {
       const session = await sessionInsert(db, target.id, now);
-      plan = { statements: [...join, session.statement], account: target, mergedFrom: null, token: session.token, guestCheck: -1 };
+      plan = {
+        statements: [...join, session.statement],
+        account: target,
+        mergedFrom: null,
+        token: session.token,
+        guestCheck: -1,
+      };
     }
   } else if (current?.kind === 'guest') {
     // Upgrading keeps the account, so a banned guest would stay banned: refuse rather than hand it a full account.
@@ -115,7 +161,11 @@ async function attemptSignIn(db: D1Database, identity: Identity, current: Accoun
       statements: [
         addIdentity(current.id, true),
         session.statement,
-        db.prepare("UPDATE accounts SET kind = 'full', upgraded = ? WHERE id = ? AND kind = 'guest'").bind(now, current.id),
+        db
+          .prepare(
+            "UPDATE accounts SET kind = 'full', upgraded = ? WHERE id = ? AND kind = 'guest'",
+          )
+          .bind(now, current.id),
       ],
       account: { ...current, kind: 'full', upgraded: now },
       mergedFrom: null,
@@ -139,8 +189,16 @@ async function attemptSignIn(db: D1Database, identity: Identity, current: Accoun
     plan = {
       statements: [
         db
-          .prepare("INSERT INTO accounts (id, kind, display_name, created, upgraded, last_seen) VALUES (?, 'full', ?, ?, ?, ?)")
-          .bind(account.id, account.display_name, account.created, account.upgraded, account.last_seen),
+          .prepare(
+            "INSERT INTO accounts (id, kind, display_name, created, upgraded, last_seen) VALUES (?, 'full', ?, ?, ?, ?)",
+          )
+          .bind(
+            account.id,
+            account.display_name,
+            account.created,
+            account.upgraded,
+            account.last_seen,
+          ),
         addIdentity(account.id),
         session.statement,
       ],
@@ -164,20 +222,35 @@ async function attemptSignIn(db: D1Database, identity: Identity, current: Accoun
 // `returnTo` must already have passed safeReturn.
 // After a merge, `merged_from` stays on the session for its whole life, so every ticket names the guest and
 // a game must treat the merge as idempotent.
-export async function finishSignIn(request: Request, env: Env, identity: Identity, returnTo: string, now: number, defer: (work: Promise<unknown>) => void): Promise<Response> {
+export async function finishSignIn(
+  request: Request,
+  env: Env,
+  identity: Identity,
+  returnTo: string,
+  now: number,
+  defer: (work: Promise<unknown>) => void,
+): Promise<Response> {
   const url = new URL(request.url);
   const oldToken = readCookie(request, cookieName(url, 'session'));
   const old = await findSession(env.DB, oldToken, now);
   const result = await completeSignIn(env.DB, identity, old?.account ?? null, now);
-  if ('problem' in result) return messagePage('Could not sign in', result.problem, isDevMode(env, url), 403);
+  if ('problem' in result)
+    return messagePage('Could not sign in', result.problem, isDevMode(env, url), 403);
 
   // Separate from the transaction on purpose: if this write is lost the old session just expires on its own.
   await endSession(env.DB, oldToken);
   // Never changes the reply, and never holds it up: sent after the response, and a notice Bingo has not heard stays queued for the next try.
   if (result.mergedFrom) defer(deliverNotices(env));
-  const location = result.account.handle === null ? `/choose-username?return=${encodeURIComponent(returnTo)}` : returnTo;
+  const location =
+    result.account.handle === null
+      ? `/choose-username?return=${encodeURIComponent(returnTo)}`
+      : returnTo;
   return new Response(null, {
     status: 303,
-    headers: { Location: location, 'Set-Cookie': setCookie(url, 'session', result.token, SESSION_DAYS * 86_400), 'Cache-Control': 'no-store' },
+    headers: {
+      Location: location,
+      'Set-Cookie': setCookie(url, 'session', result.token, SESSION_DAYS * 86_400),
+      'Cache-Control': 'no-store',
+    },
   });
 }

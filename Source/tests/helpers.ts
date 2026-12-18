@@ -12,7 +12,12 @@ export const T = 1_800_000_000_000;
 // Work a route hands to waitUntil is awaited before the response is returned, unless the test passes its own `ctx` to watch it.
 export async function call(
   path: string,
-  init: RequestInit & { cookie?: string; base?: string; env?: Partial<typeof env>; ctx?: { waitUntil(work: Promise<unknown>): void } } = {},
+  init: RequestInit & {
+    cookie?: string;
+    base?: string;
+    env?: Partial<typeof env>;
+    ctx?: { waitUntil(work: Promise<unknown>): void };
+  } = {},
   deps: Partial<Deps> = {},
 ): Promise<Response> {
   const { cookie, base = 'https://passport.codeoni.com', env: envOverride, ctx, ...rest } = init;
@@ -29,7 +34,11 @@ export async function call(
     },
     ...deps,
   });
-  const response = (await handler.fetch!(new Request(new URL(path, base), { ...rest, headers }) as never, { ...env, BINGO: undefined, ...envOverride }, (ctx ?? { waitUntil: (work: Promise<unknown>) => waits.push(work) }) as never)) as Response;
+  const response = (await handler.fetch!(
+    new Request(new URL(path, base), { ...rest, headers }) as never,
+    { ...env, BINGO: undefined, ...envOverride },
+    (ctx ?? { waitUntil: (work: Promise<unknown>) => waits.push(work) }) as never,
+  )) as Response;
   await Promise.all(waits);
   return response;
 }
@@ -55,7 +64,11 @@ export function sessionCookie(response: Response): string {
 // A full account with no username yet.
 export async function fullAccount(): Promise<AccountRow> {
   const id = crypto.randomUUID();
-  await env.DB.prepare("INSERT INTO accounts (id, kind, display_name, created, last_seen, upgraded) VALUES (?, 'full', 'Full', ?, ?, ?)").bind(id, T, T, T).run();
+  await env.DB.prepare(
+    "INSERT INTO accounts (id, kind, display_name, created, last_seen, upgraded) VALUES (?, 'full', 'Full', ?, ?, ?)",
+  )
+    .bind(id, T, T, T)
+    .run();
   return (await getAccount(env.DB, id))!;
 }
 

@@ -12,7 +12,12 @@ interface TicketReply {
 
 const BINGO = 'https://bingo.codeoni.com';
 const ask = (body: object, cookie?: string, origin = BINGO) =>
-  call('/api/ticket', { method: 'POST', headers: { Origin: origin, 'Content-Type': 'application/json' }, body: JSON.stringify(body), cookie });
+  call('/api/ticket', {
+    method: 'POST',
+    headers: { Origin: origin, 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+    cookie,
+  });
 
 it('makes nothing when the page only asks who this is', async () => {
   const response = await ask({ aud: 'bingo' });
@@ -25,8 +30,15 @@ it('makes a guest and a session when a game starts, and the ticket checks out', 
   const response = await ask({ aud: 'bingo', create: true, name: 'Ann' });
   const reply = await response.json<TicketReply>();
   expect(reply.account).toMatchObject({ kind: 'guest', name: 'Ann', handle: null });
-  expect(response.headers.get('Set-Cookie')).toMatch(/^__Host-session=[0-9a-f]{64}; Path=\/; Max-Age=34560000; HttpOnly; Secure; SameSite=Lax$/);
-  const claims = await verifyTicket(reply.ticket, env.TEST_TICKET_PUBLIC_KEY, 'bingo', 1_800_000_000_000);
+  expect(response.headers.get('Set-Cookie')).toMatch(
+    /^__Host-session=[0-9a-f]{64}; Path=\/; Max-Age=34560000; HttpOnly; Secure; SameSite=Lax$/,
+  );
+  const claims = await verifyTicket(
+    reply.ticket,
+    env.TEST_TICKET_PUBLIC_KEY,
+    'bingo',
+    1_800_000_000_000,
+  );
   expect(claims).toMatchObject({ sub: reply.account!.id, kind: 'guest', name: 'Ann' });
   expect(reply.expires).toBe(claims!.exp * 1000);
 });
@@ -34,28 +46,46 @@ it('gives the same account on the next request with the cookie, and follows a ne
   const first = await ask({ aud: 'bingo', create: true, name: 'Ann' });
   const cookie = sessionCookie(first);
   const again = await (await ask({ aud: 'bingo', name: 'Annie' }, cookie)).json<TicketReply>();
-  expect(again.account).toMatchObject({ id: (await first.json<TicketReply>()).account!.id, name: 'Annie' });
+  expect(again.account).toMatchObject({
+    id: (await first.json<TicketReply>()).account!.id,
+    name: 'Annie',
+  });
 });
 it('refuses other sites and other games, with no CORS headers', async () => {
-  for (const [origin, aud] of [['https://evil.example', 'bingo'], ['https://dink.codeoni.com', 'bingo'], [BINGO, 'dink']]) {
+  for (const [origin, aud] of [
+    ['https://evil.example', 'bingo'],
+    ['https://dink.codeoni.com', 'bingo'],
+    [BINGO, 'dink'],
+  ]) {
     const response = await ask({ aud, create: true }, undefined, origin);
     expect(response.status).toBe(403);
     expect(response.headers.get('Access-Control-Allow-Origin')).toBeNull();
   }
 });
 it('answers the preflight for allowed origins only', async () => {
-  const pre = (origin: string) => call('/api/ticket', { method: 'OPTIONS', headers: { Origin: origin, 'Access-Control-Request-Method': 'POST' } });
+  const pre = (origin: string) =>
+    call('/api/ticket', {
+      method: 'OPTIONS',
+      headers: { Origin: origin, 'Access-Control-Request-Method': 'POST' },
+    });
   expect((await pre(BINGO)).status).toBe(204);
   expect((await pre('https://evil.example')).status).toBe(403);
 });
 it('accepts a local game in development mode', async () => {
-  const response = await call('/api/ticket', { base: 'http://127.0.0.1:8789', method: 'POST', headers: { Origin: 'http://127.0.0.1:8788', 'Content-Type': 'application/json' }, body: '{"aud":"bingo","create":true}' });
+  const response = await call('/api/ticket', {
+    base: 'http://127.0.0.1:8789',
+    method: 'POST',
+    headers: { Origin: 'http://127.0.0.1:8788', 'Content-Type': 'application/json' },
+    body: '{"aud":"bingo","create":true}',
+  });
   expect(response.status).toBe(200);
   expect(response.headers.get('Set-Cookie')).toMatch(/^dev-session=/);
 });
 it('gives a banned account no ticket', async () => {
   const first = await ask({ aud: 'bingo', create: true });
-  await env.DB.prepare("UPDATE accounts SET status = 'banned' WHERE id = ?").bind((await first.clone().json<TicketReply>()).account!.id).run();
+  await env.DB.prepare("UPDATE accounts SET status = 'banned' WHERE id = ?")
+    .bind((await first.clone().json<TicketReply>()).account!.id)
+    .run();
   expect((await ask({ aud: 'bingo' }, sessionCookie(first))).status).toBe(403);
 });
 it('stops after 120 tickets an hour for one account', async () => {
@@ -65,21 +95,34 @@ it('stops after 120 tickets an hour for one account', async () => {
 });
 
 it('refuses an origin that is allowed for no game before reading the body', async () => {
-  const response = await call('/api/ticket', { method: 'POST', headers: { Origin: 'https://evil.example' }, body: 'not json' });
+  const response = await call('/api/ticket', {
+    method: 'POST',
+    headers: { Origin: 'https://evil.example' },
+    body: 'not json',
+  });
   expect(response.status).toBe(403);
   expect(response.headers.get('Access-Control-Allow-Origin')).toBeNull();
   expect(response.headers.get('Vary')).toBe('Origin');
 });
 it('refuses a body over 4096 bytes', async () => {
   const big = JSON.stringify({ aud: 'bingo', name: 'x'.repeat(5000) });
-  const response = await call('/api/ticket', { method: 'POST', headers: { Origin: BINGO }, body: big });
+  const response = await call('/api/ticket', {
+    method: 'POST',
+    headers: { Origin: BINGO },
+    body: big,
+  });
   expect(response.status).toBe(400);
   expect(response.headers.get('Access-Control-Allow-Origin')).toBeNull();
   expect(response.headers.get('Vary')).toBe('Origin');
 });
 it('refuses a big body that does not say its length', async () => {
   const big = JSON.stringify({ aud: 'bingo', name: 'x'.repeat(5000) });
-  const response = await call('/api/ticket', { method: 'POST', headers: { Origin: BINGO }, body: new Blob([big]).stream(), duplex: 'half' } as RequestInit);
+  const response = await call('/api/ticket', {
+    method: 'POST',
+    headers: { Origin: BINGO },
+    body: new Blob([big]).stream(),
+    duplex: 'half',
+  } as RequestInit);
   expect(response.status).toBe(400);
 });
 it('keeps a guest name when the page sends a null name', async () => {
@@ -113,14 +156,22 @@ it('never lets a ticket reply be cached, and marks the 404 nosniff', async () =>
   expect(missing.headers.get('X-Content-Type-Options')).toBe('nosniff');
 });
 
-const raw = (body: BodyInit) => call('/api/ticket', { method: 'POST', headers: { Origin: BINGO }, body, duplex: 'half' } as RequestInit);
+const raw = (body: BodyInit) =>
+  call('/api/ticket', {
+    method: 'POST',
+    headers: { Origin: BINGO },
+    body,
+    duplex: 'half',
+  } as RequestInit);
 it('refuses 5000 streamed bytes that announce no length', async () => {
   const bytes = new TextEncoder().encode(JSON.stringify({ aud: 'bingo', name: 'x'.repeat(5000) }));
   const response = await raw(new Blob([bytes]).stream());
   expect(response.status).toBe(400);
 });
 it('refuses 3000 two-byte characters, which are few UTF-16 units but over the byte cap', async () => {
-  const response = await raw(new Blob([JSON.stringify({ aud: 'bingo', name: 'é'.repeat(3000) })]).stream());
+  const response = await raw(
+    new Blob([JSON.stringify({ aud: 'bingo', name: 'é'.repeat(3000) })]).stream(),
+  );
   expect(response.status).toBe(400);
 });
 it('still serves a normal streamed request', async () => {
@@ -128,9 +179,14 @@ it('still serves a normal streamed request', async () => {
   expect(response.status).toBe(200);
 });
 
-const guestCount = async () => (await env.DB.prepare('SELECT COUNT(*) AS n FROM accounts').first<{ n: number }>('n'))!;
+const guestCount = async () =>
+  (await env.DB.prepare('SELECT COUNT(*) AS n FROM accounts').first<{ n: number }>('n'))!;
 const askFrom = (ip: string) =>
-  call('/api/ticket', { method: 'POST', headers: { Origin: BINGO, 'CF-Connecting-IP': ip }, body: JSON.stringify({ aud: 'bingo', create: true }) });
+  call('/api/ticket', {
+    method: 'POST',
+    headers: { Origin: BINGO, 'CF-Connecting-IP': ip },
+    body: JSON.stringify({ aud: 'bingo', create: true }),
+  });
 it('counts new guests per IPv6 /64, not per address', async () => {
   for (let i = 0; i < 20; i++) expect((await askFrom(`2001:db8:9:1::${i + 1}`)).status).toBe(200);
   expect((await askFrom('2001:db8:9:1:ffff::7')).status).toBe(429);
@@ -141,7 +197,12 @@ it('refuses to sign with the committed dev key outside development mode, and sig
   const log = console.error;
   console.error = () => {};
   try {
-    const live = await call('/api/ticket', { method: 'POST', headers: { Origin: BINGO }, body: JSON.stringify({ aud: 'bingo', create: true }), env: { TICKET_PRIVATE_KEY: JSON.stringify(devKey.privateKey) } });
+    const live = await call('/api/ticket', {
+      method: 'POST',
+      headers: { Origin: BINGO },
+      body: JSON.stringify({ aud: 'bingo', create: true }),
+      env: { TICKET_PRIVATE_KEY: JSON.stringify(devKey.privateKey) },
+    });
     expect(live.status).toBe(500);
     expect(await live.json()).toEqual({ error: 'Something went wrong. Please try again.' });
   } finally {
@@ -160,20 +221,38 @@ it('refuses to sign with the committed dev key outside development mode, and sig
 it('makes no guest or session when the signing key is missing', async () => {
   const log = console.error;
   console.error = () => {};
-  const before = [await guestCount(), (await env.DB.prepare('SELECT COUNT(*) AS n FROM sessions').first<{ n: number }>('n'))!];
+  const before = [
+    await guestCount(),
+    (await env.DB.prepare('SELECT COUNT(*) AS n FROM sessions').first<{ n: number }>('n'))!,
+  ];
   try {
-    const response = await call('/api/ticket', { method: 'POST', headers: { Origin: BINGO }, body: JSON.stringify({ aud: 'bingo', create: true }), env: { TICKET_PRIVATE_KEY: '' } });
+    const response = await call('/api/ticket', {
+      method: 'POST',
+      headers: { Origin: BINGO },
+      body: JSON.stringify({ aud: 'bingo', create: true }),
+      env: { TICKET_PRIVATE_KEY: '' },
+    });
     expect(response.status).toBe(500);
     expect(response.headers.get('Set-Cookie')).toBeNull();
   } finally {
     console.error = log;
   }
-  expect([await guestCount(), (await env.DB.prepare('SELECT COUNT(*) AS n FROM sessions').first<{ n: number }>('n'))!]).toEqual(before);
+  expect([
+    await guestCount(),
+    (await env.DB.prepare('SELECT COUNT(*) AS n FROM sessions').first<{ n: number }>('n'))!,
+  ]).toEqual(before);
 });
 it('marks ticket replies nosniff, and varies the refused preflight by origin', async () => {
   expect((await ask({ aud: 'bingo' })).headers.get('X-Content-Type-Options')).toBe('nosniff');
-  expect((await ask({ aud: 'bingo' }, undefined, 'https://evil.example')).headers.get('X-Content-Type-Options')).toBe('nosniff');
-  const refused = await call('/api/ticket', { method: 'OPTIONS', headers: { Origin: 'https://evil.example', 'Access-Control-Request-Method': 'POST' } });
+  expect(
+    (await ask({ aud: 'bingo' }, undefined, 'https://evil.example')).headers.get(
+      'X-Content-Type-Options',
+    ),
+  ).toBe('nosniff');
+  const refused = await call('/api/ticket', {
+    method: 'OPTIONS',
+    headers: { Origin: 'https://evil.example', 'Access-Control-Request-Method': 'POST' },
+  });
   expect(refused.status).toBe(403);
   expect(refused.headers.get('Vary')).toBe('Origin');
 });

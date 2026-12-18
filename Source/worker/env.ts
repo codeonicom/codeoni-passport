@@ -1,7 +1,13 @@
 // Only the one call this service makes, so the code does not lean on a workers-types name that may change.
 // Failures are thrown as an Error with a string `code`.
 export interface EmailBinding {
-  send(message: { from: { email: string; name: string }; to: string; subject: string; text: string; html: string }): Promise<{ messageId: string }>;
+  send(message: {
+    from: { email: string; name: string };
+    to: string;
+    subject: string;
+    text: string;
+    html: string;
+  }): Promise<{ messageId: string }>;
 }
 
 // Only the calls this service makes, mirroring the Games entrypoint of the Bingo Worker.

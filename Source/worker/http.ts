@@ -13,7 +13,9 @@ export function isDevMode(env: Pick<Env, 'DEV_MODE'>, url: URL): boolean {
   return env.DEV_MODE === 'yes' && isLocal(url);
 }
 
-export const GAME_ORIGINS: Record<string, readonly string[]> = { bingo: ['https://bingo.codeoni.com'] };
+export const GAME_ORIGINS: Record<string, readonly string[]> = {
+  bingo: ['https://bingo.codeoni.com'],
+};
 
 function parse(input: string | null): URL | null {
   if (!input) return null;
@@ -52,7 +54,10 @@ export function safeReturn(input: string | null, dev: boolean): string {
   if (input !== null && input.length > 2048) return FALLBACK_RETURN;
   const url = parse(input);
   if (!url || url.username || url.password) return FALLBACK_RETURN;
-  const live = url.protocol === 'https:' && url.port === '' && (url.hostname === 'codeoni.com' || url.hostname.endsWith('.codeoni.com'));
+  const live =
+    url.protocol === 'https:' &&
+    url.port === '' &&
+    (url.hostname === 'codeoni.com' || url.hostname.endsWith('.codeoni.com'));
   const local = dev && url.protocol === 'http:' && isLocal(url);
   return live || local ? url.href : FALLBACK_RETURN;
 }
@@ -78,7 +83,12 @@ function cookie(url: URL, base: CookieBase, value: string, maxAgeSeconds: number
 }
 
 // Values are always hex made by this service; refusing anything else stops attribute injection via ';'.
-export function setCookie(url: URL, base: CookieBase, value: string, maxAgeSeconds: number): string {
+export function setCookie(
+  url: URL,
+  base: CookieBase,
+  value: string,
+  maxAgeSeconds: number,
+): string {
   if (!/^[0-9a-f]+$/.test(value)) throw new Error('cookie value must be lowercase hex');
   return cookie(url, base, value, maxAgeSeconds);
 }
@@ -96,7 +106,10 @@ export function formPostAllowed(request: Request): boolean {
   if (request.method !== 'POST') return false;
   const origin = request.headers.get('Origin');
   if (origin === new URL(request.url).origin) return true;
-  return (origin === null || origin === 'null') && request.headers.get('Sec-Fetch-Site') === 'same-origin';
+  return (
+    (origin === null || origin === 'null') &&
+    request.headers.get('Sec-Fetch-Site') === 'same-origin'
+  );
 }
 
 export function clientIp(request: Request): string {
@@ -116,7 +129,10 @@ export function ipLimitKey(ip: string): string {
   if (halves.length === 1 ? missing !== 0 : missing < 1) return ip;
   const all = [...head, ...Array<string>(halves.length === 2 ? missing : 0).fill('0'), ...tail];
   if (!all.every((g) => /^[0-9a-f]{1,4}$/i.test(g))) return ip;
-  return all.slice(0, 4).map((g) => parseInt(g, 16).toString(16)).join(':');
+  return all
+    .slice(0, 4)
+    .map((g) => parseInt(g, 16).toString(16))
+    .join(':');
 }
 
 export function pageHeaders(dev: boolean): Record<string, string> {

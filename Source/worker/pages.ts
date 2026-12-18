@@ -110,13 +110,22 @@ ${problem ? `<p class="problem" role="alert">${escapeHtml(problem)}</p>` : ''}<f
   return page('Choose a username', body, dev, problem ? 400 : 200);
 }
 
-export function signInPage(opts: { returnTo: string; dev: boolean; googleEnabled: boolean; current: AccountRow | null; problem?: string; status?: number }): Response {
+export function signInPage(opts: {
+  returnTo: string;
+  dev: boolean;
+  googleEnabled: boolean;
+  current: AccountRow | null;
+  problem?: string;
+  status?: number;
+}): Response {
   const { returnTo, dev, googleEnabled, current, problem, status = 200 } = opts;
   const back = escapeHtml(returnTo);
   const returnField = `<input type="hidden" name="return" value="${back}">`;
   const body = `<h2>Sign in</h2>
 ${problem ? `<p class="problem" role="alert">${escapeHtml(problem)}</p>` : ''}${
-    current?.kind === 'full' ? `<p class="notice">Signed in as ${escapeHtml(current.handle ? `@${current.handle}` : current.display_name)}. <a href="${back}">Go back</a></p>\n` : ''
+    current?.kind === 'full'
+      ? `<p class="notice">Signed in as ${escapeHtml(current.handle ? `@${current.handle}` : current.display_name)}. <a href="${back}">Go back</a></p>\n`
+      : ''
   }${googleEnabled ? `<p><a class="btn ghost" href="/auth/google?return=${encodeURIComponent(returnTo)}">Continue with Google</a></p>\n<hr>\n` : ''}<form method="post" action="/auth/email">
 <label>Email<input name="email" type="email" required maxlength="254" autocomplete="email"></label>
 ${returnField}
@@ -135,12 +144,22 @@ ${returnField}
 }
 
 export function checkEmailPage(dev: boolean): Response {
-  return messagePage('Check your email', 'If that address can sign in, a link is on its way. It works once, within 15 minutes.', dev);
+  return messagePage(
+    'Check your email',
+    'If that address can sign in, a link is on its way. It works once, within 15 minutes.',
+    dev,
+  );
 }
 
 // The link only shows this page; a button press does the sign-in, so an email scanner opening the link uses nothing up.
 // It names the address because a link can be forwarded: the person pressing the button must see whose it is.
-export function confirmEmailPage(token: string, returnTo: string, email: string, guest: boolean, dev: boolean): Response {
+export function confirmEmailPage(
+  token: string,
+  returnTo: string,
+  email: string,
+  guest: boolean,
+  dev: boolean,
+): Response {
   const body = `<h2>Sign in to CodeOni as ${escapeHtml(email)}?</h2>
 <p class="hint">Only continue if this is your email address and you asked for this link.</p>
 ${guest ? '<p class="notice">The games you have played as a guest on this device will move to this account.</p>\n' : ''}<form method="post" action="/auth/email/confirm">
@@ -157,9 +176,17 @@ function postForm(action: string, returnTo: string, button: string, cls = ''): s
 }
 
 // backTo is set only when the player came from a game, so the link never points anywhere else.
-export function accountPage(opts: { account: AccountRow; returnTo: string; backTo: string | null; dev: boolean; problem?: string }): Response {
+export function accountPage(opts: {
+  account: AccountRow;
+  returnTo: string;
+  backTo: string | null;
+  dev: boolean;
+  problem?: string;
+}): Response {
   const { account, returnTo, backTo, dev, problem } = opts;
-  const back = backTo ? `<p><a class="back" href="${escapeHtml(backTo)}">Back to the game</a></p>\n` : '';
+  const back = backTo
+    ? `<p><a class="back" href="${escapeHtml(backTo)}">Back to the game</a></p>\n`
+    : '';
   const alert = problem ? `<p class="problem" role="alert">${escapeHtml(problem)}</p>\n` : '';
   const signOut = postForm('/sign-out', returnTo, 'Sign out', 'ghost');
   const guest = `<h2>Your account</h2>
@@ -186,11 +213,19 @@ ${alert}${back}<dl class="rows"><div><dt>Username</dt><dd>${account.handle ? `@$
 }
 
 export function signOutPage(returnTo: string, dev: boolean): Response {
-  return page('Sign out', `<h2>Sign out</h2>\n<p>Sign out of CodeOni on this browser?</p>\n${postForm('/sign-out', returnTo, 'Sign out')}`, dev);
+  return page(
+    'Sign out',
+    `<h2>Sign out</h2>\n<p>Sign out of CodeOni on this browser?</p>\n${postForm('/sign-out', returnTo, 'Sign out')}`,
+    dev,
+  );
 }
 
 export function deletedPage(dev: boolean): Response {
-  return messagePage('Your account is deleted', 'Your account is deleted. Your games stay in other players\' histories as "Deleted player", or "Former guest" for games you played as a guest. Your username is held for 90 days so nobody can pose as you.', dev);
+  return messagePage(
+    'Your account is deleted',
+    'Your account is deleted. Your games stay in other players\' histories as "Deleted player", or "Former guest" for games you played as a guest. Your username is held for 90 days so nobody can pose as you.',
+    dev,
+  );
 }
 
 export function privacyPage(dev: boolean): Response {

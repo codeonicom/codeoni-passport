@@ -1,0 +1,7 @@
+package-lock.json
+node_modules
+dist
+.wrangler
+shared/ticket-vector.json
+shared/ticket-verify.ts
+tests/dev-ticket-key.json
