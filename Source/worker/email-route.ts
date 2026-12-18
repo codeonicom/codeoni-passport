@@ -14,9 +14,8 @@ import {
   formPostAllowed,
   ipLimitKey,
   isDevMode,
-  readBodyText,
   readCookie,
-  safeReturn,
+  readForm,
 } from './http';
 import type { RouteDeps } from './index';
 import { LIMITS, hit, sha256Hex } from './limits';
@@ -24,7 +23,6 @@ import { checkEmailPage, confirmEmailPage, messagePage, signInPage } from './pag
 import { findSession } from './sessions';
 import { finishSignIn } from './sign-in';
 
-const MAX_FORM = 4096;
 const TOO_MANY = 'Too many sign-in emails. Try again later, or continue with Google.';
 const EXPIRED = [
   'This link has expired',
@@ -48,19 +46,9 @@ export async function emailRoute(request: Request, env: Env, deps: RouteDeps): P
       headers: { 'X-Content-Type-Options': 'nosniff' },
     });
 
-  // Read the form the same way as the username form: capped, and a wrong content type is a 400.
-  let fields: URLSearchParams | null = null;
-  if (post) {
-    const text = request.headers
-      .get('Content-Type')
-      ?.startsWith('application/x-www-form-urlencoded')
-      ? await readBodyText(request, MAX_FORM)
-      : null;
-    if (text === null) return messagePage('Bad request', 'That form could not be read.', dev, 400);
-    fields = new URLSearchParams(text);
-  }
-  const raw = post ? fields!.get('return') : url.searchParams.get('return');
-  const returnTo = safeReturn(raw, dev);
+  const form = await readForm(request, url, dev);
+  if (!form) return messagePage('Bad request', 'That form could not be read.', dev, 400);
+  const { fields, returnTo } = form;
 
   const session = () =>
     findSession(env.DB, readCookie(request, cookieName(url, 'session')), deps.now());

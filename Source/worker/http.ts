@@ -176,3 +176,27 @@ export async function readBodyText(request: Request, maxBytes: number): Promise<
   }
   return new TextDecoder().decode(bytes);
 }
+
+const MAX_FORM = 4096;
+
+// The fields of a posted form and the return address that goes with them. A GET has no fields, so its
+// return address comes from the query string. Null when a POST is not a urlencoded form or is over the cap.
+export async function readForm(
+  request: Request,
+  url: URL,
+  dev: boolean,
+): Promise<{ fields: URLSearchParams | null; returnTo: string } | null> {
+  const post = request.method === 'POST';
+  let fields: URLSearchParams | null = null;
+  if (post) {
+    const text = request.headers
+      .get('Content-Type')
+      ?.startsWith('application/x-www-form-urlencoded')
+      ? await readBodyText(request, MAX_FORM)
+      : null;
+    if (text === null) return null;
+    fields = new URLSearchParams(text);
+  }
+  const raw = post ? fields!.get('return') : url.searchParams.get('return');
+  return { fields, returnTo: safeReturn(raw, dev) };
+}
