@@ -20,6 +20,8 @@ The whole thing runs on Cloudflare: a Worker with a D1 database. Sending sign-in
 
 ## Run it locally
 
+This project is developed and checked on Windows, macOS and Linux.
+
 You need Node.js 22.19 or newer. Wrangler (Cloudflare's tool for running and deploying a Worker) is installed with the project's other dependencies.
 
 Run these from the `Source` folder. Every Wrangler command here uses the version installed with the project, and reaches `wrangler.jsonc` one folder up.
@@ -50,7 +52,13 @@ npm test
 
 ### Check your changes
 
-Before opening a pull request, run these from the `Source` folder. The same checks run on every pull request:
+Before opening a pull request, run this from the `Source` folder. It runs every check below, in order. The same checks run on every pull request, on Windows, macOS and Linux:
+
+```sh
+npm run check
+```
+
+Or run the checks one at a time:
 
 ```sh
 npm run typecheck

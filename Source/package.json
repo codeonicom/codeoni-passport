@@ -12,7 +12,8 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "check": "npm run typecheck && npm run format:check && npm test"
   },
   "devDependencies": {
     "@cloudflare/vitest-plugin": "^1.12.0",
