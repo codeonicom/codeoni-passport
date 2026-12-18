@@ -62,6 +62,7 @@ Or run the checks one at a time:
 
 ```sh
 npm run typecheck
+npm run lint
 npm run format:check
 npm test
 ```
