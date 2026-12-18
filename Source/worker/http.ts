@@ -35,23 +35,27 @@ export function gameOriginAllowed(origin: string | null, audience: string, dev: 
   return url !== null && url.protocol === 'http:' && isLocal(url) && url.origin === origin;
 }
 
+// How long a browser may remember the answer to a preflight request.
+const PREFLIGHT_CACHE_SECONDS = '600';
+
 export function corsHeaders(origin: string): Record<string, string> {
   return {
     'Access-Control-Allow-Origin': origin,
     'Access-Control-Allow-Credentials': 'true',
     'Access-Control-Allow-Methods': 'POST',
     'Access-Control-Allow-Headers': 'Content-Type',
-    'Access-Control-Max-Age': '600',
+    'Access-Control-Max-Age': PREFLIGHT_CACHE_SECONDS,
     Vary: 'Origin',
   };
 }
 
 const FALLBACK_RETURN = '/account';
+const MAX_RETURN_LENGTH = 2048;
 
 // A return address is where we send a signed-in player, so it must stay on CodeOni. We parse it
 // and judge the parsed parts; the value we hand back is the parsed form, never the raw input.
 export function safeReturn(input: string | null, dev: boolean): string {
-  if (input !== null && input.length > 2048) return FALLBACK_RETURN;
+  if (input !== null && input.length > MAX_RETURN_LENGTH) return FALLBACK_RETURN;
   const url = parse(input);
   if (!url || url.username || url.password) return FALLBACK_RETURN;
   const live =
@@ -135,6 +139,11 @@ export function ipLimitKey(ip: string): string {
     .join(':');
 }
 
+// A bare text reply for a refusal that needs no page.
+export function plain(text: string, status: number): Response {
+  return new Response(text, { status, headers: { 'X-Content-Type-Options': 'nosniff' } });
+}
+
 export function pageHeaders(dev: boolean): Record<string, string> {
   const local = dev ? ' http://localhost:* http://127.0.0.1:* http://[::1]:*' : '';
   return {
@@ -175,4 +184,28 @@ export async function readBodyText(request: Request, maxBytes: number): Promise<
     at += chunk.byteLength;
   }
   return new TextDecoder().decode(bytes);
+}
+
+const MAX_FORM = 4096;
+
+// The fields of a posted form and the return address that goes with them. A GET has no fields, so its
+// return address comes from the query string. Null when a POST is not a urlencoded form or is over the cap.
+export async function readForm(
+  request: Request,
+  url: URL,
+  dev: boolean,
+): Promise<{ fields: URLSearchParams | null; returnTo: string } | null> {
+  const post = request.method === 'POST';
+  let fields: URLSearchParams | null = null;
+  if (post) {
+    const text = request.headers
+      .get('Content-Type')
+      ?.startsWith('application/x-www-form-urlencoded')
+      ? await readBodyText(request, MAX_FORM)
+      : null;
+    if (text === null) return null;
+    fields = new URLSearchParams(text);
+  }
+  const raw = post ? fields!.get('return') : url.searchParams.get('return');
+  return { fields, returnTo: safeReturn(raw, dev) };
 }

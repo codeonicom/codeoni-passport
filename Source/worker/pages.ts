@@ -1,6 +1,16 @@
 // The plain CodeOni layout. Pages carry no script; every value written into them is escaped.
 import { type AccountRow, NAME_MAX_LENGTH } from './accounts';
+import { EMAIL_MAX_LENGTH, LINK_MINUTES } from './email';
 import { pageHeaders } from './http';
+import {
+  HANDLE_CHANGE_DAYS,
+  HANDLE_HOLD_DAYS,
+  HANDLE_MAX_LENGTH,
+  HANDLE_MIN_LENGTH,
+} from './usernames';
+
+// "3 months" in the guest and privacy text is GUEST_LAPSE_DAYS (90 days, in clean-up.ts). It stays a literal
+// because a month is not exactly 30 days; change the words together with that constant.
 
 export function escapeHtml(text: string): string {
   return text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -102,9 +112,9 @@ export function messagePage(title: string, text: string, dev: boolean, status = 
 export function chooseUsernamePage(returnTo: string, dev: boolean, problem?: string): Response {
   const body = `<h2>Choose a username</h2>
 ${problem ? `<p class="problem" role="alert">${escapeHtml(problem)}</p>` : ''}<form method="post" action="/choose-username">
-<label>Username<input name="handle" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" autocomplete="off" autofocus aria-describedby="handle-hint"></label>
+<label>Username<input name="handle" required minlength="${HANDLE_MIN_LENGTH}" maxlength="${HANDLE_MAX_LENGTH}" pattern="[A-Za-z0-9_]{${HANDLE_MIN_LENGTH},${HANDLE_MAX_LENGTH}}" autocomplete="off" autofocus aria-describedby="handle-hint"></label>
 <input type="hidden" name="return" value="${escapeHtml(returnTo)}">
-<p class="hint" id="handle-hint">3 to 20 letters, digits or _. You can change it once every 30 days.</p>
+<p class="hint" id="handle-hint">${HANDLE_MIN_LENGTH} to ${HANDLE_MAX_LENGTH} letters, digits or _. You can change it once every ${HANDLE_CHANGE_DAYS} days.</p>
 <button type="submit">Save username</button>
 </form>`;
   return page('Choose a username', body, dev, problem ? 400 : 200);
@@ -127,14 +137,14 @@ ${problem ? `<p class="problem" role="alert">${escapeHtml(problem)}</p>` : ''}${
       ? `<p class="notice">Signed in as ${escapeHtml(current.handle ? `@${current.handle}` : current.display_name)}. <a href="${back}">Go back</a></p>\n`
       : ''
   }${googleEnabled ? `<p><a class="btn ghost" href="/auth/google?return=${encodeURIComponent(returnTo)}">Continue with Google</a></p>\n<hr>\n` : ''}<form method="post" action="/auth/email">
-<label>Email<input name="email" type="email" required maxlength="254" autocomplete="email"></label>
+<label>Email<input name="email" type="email" required maxlength="${EMAIL_MAX_LENGTH}" autocomplete="email"></label>
 ${returnField}
 <button type="submit">Email me a sign-in link</button>
 </form>${
     dev
       ? `
 <form class="dev" method="post" action="/auth/dev">
-<label>Email<input name="email" type="email" required maxlength="254"></label>
+<label>Email<input name="email" type="email" required maxlength="${EMAIL_MAX_LENGTH}"></label>
 ${returnField}
 <button class="ghost" type="submit">Sign in without email (development)</button>
 </form>`
@@ -146,7 +156,7 @@ ${returnField}
 export function checkEmailPage(dev: boolean): Response {
   return messagePage(
     'Check your email',
-    'If that address can sign in, a link is on its way. It works once, within 15 minutes.',
+    `If that address can sign in, a link is on its way. It works once, within ${LINK_MINUTES} minutes.`,
     dev,
   );
 }
@@ -223,7 +233,7 @@ export function signOutPage(returnTo: string, dev: boolean): Response {
 export function deletedPage(dev: boolean): Response {
   return messagePage(
     'Your account is deleted',
-    'Your account is deleted. Your games stay in other players\' histories as "Deleted player", or "Former guest" for games you played as a guest. Your username is held for 90 days so nobody can pose as you.',
+    `Your account is deleted. Your games stay in other players' histories as "Deleted player", or "Former guest" for games you played as a guest. Your username is held for ${HANDLE_HOLD_DAYS} days so nobody can pose as you.`,
     dev,
   );
 }
@@ -235,7 +245,7 @@ export function privacyPage(dev: boolean): Response {
 <p>Games keep a record of each game played with an account: when it was played, the type of game, how it ended, the numbers called, both boards, and the name you played under. Your stats are worked out from those records.</p>
 <p>The profile and stats of a signed-in account can be seen by other players. A guest's stats can be seen only by that guest.</p>
 <p>You can download your data, including your game records, or delete your account at any time from <a href="/account">your account page</a>. If the game records cannot be gathered at that moment, the download is not given at all, and you can try again in a minute.</p>
-<p>Deleting your account also removes your name from those game records. The games stay, and your opponents see "Deleted player", or "Former guest" for games you played as a guest. This usually happens straight away. If a game cannot be reached, we keep trying every day. Your username is held for 90 days.</p>
+<p>Deleting your account also removes your name from those game records. The games stay, and your opponents see "Deleted player", or "Former guest" for games you played as a guest. This usually happens straight away. If a game cannot be reached, we keep trying every day. Your username is held for ${HANDLE_HOLD_DAYS} days.</p>
 <p>The games keep one record linking your old account id to a new id that belongs to nobody, so that repeating the removal is safe. That id has no name or email address attached.</p>
 <p>A guest account that has not been used for 3 months is removed, with its sessions. Its games stay, and your opponents see "Former guest". This check runs every day.</p>
 <p>To stop abuse we keep short-lived counts tied to a scrambled form of your network address or email address. They are removed within two days. Sign-in links are removed once they expire.</p>`;

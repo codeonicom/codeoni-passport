@@ -1,6 +1,6 @@
 // The daily tidy-up: guests nobody has used for three months lapse, finished rows go, waiting notices are retried.
 import type { Env } from './env';
-import { DAY } from './limits';
+import { DAY } from './time';
 import { deliverNotices } from './notices';
 
 export const GUEST_LAPSE_DAYS = 90;

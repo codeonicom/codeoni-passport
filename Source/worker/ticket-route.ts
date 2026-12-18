@@ -15,8 +15,9 @@ import {
   setCookie,
 } from './http';
 import type { Deps } from './index';
-import { LIMITS, hit, sha256Hex } from './limits';
-import { SESSION_DAYS, createSession, findSession } from './sessions';
+import { sha256Hex } from './hash';
+import { LIMITS, hit } from './limits';
+import { SESSION_SECONDS, createSession, findSession } from './sessions';
 import { checkSigningKey, signTicket, ticketClaims } from './ticket-sign';
 
 interface TicketReply {
@@ -136,7 +137,7 @@ async function issue(
       url,
       'session',
       await createSession(env.DB, account.id, now),
-      SESSION_DAYS * 86_400,
+      SESSION_SECONDS,
     );
   } else {
     return json({ ticket: null, expires: null, account: null } satisfies TicketReply, 200, cors);

@@ -6,16 +6,15 @@ import {
   cookieName,
   formPostAllowed,
   isDevMode,
-  readBodyText,
+  plain,
   readCookie,
-  safeReturn,
+  readForm,
 } from './http';
 import type { RouteDeps } from './index';
 import { deliverNotices } from './notices';
 import { accountPage, deletedPage, messagePage, privacyPage, signOutPage } from './pages';
 import { endSession, findSession } from './sessions';
 
-const MAX_FORM = 4096;
 const FALLBACK = '/account';
 const EXPORT_TIMEOUT = 8000;
 
@@ -59,8 +58,6 @@ async function gamesOf(env: Env, id: string, timeout: number): Promise<unknown[]
   }
 }
 
-const plain = (text: string, status: number) =>
-  new Response(text, { status, headers: { 'X-Content-Type-Options': 'nosniff' } });
 const see = (location: string, cookie?: string) =>
   new Response(null, {
     status: 303,
@@ -80,18 +77,9 @@ export async function accountRoute(request: Request, env: Env, deps: RouteDeps):
   if (path === '/') return see('/account');
   if (path === '/privacy') return privacyPage(dev);
 
-  let fields: URLSearchParams | null = null;
-  if (post) {
-    const text = request.headers
-      .get('Content-Type')
-      ?.startsWith('application/x-www-form-urlencoded')
-      ? await readBodyText(request, MAX_FORM)
-      : null;
-    if (text === null) return messagePage('Bad request', 'That form could not be read.', dev, 400);
-    fields = new URLSearchParams(text);
-  }
-  const raw = post ? fields!.get('return') : url.searchParams.get('return');
-  const returnTo = safeReturn(raw, dev);
+  const form = await readForm(request, url, dev);
+  if (!form) return messagePage('Bad request', 'That form could not be read.', dev, 400);
+  const { fields, returnTo } = form;
   const token = readCookie(request, cookieName(url, 'session'));
   const leave = () => see(returnTo, clearCookie(url, 'session'));
 

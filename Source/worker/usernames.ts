@@ -1,8 +1,10 @@
 import type { AccountRow } from './accounts';
-import { DAY } from './limits';
+import { DAY } from './time';
 
 export const HANDLE_CHANGE_DAYS = 30;
 export const HANDLE_HOLD_DAYS = 90;
+export const HANDLE_MIN_LENGTH = 3;
+export const HANDLE_MAX_LENGTH = 20;
 
 export const RESERVED_HANDLES: readonly string[] = [
   'admin',
@@ -53,13 +55,14 @@ export const BLOCKED_WORDS: readonly string[] = [
   'kike',
 ];
 
-const FORMAT_PROBLEM = 'A username is 3 to 20 characters: letters a to z, digits and _.';
+const FORMAT_PROBLEM = `A username is ${HANDLE_MIN_LENGTH} to ${HANDLE_MAX_LENGTH} characters: letters a to z, digits and _.`;
+const HANDLE_FORMAT = new RegExp(`^[a-z0-9_]{${HANDLE_MIN_LENGTH},${HANDLE_MAX_LENGTH}}$`);
 const CHANGE_LIMIT = `You can change your username once every ${HANDLE_CHANGE_DAYS} days.`;
 const UNAVAILABLE = 'That username is not available.';
 
 export function checkHandle(input: unknown): { handle: string } | { problem: string } {
   const handle = typeof input === 'string' ? input.trim().toLowerCase() : '';
-  if (!/^[a-z0-9_]{3,20}$/.test(handle)) return { problem: FORMAT_PROBLEM };
+  if (!HANDLE_FORMAT.test(handle)) return { problem: FORMAT_PROBLEM };
   if (RESERVED_HANDLES.includes(handle) || BLOCKED_WORDS.some((word) => handle.includes(word)))
     return { problem: UNAVAILABLE };
   return { handle };

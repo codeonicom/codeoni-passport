@@ -1,0 +1,415 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`renders the accountFull page unchanged 1`] = `
+"200
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Your account - CodeOni Passport</title>
+<style>…</style>
+</head><body>
+<header class="top"><h1 class="word">code<span class="oni">oni</span> <span class="sub">passport</span></h1></header>
+<main class="panel">
+<h2>Your account</h2>
+<p><a class="back" href="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">Back to the game</a></p>
+<dl class="rows"><div><dt>Username</dt><dd>@ann_1 <a href="/choose-username?return=https%3A%2F%2Fbingo.codeoni.com%2Fplay%3Fa%3D1%26b%3D%222%22">Change</a></dd></div></dl>
+<form method="post" action="/account/name">
+<input type="hidden" name="return" value="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">
+<label>Display name<input name="name" value="Ann &#60;b&#62;" maxlength="200" autocomplete="off"></label>
+<button type="submit">Save name</button>
+</form>
+<div class="actions"><a href="/account/data">Download my data</a><form method="post" action="/sign-out">
+<input type="hidden" name="return" value="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">
+<button class="ghost" type="submit">Sign out</button>
+</form></div>
+<section class="zone danger-zone">
+<h3>Delete my account</h3>
+<p class="hint">This removes your account and cannot be undone. Type delete to confirm.</p>
+<form method="post" action="/account/delete">
+<label>Type delete<input name="confirm" autocomplete="off" required></label>
+<button class="danger" type="submit">Delete my account</button>
+</form>
+</section>
+</main>
+<footer class="bottom"><a href="/privacy">Privacy</a></footer>
+</body></html>"
+`;
+
+exports[`renders the accountFullNoHandle page unchanged 1`] = `
+"400
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com http://localhost:* http://127.0.0.1:* http://[::1]:*; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Your account - CodeOni Passport</title>
+<style>…</style>
+</head><body>
+<header class="top"><h1 class="word">code<span class="oni">oni</span> <span class="sub">passport</span></h1></header>
+<main class="panel">
+<h2>Your account</h2>
+<p class="problem" role="alert">No</p>
+<dl class="rows"><div><dt>Username</dt><dd>not chosen yet <a href="/choose-username?return=%2Faccount">Choose one</a></dd></div></dl>
+<form method="post" action="/account/name">
+<input type="hidden" name="return" value="/account">
+<label>Display name<input name="name" value="Ann &#60;b&#62;" maxlength="200" autocomplete="off"></label>
+<button type="submit">Save name</button>
+</form>
+<div class="actions"><a href="/account/data">Download my data</a><form method="post" action="/sign-out">
+<input type="hidden" name="return" value="/account">
+<button class="ghost" type="submit">Sign out</button>
+</form></div>
+<section class="zone danger-zone">
+<h3>Delete my account</h3>
+<p class="hint">This removes your account and cannot be undone. Type delete to confirm.</p>
+<form method="post" action="/account/delete">
+<label>Type delete<input name="confirm" autocomplete="off" required></label>
+<button class="danger" type="submit">Delete my account</button>
+</form>
+</section>
+</main>
+<footer class="bottom"><a href="/privacy">Privacy</a></footer>
+</body></html>"
+`;
+
+exports[`renders the accountGuest page unchanged 1`] = `
+"200
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Your account - CodeOni Passport</title>
+<style>…</style>
+</head><body>
+<header class="top"><h1 class="word">code<span class="oni">oni</span> <span class="sub">passport</span></h1></header>
+<main class="panel">
+<h2>Your account</h2>
+<p>You are playing as Ann &#60;b&#62;, a guest on this browser. Sign in to keep your games on any device. A guest not used for 3 months is removed.</p>
+<p><a class="btn" href="/sign-in?return=https%3A%2F%2Fbingo.codeoni.com%2Fplay%3Fa%3D1%26b%3D%222%22">Sign in</a></p>
+<form method="post" action="/sign-out">
+<input type="hidden" name="return" value="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">
+<button class="ghost" type="submit">Sign out</button>
+</form>
+</main>
+<footer class="bottom"><a href="/privacy">Privacy</a></footer>
+</body></html>"
+`;
+
+exports[`renders the accountGuestProblem page unchanged 1`] = `
+"400
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Your account - CodeOni Passport</title>
+<style>…</style>
+</head><body>
+<header class="top"><h1 class="word">code<span class="oni">oni</span> <span class="sub">passport</span></h1></header>
+<main class="panel">
+<h2>Your account</h2>
+<p class="problem" role="alert">Bad &#60;p&#62;</p>
+<p><a class="back" href="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">Back to the game</a></p>
+<p>You are playing as Ann &#60;b&#62;, a guest on this browser. Sign in to keep your games on any device. A guest not used for 3 months is removed.</p>
+<p><a class="btn" href="/sign-in?return=https%3A%2F%2Fbingo.codeoni.com%2Fplay%3Fa%3D1%26b%3D%222%22">Sign in</a></p>
+<form method="post" action="/sign-out">
+<input type="hidden" name="return" value="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">
+<button class="ghost" type="submit">Sign out</button>
+</form>
+</main>
+<footer class="bottom"><a href="/privacy">Privacy</a></footer>
+</body></html>"
+`;
+
+exports[`renders the checkEmail page unchanged 1`] = `
+"200
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Check your email - CodeOni Passport</title>
+<style>…</style>
+</head><body>
+<header class="top"><h1 class="word">code<span class="oni">oni</span> <span class="sub">passport</span></h1></header>
+<main class="panel">
+<h2>Check your email</h2>
+<p>If that address can sign in, a link is on its way. It works once, within 15 minutes.</p>
+</main>
+<footer class="bottom"><a href="/privacy">Privacy</a></footer>
+</body></html>"
+`;
+
+exports[`renders the chooseUsername page unchanged 1`] = `
+"200
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Choose a username - CodeOni Passport</title>
+<style>…</style>
+</head><body>
+<header class="top"><h1 class="word">code<span class="oni">oni</span> <span class="sub">passport</span></h1></header>
+<main class="panel">
+<h2>Choose a username</h2>
+<form method="post" action="/choose-username">
+<label>Username<input name="handle" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" autocomplete="off" autofocus aria-describedby="handle-hint"></label>
+<input type="hidden" name="return" value="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">
+<p class="hint" id="handle-hint">3 to 20 letters, digits or _. You can change it once every 30 days.</p>
+<button type="submit">Save username</button>
+</form>
+</main>
+<footer class="bottom"><a href="/privacy">Privacy</a></footer>
+</body></html>"
+`;
+
+exports[`renders the chooseUsernameProblem page unchanged 1`] = `
+"400
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com http://localhost:* http://127.0.0.1:* http://[::1]:*; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Choose a username - CodeOni Passport</title>
+<style>…</style>
+</head><body>
+<header class="top"><h1 class="word">code<span class="oni">oni</span> <span class="sub">passport</span></h1></header>
+<main class="panel">
+<h2>Choose a username</h2>
+<p class="problem" role="alert">Taken &#60;already&#62;</p><form method="post" action="/choose-username">
+<label>Username<input name="handle" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" autocomplete="off" autofocus aria-describedby="handle-hint"></label>
+<input type="hidden" name="return" value="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">
+<p class="hint" id="handle-hint">3 to 20 letters, digits or _. You can change it once every 30 days.</p>
+<button type="submit">Save username</button>
+</form>
+</main>
+<footer class="bottom"><a href="/privacy">Privacy</a></footer>
+</body></html>"
+`;
+
+exports[`renders the confirmEmail page unchanged 1`] = `
+"200
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Sign in - CodeOni Passport</title>
+<style>…</style>
+</head><body>
+<header class="top"><h1 class="word">code<span class="oni">oni</span> <span class="sub">passport</span></h1></header>
+<main class="panel">
+<h2>Sign in to CodeOni as a&#38;b@example.com?</h2>
+<p class="hint">Only continue if this is your email address and you asked for this link.</p>
+<form method="post" action="/auth/email/confirm">
+<input type="hidden" name="token" value="tok&#60;1&#62;">
+<input type="hidden" name="return" value="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">
+<button type="submit">Sign in</button>
+</form>
+</main>
+<footer class="bottom"><a href="/privacy">Privacy</a></footer>
+</body></html>"
+`;
+
+exports[`renders the confirmEmailGuest page unchanged 1`] = `
+"200
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com http://localhost:* http://127.0.0.1:* http://[::1]:*; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Sign in - CodeOni Passport</title>
+<style>…</style>
+</head><body>
+<header class="top"><h1 class="word">code<span class="oni">oni</span> <span class="sub">passport</span></h1></header>
+<main class="panel">
+<h2>Sign in to CodeOni as a@example.com?</h2>
+<p class="hint">Only continue if this is your email address and you asked for this link.</p>
+<p class="notice">The games you have played as a guest on this device will move to this account.</p>
+<form method="post" action="/auth/email/confirm">
+<input type="hidden" name="token" value="tok1">
+<input type="hidden" name="return" value="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">
+<button type="submit">Sign in</button>
+</form>
+</main>
+<footer class="bottom"><a href="/privacy">Privacy</a></footer>
+</body></html>"
+`;
+
+exports[`renders the deleted page unchanged 1`] = `
+"200
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Your account is deleted - CodeOni Passport</title>
+<style>…</style>
+</head><body>
+<header class="top"><h1 class="word">code<span class="oni">oni</span> <span class="sub">passport</span></h1></header>
+<main class="panel">
+<h2>Your account is deleted</h2>
+<p>Your account is deleted. Your games stay in other players&#39; histories as &#34;Deleted player&#34;, or &#34;Former guest&#34; for games you played as a guest. Your username is held for 90 days so nobody can pose as you.</p>
+</main>
+<footer class="bottom"><a href="/privacy">Privacy</a></footer>
+</body></html>"
+`;
+
+exports[`renders the message page unchanged 1`] = `
+"418
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>A &#60;title&#62; - CodeOni Passport</title>
+<style>…</style>
+</head><body>
+<header class="top"><h1 class="word">code<span class="oni">oni</span> <span class="sub">passport</span></h1></header>
+<main class="panel">
+<h2>A &#60;title&#62;</h2>
+<p>Some &#34;text&#34; &#38; more</p>
+</main>
+<footer class="bottom"><a href="/privacy">Privacy</a></footer>
+</body></html>"
+`;
+
+exports[`renders the privacy page unchanged 1`] = `
+"200
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com http://localhost:* http://127.0.0.1:* http://[::1]:*; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Privacy - CodeOni Passport</title>
+<style>…</style>
+</head><body>
+<header class="top"><h1 class="word">code<span class="oni">oni</span> <span class="sub">passport</span></h1></header>
+<main class="panel">
+<h2>Privacy</h2>
+<p>We keep your email address (for accounts you sign in to), your username, your display name, and which browsers are signed in.</p>
+<p>We use no outside analytics.</p>
+<p>Games keep a record of each game played with an account: when it was played, the type of game, how it ended, the numbers called, both boards, and the name you played under. Your stats are worked out from those records.</p>
+<p>The profile and stats of a signed-in account can be seen by other players. A guest's stats can be seen only by that guest.</p>
+<p>You can download your data, including your game records, or delete your account at any time from <a href="/account">your account page</a>. If the game records cannot be gathered at that moment, the download is not given at all, and you can try again in a minute.</p>
+<p>Deleting your account also removes your name from those game records. The games stay, and your opponents see "Deleted player", or "Former guest" for games you played as a guest. This usually happens straight away. If a game cannot be reached, we keep trying every day. Your username is held for 90 days.</p>
+<p>The games keep one record linking your old account id to a new id that belongs to nobody, so that repeating the removal is safe. That id has no name or email address attached.</p>
+<p>A guest account that has not been used for 3 months is removed, with its sessions. Its games stay, and your opponents see "Former guest". This check runs every day.</p>
+<p>To stop abuse we keep short-lived counts tied to a scrambled form of your network address or email address. They are removed within two days. Sign-in links are removed once they expire.</p>
+</main>
+<footer class="bottom"><a href="/privacy">Privacy</a></footer>
+</body></html>"
+`;
+
+exports[`renders the signIn page unchanged 1`] = `
+"200
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Sign in - CodeOni Passport</title>
+<style>…</style>
+</head><body>
+<header class="top"><h1 class="word">code<span class="oni">oni</span> <span class="sub">passport</span></h1></header>
+<main class="panel">
+<h2>Sign in</h2>
+<form method="post" action="/auth/email">
+<label>Email<input name="email" type="email" required maxlength="254" autocomplete="email"></label>
+<input type="hidden" name="return" value="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">
+<button type="submit">Email me a sign-in link</button>
+</form>
+</main>
+<footer class="bottom"><a href="/privacy">Privacy</a></footer>
+</body></html>"
+`;
+
+exports[`renders the signInFullNoHandle page unchanged 1`] = `
+"200
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Sign in - CodeOni Passport</title>
+<style>…</style>
+</head><body>
+<header class="top"><h1 class="word">code<span class="oni">oni</span> <span class="sub">passport</span></h1></header>
+<main class="panel">
+<h2>Sign in</h2>
+<p class="notice">Signed in as Ann &#60;b&#62;. <a href="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">Go back</a></p>
+<p><a class="btn ghost" href="/auth/google?return=https%3A%2F%2Fbingo.codeoni.com%2Fplay%3Fa%3D1%26b%3D%222%22">Continue with Google</a></p>
+<hr>
+<form method="post" action="/auth/email">
+<label>Email<input name="email" type="email" required maxlength="254" autocomplete="email"></label>
+<input type="hidden" name="return" value="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">
+<button type="submit">Email me a sign-in link</button>
+</form>
+</main>
+<footer class="bottom"><a href="/privacy">Privacy</a></footer>
+</body></html>"
+`;
+
+exports[`renders the signInGoogleDevFull page unchanged 1`] = `
+"429
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com http://localhost:* http://127.0.0.1:* http://[::1]:*; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Sign in - CodeOni Passport</title>
+<style>…</style>
+</head><body>
+<header class="top"><h1 class="word">code<span class="oni">oni</span> <span class="sub">passport</span></h1></header>
+<main class="panel">
+<h2>Sign in</h2>
+<p class="problem" role="alert">Oops &#60;x&#62;</p><p class="notice">Signed in as @ann_1. <a href="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">Go back</a></p>
+<p><a class="btn ghost" href="/auth/google?return=https%3A%2F%2Fbingo.codeoni.com%2Fplay%3Fa%3D1%26b%3D%222%22">Continue with Google</a></p>
+<hr>
+<form method="post" action="/auth/email">
+<label>Email<input name="email" type="email" required maxlength="254" autocomplete="email"></label>
+<input type="hidden" name="return" value="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">
+<button type="submit">Email me a sign-in link</button>
+</form>
+<form class="dev" method="post" action="/auth/dev">
+<label>Email<input name="email" type="email" required maxlength="254"></label>
+<input type="hidden" name="return" value="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">
+<button class="ghost" type="submit">Sign in without email (development)</button>
+</form>
+</main>
+<footer class="bottom"><a href="/privacy">Privacy</a></footer>
+</body></html>"
+`;
+
+exports[`renders the signInGuest page unchanged 1`] = `
+"200
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Sign in - CodeOni Passport</title>
+<style>…</style>
+</head><body>
+<header class="top"><h1 class="word">code<span class="oni">oni</span> <span class="sub">passport</span></h1></header>
+<main class="panel">
+<h2>Sign in</h2>
+<form method="post" action="/auth/email">
+<label>Email<input name="email" type="email" required maxlength="254" autocomplete="email"></label>
+<input type="hidden" name="return" value="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">
+<button type="submit">Email me a sign-in link</button>
+</form>
+</main>
+<footer class="bottom"><a href="/privacy">Privacy</a></footer>
+</body></html>"
+`;
+
+exports[`renders the signOut page unchanged 1`] = `
+"200
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Sign out - CodeOni Passport</title>
+<style>…</style>
+</head><body>
+<header class="top"><h1 class="word">code<span class="oni">oni</span> <span class="sub">passport</span></h1></header>
+<main class="panel">
+<h2>Sign out</h2>
+<p>Sign out of CodeOni on this browser?</p>
+<form method="post" action="/sign-out">
+<input type="hidden" name="return" value="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">
+<button type="submit">Sign out</button>
+</form>
+</main>
+<footer class="bottom"><a href="/privacy">Privacy</a></footer>
+</body></html>"
+`;

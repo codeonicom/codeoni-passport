@@ -5,7 +5,7 @@ import type { Env } from './env';
 import { cookieName, isDevMode, readCookie, setCookie } from './http';
 import { deliverNotices, mergeNotice } from './notices';
 import { messagePage } from './pages';
-import { SESSION_DAYS, endSession, findSession, sessionInsert } from './sessions';
+import { SESSION_SECONDS, endSession, findSession, sessionInsert } from './sessions';
 
 /**
  * A proven way into an account. `email` MUST already be proven to belong to the person (a magic link they
@@ -74,6 +74,136 @@ export async function completeSignIn(
   }
 }
 
+// The identity as a statement. With onlyIfGuest it is written only while that account is still a guest.
+function identityInsert(
+  db: D1Database,
+  identity: Identity,
+  now: number,
+  accountId: string,
+  onlyIfGuest = false,
+): D1PreparedStatement {
+  return db
+    .prepare(
+      `INSERT INTO identities (provider, subject, account_id, email, created) SELECT ?, ?, ?, ?, ?${
+        onlyIfGuest ? " WHERE EXISTS (SELECT 1 FROM accounts WHERE id = ? AND kind = 'guest')" : ''
+      }`,
+    )
+    .bind(
+      identity.provider,
+      identity.subject,
+      accountId,
+      identity.email,
+      now,
+      ...(onlyIfGuest ? [accountId] : []),
+    );
+}
+
+// The identity already belongs to an account (`known`), or its email matched one it will now join.
+// A guest on this browser is merged into it; otherwise the session is simply added.
+async function planExisting(
+  db: D1Database,
+  identity: Identity,
+  current: AccountRow | null,
+  now: number,
+  target: AccountRow,
+  known: boolean,
+): Promise<Plan> {
+  const join = known ? [] : [identityInsert(db, identity, now, target.id)];
+  if (current?.kind === 'guest' && current.id !== target.id) {
+    const session = await sessionInsert(db, target.id, now, current.id, current.id);
+    return {
+      statements: [
+        ...join,
+        // Written only while the guest is still a guest, so a merge that did not happen is never recorded.
+        session.statement,
+        // Tells the games to move the guest's records to the account; sent after this batch (see deliverNotices).
+        mergeNotice(db, current.id, target.id, now),
+        // Guarded so a stale row can never delete the sessions or the account of someone who is no longer a guest.
+        db
+          .prepare(
+            "DELETE FROM sessions WHERE account_id = ? AND EXISTS (SELECT 1 FROM accounts WHERE id = ? AND kind = 'guest')",
+          )
+          .bind(current.id, current.id),
+        db.prepare("DELETE FROM accounts WHERE id = ? AND kind = 'guest'").bind(current.id),
+      ],
+      account: target,
+      mergedFrom: current.id,
+      token: session.token,
+      guestCheck: join.length,
+    };
+  }
+  const session = await sessionInsert(db, target.id, now);
+  return {
+    statements: [...join, session.statement],
+    account: target,
+    mergedFrom: null,
+    token: session.token,
+    guestCheck: -1,
+  };
+}
+
+// Nothing matched and this browser holds a guest: the guest becomes the full account.
+async function planUpgrade(
+  db: D1Database,
+  identity: Identity,
+  current: AccountRow,
+  now: number,
+): Promise<Plan> {
+  const session = await sessionInsert(db, current.id, now, null, current.id);
+  return {
+    // The identity and session are written only while the account is still a guest, and before the update turns it full.
+    statements: [
+      identityInsert(db, identity, now, current.id, true),
+      session.statement,
+      db
+        .prepare("UPDATE accounts SET kind = 'full', upgraded = ? WHERE id = ? AND kind = 'guest'")
+        .bind(now, current.id),
+    ],
+    account: { ...current, kind: 'full', upgraded: now },
+    mergedFrom: null,
+    token: session.token,
+    guestCheck: 0,
+  };
+}
+
+// Nothing matched and there is no guest: a brand new full account.
+async function planNewAccount(db: D1Database, identity: Identity, now: number): Promise<Plan> {
+  const account: AccountRow = {
+    id: crypto.randomUUID(),
+    kind: 'full',
+    handle: null,
+    // Never the provider's name: a real name must not become public without the person choosing it.
+    display_name: 'Player',
+    created: now,
+    upgraded: now,
+    last_seen: now,
+    handle_changed: null,
+    status: 'active',
+  };
+  const session = await sessionInsert(db, account.id, now);
+  return {
+    statements: [
+      db
+        .prepare(
+          "INSERT INTO accounts (id, kind, display_name, created, upgraded, last_seen) VALUES (?, 'full', ?, ?, ?, ?)",
+        )
+        .bind(
+          account.id,
+          account.display_name,
+          account.created,
+          account.upgraded,
+          account.last_seen,
+        ),
+      identityInsert(db, identity, now, account.id),
+      session.statement,
+    ],
+    account,
+    mergedFrom: null,
+    token: session.token,
+    guestCheck: -1,
+  };
+}
+
 async function attemptSignIn(
   db: D1Database,
   identity: Identity,
@@ -81,24 +211,6 @@ async function attemptSignIn(
   now: number,
   mayRetry: boolean,
 ): Promise<SignInResult | 'again'> {
-  const addIdentity = (accountId: string, onlyIfGuest = false) =>
-    db
-      .prepare(
-        `INSERT INTO identities (provider, subject, account_id, email, created) SELECT ?, ?, ?, ?, ?${
-          onlyIfGuest
-            ? " WHERE EXISTS (SELECT 1 FROM accounts WHERE id = ? AND kind = 'guest')"
-            : ''
-        }`,
-      )
-      .bind(
-        identity.provider,
-        identity.subject,
-        accountId,
-        identity.email,
-        now,
-        ...(onlyIfGuest ? [accountId] : []),
-      );
-
   // The exact provider identity wins over a matching email; the email only finds an account
   // that signed in another way (Google vs. a magic link), which this identity then joins.
   let targetId = await db
@@ -119,94 +231,13 @@ async function attemptSignIn(
   let plan: Plan;
   if (target) {
     if (target.status === 'banned') return { problem: CANNOT };
-    const join = known ? [] : [addIdentity(target.id)];
-    if (current?.kind === 'guest' && current.id !== target.id) {
-      const session = await sessionInsert(db, target.id, now, current.id, current.id);
-      plan = {
-        statements: [
-          ...join,
-          // Written only while the guest is still a guest, so a merge that did not happen is never recorded.
-          session.statement,
-          // Tells the games to move the guest's records to the account; sent after this batch (see deliverNotices).
-          mergeNotice(db, current.id, target.id, now),
-          // Guarded so a stale row can never delete the sessions or the account of someone who is no longer a guest.
-          db
-            .prepare(
-              "DELETE FROM sessions WHERE account_id = ? AND EXISTS (SELECT 1 FROM accounts WHERE id = ? AND kind = 'guest')",
-            )
-            .bind(current.id, current.id),
-          db.prepare("DELETE FROM accounts WHERE id = ? AND kind = 'guest'").bind(current.id),
-        ],
-        account: target,
-        mergedFrom: current.id,
-        token: session.token,
-        guestCheck: join.length,
-      };
-    } else {
-      const session = await sessionInsert(db, target.id, now);
-      plan = {
-        statements: [...join, session.statement],
-        account: target,
-        mergedFrom: null,
-        token: session.token,
-        guestCheck: -1,
-      };
-    }
+    plan = await planExisting(db, identity, current, now, target, known);
   } else if (current?.kind === 'guest') {
     // Upgrading keeps the account, so a banned guest would stay banned: refuse rather than hand it a full account.
     if (current.status === 'banned') return { problem: CANNOT };
-    const session = await sessionInsert(db, current.id, now, null, current.id);
-    plan = {
-      // The identity and session are written only while the account is still a guest, and before the update turns it full.
-      statements: [
-        addIdentity(current.id, true),
-        session.statement,
-        db
-          .prepare(
-            "UPDATE accounts SET kind = 'full', upgraded = ? WHERE id = ? AND kind = 'guest'",
-          )
-          .bind(now, current.id),
-      ],
-      account: { ...current, kind: 'full', upgraded: now },
-      mergedFrom: null,
-      token: session.token,
-      guestCheck: 0,
-    };
+    plan = await planUpgrade(db, identity, current, now);
   } else {
-    const account: AccountRow = {
-      id: crypto.randomUUID(),
-      kind: 'full',
-      handle: null,
-      // Never the provider's name: a real name must not become public without the person choosing it.
-      display_name: 'Player',
-      created: now,
-      upgraded: now,
-      last_seen: now,
-      handle_changed: null,
-      status: 'active',
-    };
-    const session = await sessionInsert(db, account.id, now);
-    plan = {
-      statements: [
-        db
-          .prepare(
-            "INSERT INTO accounts (id, kind, display_name, created, upgraded, last_seen) VALUES (?, 'full', ?, ?, ?, ?)",
-          )
-          .bind(
-            account.id,
-            account.display_name,
-            account.created,
-            account.upgraded,
-            account.last_seen,
-          ),
-        addIdentity(account.id),
-        session.statement,
-      ],
-      account,
-      mergedFrom: null,
-      token: session.token,
-      guestCheck: -1,
-    };
+    plan = await planNewAccount(db, identity, now);
   }
 
   const results = await db.batch(plan.statements);
@@ -249,7 +280,7 @@ export async function finishSignIn(
     status: 303,
     headers: {
       Location: location,
-      'Set-Cookie': setCookie(url, 'session', result.token, SESSION_DAYS * 86_400),
+      'Set-Cookie': setCookie(url, 'session', result.token, SESSION_SECONDS),
       'Cache-Control': 'no-store',
     },
   });

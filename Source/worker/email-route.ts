@@ -1,6 +1,7 @@
 // Sign in by email link: the sign-in page, asking for a link, confirming it, and the development shortcut.
 import { TICKET_ISSUER } from '../shared/ticket-verify';
 import {
+  LINK_MINUTES,
   checkEmail,
   createLoginToken,
   peekLoginToken,
@@ -8,27 +9,27 @@ import {
   useLoginToken,
 } from './email';
 import type { Env } from './env';
+import { sha256Hex } from './hash';
 import {
   clientIp,
   cookieName,
   formPostAllowed,
   ipLimitKey,
   isDevMode,
-  readBodyText,
+  plain,
   readCookie,
-  safeReturn,
+  readForm,
 } from './http';
 import type { RouteDeps } from './index';
-import { LIMITS, hit, sha256Hex } from './limits';
+import { LIMITS, hit } from './limits';
 import { checkEmailPage, confirmEmailPage, messagePage, signInPage } from './pages';
 import { findSession } from './sessions';
 import { finishSignIn } from './sign-in';
 
-const MAX_FORM = 4096;
 const TOO_MANY = 'Too many sign-in emails. Try again later, or continue with Google.';
 const EXPIRED = [
   'This link has expired',
-  'It was already used, or is more than 15 minutes old. Ask for a new one.',
+  `It was already used, or is more than ${LINK_MINUTES} minutes old. Ask for a new one.`,
 ] as const;
 const NOT_SENT = 'We could not send the email just now. Try again later, or continue with Google.';
 
@@ -37,30 +38,12 @@ export async function emailRoute(request: Request, env: Env, deps: RouteDeps): P
   const dev = isDevMode(env, url);
   const path = url.pathname;
   const post = request.method === 'POST';
-  if (path === '/auth/dev' && !dev)
-    return new Response('Not found.', {
-      status: 404,
-      headers: { 'X-Content-Type-Options': 'nosniff' },
-    });
-  if (post && !formPostAllowed(request))
-    return new Response('Forbidden.', {
-      status: 403,
-      headers: { 'X-Content-Type-Options': 'nosniff' },
-    });
+  if (path === '/auth/dev' && !dev) return plain('Not found.', 404);
+  if (post && !formPostAllowed(request)) return plain('Forbidden.', 403);
 
-  // Read the form the same way as the username form: capped, and a wrong content type is a 400.
-  let fields: URLSearchParams | null = null;
-  if (post) {
-    const text = request.headers
-      .get('Content-Type')
-      ?.startsWith('application/x-www-form-urlencoded')
-      ? await readBodyText(request, MAX_FORM)
-      : null;
-    if (text === null) return messagePage('Bad request', 'That form could not be read.', dev, 400);
-    fields = new URLSearchParams(text);
-  }
-  const raw = post ? fields!.get('return') : url.searchParams.get('return');
-  const returnTo = safeReturn(raw, dev);
+  const form = await readForm(request, url, dev);
+  if (!form) return messagePage('Bad request', 'That form could not be read.', dev, 400);
+  const { fields, returnTo } = form;
 
   const session = () =>
     findSession(env.DB, readCookie(request, cookieName(url, 'session')), deps.now());
@@ -72,11 +55,7 @@ export async function emailRoute(request: Request, env: Env, deps: RouteDeps): P
       current: (await session())?.account ?? null,
     });
   if (!post) {
-    if (path !== '/auth/email/confirm')
-      return new Response('Not found.', {
-        status: 404,
-        headers: { 'X-Content-Type-Options': 'nosniff' },
-      });
+    if (path !== '/auth/email/confirm') return plain('Not found.', 404);
     const token = url.searchParams.get('token') ?? '';
     const email = await peekLoginToken(env.DB, token, deps.now());
     if (email === null) return messagePage(...EXPIRED, dev, 400);
@@ -103,11 +82,7 @@ export async function emailRoute(request: Request, env: Env, deps: RouteDeps): P
     );
   }
 
-  if (path !== '/auth/email' && path !== '/auth/dev')
-    return new Response('Not found.', {
-      status: 404,
-      headers: { 'X-Content-Type-Options': 'nosniff' },
-    });
+  if (path !== '/auth/email' && path !== '/auth/dev') return plain('Not found.', 404);
   const email = checkEmail(fields!.get('email'));
   const again = async (problem: string, status: number) =>
     signInPage({
