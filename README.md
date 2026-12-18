@@ -20,17 +20,14 @@ The whole thing runs on Cloudflare: a Worker with a D1 database. Sending sign-in
 
 ## Run it locally
 
-You need Node.js 22 or newer. Wrangler (Cloudflare's tool for running and deploying a Worker) is installed with the project's other dependencies.
+You need Node.js 22.19 or newer. Wrangler (Cloudflare's tool for running and deploying a Worker) is installed with the project's other dependencies.
 
-The commands below move between folders as they go.
+Run these from the `Source` folder. Every Wrangler command here uses the version installed with the project, and reaches `wrangler.jsonc` one folder up.
 
 ```sh
-cd Source
 npm install
-cd ..
-cp .dev.vars.example .dev.vars
-npx wrangler d1 migrations apply codeonipassport --local
-cd Source
+cp ../.dev.vars.example ../.dev.vars
+npm run migrate:local
 npm run dev
 ```
 
@@ -74,14 +71,14 @@ It ends with `All checks passed.`, and can be run again against the same local d
 
 ## Deploy
 
-Steps for a fresh deployment. Run them from the repository's top folder, except step 6:
+Steps for a fresh deployment. Run them from the `Source` folder. Each Wrangler command uses the version installed with the project and finds `wrangler.jsonc` one folder up:
 
-1. Create the D1 database (`npx wrangler d1 create codeonipassport`) and paste its id into `wrangler.jsonc`.
-2. Apply all the migrations to it (`npx wrangler d1 migrations apply codeonipassport --remote`). Run it again after adding a migration.
-3. Make a signing key with `node Source/scripts/make-ticket-key.mjs`. Set the private half as the secret `TICKET_PRIVATE_KEY` (`npx wrangler secret put TICKET_PRIVATE_KEY`). The public half goes into each game's settings.
+1. Create the D1 database (`npx wrangler d1 create codeonipassport --config ../wrangler.jsonc`) and paste its id into `wrangler.jsonc`.
+2. Apply all the migrations to it (`npx wrangler d1 migrations apply codeonipassport --remote --config ../wrangler.jsonc`). Run it again after adding a migration.
+3. Make a signing key with `node scripts/make-ticket-key.mjs`. Set the private half as the secret `TICKET_PRIVATE_KEY` (`npx wrangler secret put TICKET_PRIVATE_KEY --config ../wrangler.jsonc`). The public half goes into each game's settings.
 4. For Google sign-in, make an OAuth client in Google Cloud with the redirect `https://passport.codeoni.com/auth/google/callback`, put its id in `GOOGLE_CLIENT_ID` in `wrangler.jsonc`, and set the secret `GOOGLE_CLIENT_SECRET`. Without an id the Google link does not show.
 5. For emailed links, put `mail.codeoni.com` on Cloudflare Email Service (a subdomain, so the main domain's own mail is left alone) so `no-reply@mail.codeoni.com` can send. Sending needs the Workers Paid plan.
-6. `npm run deploy`, from the `Source` folder. The service answers only on `passport.codeoni.com` (no workers.dev or preview address).
+6. `npm run deploy`. The service answers only on `passport.codeoni.com` (no workers.dev or preview address).
 7. In the Cloudflare dashboard, add a rate-limiting rule for POST requests to `passport.codeoni.com`, as a second layer in front of the limits in the code.
 
 ## What it keeps
@@ -90,7 +87,7 @@ For a full account: the email address, the username and the display name. A new 
 
 ## Daily clean-up
 
-Once a day (03:30 UTC) a scheduled run lapses guests unused for 3 months, removes finished rows (old counters, expired sign-in links and sessions, lapsed username holds) and retries any notice Bingo has not yet received. It logs one line of counts, including `noticesWaiting` and `oldestNoticeAgeDays`. If the age keeps growing, a notice is stuck. Look at the oldest row of `game_notices` (`npx wrangler d1 execute codeonipassport --remote --command "SELECT id, kind, account_id, to_id, created FROM game_notices ORDER BY id LIMIT 5"`) for its kind and ids, and check that Bingo is up. Notices go oldest first and stop at the first failure, so one bad row holds up the rest. A notice that can never be delivered may be deleted by hand once you have checked Bingo. See [docs/architecture.md](docs/architecture.md).
+Once a day (03:30 UTC) a scheduled run lapses guests unused for 3 months, removes finished rows (old counters, expired sign-in links and sessions, lapsed username holds) and retries any notice Bingo has not yet received. It logs one line of counts, including `noticesWaiting` and `oldestNoticeAgeDays`. If the age keeps growing, a notice is stuck. Look at the oldest row of `game_notices` (`npx wrangler d1 execute codeonipassport --remote --config ../wrangler.jsonc --command "SELECT id, kind, account_id, to_id, created FROM game_notices ORDER BY id LIMIT 5"`) for its kind and ids, and check that Bingo is up. Notices go oldest first and stop at the first failure, so one bad row holds up the rest. A notice that can never be delivered may be deleted by hand once you have checked Bingo. See [docs/architecture.md](docs/architecture.md).
 
 ## Not built yet
 
