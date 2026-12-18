@@ -26,7 +26,7 @@ export async function hit(db: D1Database, key: string, limit: { max: number; win
   return row!.n <= limit.max;
 }
 
-// Limit keys hash emails and IPs so no raw address is stored; Task 5 reuses this for token hashes.
+// Limit keys hash emails and IPs so no raw address is stored. Sessions use it for cookie fingerprints.
 export async function sha256Hex(text: string): Promise<string> {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');

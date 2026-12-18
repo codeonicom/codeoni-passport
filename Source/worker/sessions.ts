@@ -1,7 +1,7 @@
 import { type AccountRow, getAccount } from './accounts';
 import { DAY, sha256Hex } from './limits';
 
-// Same idea as codeoni.com's guests.js: the cookie is the secret, the database keeps a fingerprint.
+// The cookie is the secret, the database keeps a fingerprint.
 // A leaked database therefore cannot be replayed as cookies.
 
 export const SESSION_DAYS = 400;

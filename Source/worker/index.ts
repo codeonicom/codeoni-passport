@@ -26,7 +26,7 @@ export interface RouteDeps extends Deps {
 
 type Route = (request: Request, env: Env, deps: RouteDeps) => Promise<Response>;
 
-// One row per method and exact path; later tasks add rows.
+// One row per method and exact path.
 const ROUTES: Record<string, Route> = {
   'OPTIONS /api/ticket': ticketRoute,
   'POST /api/ticket': ticketRoute,

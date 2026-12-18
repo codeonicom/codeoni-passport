@@ -16,7 +16,7 @@ export interface Identity {
   provider: 'google' | 'email';
   subject: string;
   email: string;
-  // Kept for callers, but not used: a new account is always named Player (see completeSignIn).
+  // Kept for callers, but not used: a new account is always named Player (see attemptSignIn).
   name: string | null;
 }
 

@@ -13,7 +13,7 @@ game server: checks a ticket with the public key. It never calls us.
 ```
 
 - **The Worker** (`index.ts`) is a table of method-and-path to route file. Anything not in the table is a 404. It has no state of its own.
-- **D1** is Cloudflare's SQLite database. The tables are in `Source/migrations/0001_accounts.sql`: `accounts`, `identities` (the ways into a full account), `sessions`, `login_tokens` (email links), `held_handles` (usernames kept after a delete) and `limits` (request counters).
+- **D1** is Cloudflare's SQLite database. The tables are in `Source/migrations/`. `0001_accounts.sql` has `accounts`, `identities` (the ways into a full account), `sessions`, `login_tokens` (email links), `held_handles` (usernames kept after a delete) and `limits` (request counters). `0002_game_notices.sql` adds `game_notices` (merges and deletions waiting to be told to Bingo).
 - **The routes** are `ticket-route.ts` (tickets), `email-route.ts` (email links and the development form), `google-route.ts`, `username-route.ts` and `account-route.ts` (the account page, sign-out, download, delete and the privacy page).
 - **The pages** (`pages.ts`) are plain HTML with no script. Every page is sent with `Cache-Control: no-store`, because each one is for one person (it names their address, or the account they are signed in as).
 - **A ticket** is made by `ticket-sign.ts` and checked by `Source/shared/ticket-verify.ts`. The checking file is copied word for word into each game.
@@ -138,7 +138,7 @@ A cron trigger (`30 3 * * *`, in `wrangler.jsonc`) runs `dailyCleanUp` in `clean
 - **Lapse guests.** A guest whose `accounts.last_seen` is older than 90 days is deleted with its sessions, and a `forget` notice is written in the same batch. Last use is that `last_seen`, which a session lookup refreshes about once a day. Full accounts never lapse. At most 500 a run; the next day continues.
 - **Limit counters** whose window started at least a day ago.
 - **Sign-in links** past their expiry, **sessions** past theirs, and **username holds** that have ended.
-- **Waiting notices**, up to 500, are sent to Bingo.
+- **Waiting notices**, up to 400, are sent to Bingo.
 
 ## What is not here yet
 
