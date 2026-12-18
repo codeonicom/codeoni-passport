@@ -54,14 +54,30 @@ export function makeHandler(deps: Deps): ExportedHandler<Env> {
     async fetch(request, env, ctx) {
       const path = new URL(request.url).pathname;
       const route = ROUTES[`${request.method} ${path}`];
-      if (!route) return new Response('Not found.', { status: 404, headers: { 'X-Content-Type-Options': 'nosniff' } });
+      if (!route)
+        return new Response('Not found.', {
+          status: 404,
+          headers: { 'X-Content-Type-Options': 'nosniff' },
+        });
       try {
         return await route(request, env, { ...deps, defer: (work) => ctx.waitUntil(work) });
       } catch (error) {
         // The name only: a message or stack could hold an address or a token. Routes with their own handling never get here.
         console.error('request failed:', error instanceof Error ? error.name : 'unknown error');
-        if (path.startsWith('/api/')) return Response.json({ error: 'Something went wrong. Please try again.' }, { status: 500, headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
-        return messagePage('Something went wrong', 'Something went wrong. Please try again.', isDevMode(env, new URL(request.url)), 500);
+        if (path.startsWith('/api/'))
+          return Response.json(
+            { error: 'Something went wrong. Please try again.' },
+            {
+              status: 500,
+              headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' },
+            },
+          );
+        return messagePage(
+          'Something went wrong',
+          'Something went wrong. Please try again.',
+          isDevMode(env, new URL(request.url)),
+          500,
+        );
       }
     },
     // Every day (see wrangler.jsonc). Kept alive until it finishes; it never throws.
@@ -71,4 +87,8 @@ export function makeHandler(deps: Deps): ExportedHandler<Env> {
   };
 }
 
-export default makeHandler({ fetch: (input, init) => fetch(input, init), now: Date.now, sendEmail: sendWithCloudflare });
+export default makeHandler({
+  fetch: (input, init) => fetch(input, init),
+  now: Date.now,
+  sendEmail: sendWithCloudflare,
+});

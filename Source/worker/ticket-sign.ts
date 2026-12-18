@@ -1,5 +1,10 @@
 // Signs the short-lived tickets games use to learn who a player is. The check games run is shared/ticket-verify.ts.
-import { DEV_TICKET_KEY_X, TICKET_ISSUER, base64UrlEncode, type TicketClaims } from '../shared/ticket-verify';
+import {
+  DEV_TICKET_KEY_X,
+  TICKET_ISSUER,
+  base64UrlEncode,
+  type TicketClaims,
+} from '../shared/ticket-verify';
 
 export const TICKET_SECONDS = 600;
 
@@ -11,7 +16,16 @@ export function ticketClaims(
   mergedFrom: string | null,
 ): TicketClaims {
   const iat = Math.floor(now / 1000);
-  const claims: TicketClaims = { iss: TICKET_ISSUER, aud: audience, sub: account.id, kind: account.kind, name: account.display_name, handle: account.handle, iat, exp: iat + TICKET_SECONDS };
+  const claims: TicketClaims = {
+    iss: TICKET_ISSUER,
+    aud: audience,
+    sub: account.id,
+    kind: account.kind,
+    name: account.display_name,
+    handle: account.handle,
+    iat,
+    exp: iat + TICKET_SECONDS,
+  };
   if (mergedFrom !== null) claims.merged_from = mergedFrom;
   return claims;
 }
@@ -33,15 +47,21 @@ function importPrivateKey(jwkText: string): Promise<CryptoKey> {
 // or the committed dev key (whose private half is public) outside development mode.
 export async function checkSigningKey(jwkText: string, dev: boolean): Promise<void> {
   const jwk = JSON.parse(jwkText) as { x?: unknown };
-  if (!dev && jwk.x === DEV_TICKET_KEY_X) throw new Error('the development signing key is not allowed here');
+  if (!dev && jwk.x === DEV_TICKET_KEY_X)
+    throw new Error('the development signing key is not allowed here');
   await importPrivateKey(jwkText);
 }
 
 // Claim order (and so the signed bytes) is guaranteed only when the claims come from ticketClaims.
 export async function signTicket(claims: TicketClaims, privateKeyJwk: string): Promise<string> {
-  const encode = (value: unknown) => base64UrlEncode(new TextEncoder().encode(JSON.stringify(value)));
+  const encode = (value: unknown) =>
+    base64UrlEncode(new TextEncoder().encode(JSON.stringify(value)));
   const signingInput = `${encode({ alg: 'EdDSA', typ: 'JWT' })}.${encode(claims)}`;
   const key = await importPrivateKey(privateKeyJwk);
-  const signature = await crypto.subtle.sign({ name: 'Ed25519' }, key, new TextEncoder().encode(signingInput));
+  const signature = await crypto.subtle.sign(
+    { name: 'Ed25519' },
+    key,
+    new TextEncoder().encode(signingInput),
+  );
   return `${signingInput}.${base64UrlEncode(new Uint8Array(signature))}`;
 }

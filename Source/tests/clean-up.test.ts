@@ -12,8 +12,12 @@ const guest = async (lastSeen: number) => {
   await createSession(env.DB, g.id, lastSeen);
   return g;
 };
-const count = (table: string) => env.DB.prepare(`SELECT COUNT(*) AS n FROM ${table}`).first<number>('n');
-const reset = () => env.DB.exec('DELETE FROM game_notices; DELETE FROM limits; DELETE FROM login_tokens; DELETE FROM sessions; DELETE FROM held_handles; DELETE FROM accounts;');
+const count = (table: string) =>
+  env.DB.prepare(`SELECT COUNT(*) AS n FROM ${table}`).first<number>('n');
+const reset = () =>
+  env.DB.exec(
+    'DELETE FROM game_notices; DELETE FROM limits; DELETE FROM login_tokens; DELETE FROM sessions; DELETE FROM held_handles; DELETE FROM accounts;',
+  );
 
 it('removes guests unused for 90 days with their sessions, keeps the rest, and tells Bingo', async () => {
   await reset();
@@ -35,20 +39,48 @@ it('removes guests unused for 90 days with their sessions, keeps the rest, and t
   expect([...log].sort()).toEqual(lapsed.map((id) => 'forget ' + id).sort());
   for (const id of lapsed) {
     expect(await getAccount(env.DB, id)).toBeNull();
-    expect(await env.DB.prepare('SELECT COUNT(*) AS n FROM sessions WHERE account_id = ?').bind(id).first('n')).toBe(0);
+    expect(
+      await env.DB.prepare('SELECT COUNT(*) AS n FROM sessions WHERE account_id = ?')
+        .bind(id)
+        .first('n'),
+    ).toBe(0);
   }
   expect(await getAccount(env.DB, recent.id)).not.toBeNull();
-  expect(await env.DB.prepare('SELECT COUNT(*) AS n FROM sessions WHERE account_id = ?').bind(recent.id).first('n')).toBe(1);
+  expect(
+    await env.DB.prepare('SELECT COUNT(*) AS n FROM sessions WHERE account_id = ?')
+      .bind(recent.id)
+      .first('n'),
+  ).toBe(1);
   expect(await getAccount(env.DB, full.id)).not.toBeNull();
-  expect(await env.DB.prepare('SELECT COUNT(*) AS n FROM sessions WHERE account_id = ?').bind(full.id).first('n')).toBe(1);
+  expect(
+    await env.DB.prepare('SELECT COUNT(*) AS n FROM sessions WHERE account_id = ?')
+      .bind(full.id)
+      .first('n'),
+  ).toBe(1);
 });
 it('writes forget notices for exactly the guests it deletes, when more are due than one run takes', async () => {
   await reset();
   const stamp = T - GUEST_LAPSE_DAYS * DAY - 1000;
-  await env.DB.batch(Array.from({ length: 503 }, (_, i) => env.DB.prepare("INSERT INTO accounts (id, kind, display_name, created, last_seen) VALUES (?, 'guest', 'G', ?, ?)").bind(`h${i}`, stamp, stamp + i)));
+  await env.DB.batch(
+    Array.from({ length: 503 }, (_, i) =>
+      env.DB.prepare(
+        "INSERT INTO accounts (id, kind, display_name, created, last_seen) VALUES (?, 'guest', 'G', ?, ?)",
+      ).bind(`h${i}`, stamp, stamp + i),
+    ),
+  );
   await dailyCleanUp({ DB: env.DB, BINGO: undefined }, T);
-  const kept = new Set(((await env.DB.prepare('SELECT id FROM accounts').all()).results as { id: string }[]).map((r) => r.id));
-  const noticed = new Set(((await env.DB.prepare('SELECT account_id FROM game_notices').all()).results as { account_id: string }[]).map((r) => r.account_id));
+  const kept = new Set(
+    ((await env.DB.prepare('SELECT id FROM accounts').all()).results as { id: string }[]).map(
+      (r) => r.id,
+    ),
+  );
+  const noticed = new Set(
+    (
+      (await env.DB.prepare('SELECT account_id FROM game_notices').all()).results as {
+        account_id: string;
+      }[]
+    ).map((r) => r.account_id),
+  );
   const all = new Set(Array.from({ length: 503 }, (_, i) => `h${i}`));
   expect(noticed.size).toBe(500);
   expect(new Set([...kept, ...noticed])).toEqual(all);
@@ -59,20 +91,36 @@ it('counts the notices still waiting and how old the oldest is', async () => {
   await reset();
   const bingo = { DB: env.DB, BINGO: fakeBingo([], true) };
   expect(await dailyCleanUp(bingo, T)).toMatchObject({ noticesWaiting: 0, oldestNoticeAgeDays: 0 });
-  await env.DB.prepare("INSERT INTO game_notices (kind, account_id, created) VALUES ('forget', 'a', ?), ('forget', 'b', ?)").bind(T - 3 * DAY - 5, T - DAY).run();
-  expect(await dailyCleanUp(bingo, T)).toMatchObject({ noticesSent: 0, noticesWaiting: 2, oldestNoticeAgeDays: 3 });
+  await env.DB.prepare(
+    "INSERT INTO game_notices (kind, account_id, created) VALUES ('forget', 'a', ?), ('forget', 'b', ?)",
+  )
+    .bind(T - 3 * DAY - 5, T - DAY)
+    .run();
+  expect(await dailyCleanUp(bingo, T)).toMatchObject({
+    noticesSent: 0,
+    noticesWaiting: 2,
+    oldestNoticeAgeDays: 3,
+  });
 });
-it('lapses by the account\'s last use, not by a session that is still live', async () => {
+it("lapses by the account's last use, not by a session that is still live", async () => {
   await reset();
   const g = await guest(T - GUEST_LAPSE_DAYS * DAY - 1);
-  await env.DB.prepare('UPDATE sessions SET expires = ? WHERE account_id = ?').bind(T + 100 * DAY, g.id).run();
+  await env.DB.prepare('UPDATE sessions SET expires = ? WHERE account_id = ?')
+    .bind(T + 100 * DAY, g.id)
+    .run();
   expect((await dailyCleanUp({ DB: env.DB, BINGO: fakeBingo([]) }, T)).lapsedGuests).toBe(1);
   expect(await getAccount(env.DB, g.id)).toBeNull();
 });
 it('does at most 500 guests a run and leaves the rest for the next', async () => {
   await reset();
   const stamp = T - GUEST_LAPSE_DAYS * DAY - 1;
-  await env.DB.batch(Array.from({ length: 502 }, (_, i) => env.DB.prepare("INSERT INTO accounts (id, kind, display_name, created, last_seen) VALUES (?, 'guest', 'G', ?, ?)").bind(`g${i}`, stamp, stamp)));
+  await env.DB.batch(
+    Array.from({ length: 502 }, (_, i) =>
+      env.DB.prepare(
+        "INSERT INTO accounts (id, kind, display_name, created, last_seen) VALUES (?, 'guest', 'G', ?, ?)",
+      ).bind(`g${i}`, stamp, stamp),
+    ),
+  );
   const bingo = { DB: env.DB, BINGO: fakeBingo([], true) };
   expect((await dailyCleanUp(bingo, T)).lapsedGuests).toBe(500);
   expect(await count('accounts')).toBe(2);
@@ -82,25 +130,58 @@ it('does at most 500 guests a run and leaves the rest for the next', async () =>
 });
 it('clears finished limit windows, used-up sign-in links, ended sessions and expired username holds', async () => {
   await reset();
-  const limit = (key: string, start: number) => env.DB.prepare('INSERT INTO limits (key, window_start, n) VALUES (?, ?, 1)').bind(key, start).run();
+  const limit = (key: string, start: number) =>
+    env.DB.prepare('INSERT INTO limits (key, window_start, n) VALUES (?, ?, 1)')
+      .bind(key, start)
+      .run();
   await limit('a', T - DAY);
   await limit('b', T - DAY + 1);
-  const link = (hash: string, expires: number) => env.DB.prepare("INSERT INTO login_tokens (token_hash, email, expires) VALUES (?, 'x@example.com', ?)").bind(hash, expires).run();
+  const link = (hash: string, expires: number) =>
+    env.DB.prepare(
+      "INSERT INTO login_tokens (token_hash, email, expires) VALUES (?, 'x@example.com', ?)",
+    )
+      .bind(hash, expires)
+      .run();
   await link('t1', T);
   await link('t2', T + 1);
   const owner = await fullAccount();
-  await env.DB.prepare('INSERT INTO sessions (token_hash, account_id, created, expires, last_seen) VALUES (?, ?, ?, ?, ?), (?, ?, ?, ?, ?)').bind('s1', owner.id, T, T, T, 's2', owner.id, T, T + 1, T).run();
-  await env.DB.prepare("INSERT INTO held_handles (handle, until) VALUES ('gone', ?), ('kept', ?)").bind(T, T + 1).run();
+  await env.DB.prepare(
+    'INSERT INTO sessions (token_hash, account_id, created, expires, last_seen) VALUES (?, ?, ?, ?, ?), (?, ?, ?, ?, ?)',
+  )
+    .bind('s1', owner.id, T, T, T, 's2', owner.id, T, T + 1, T)
+    .run();
+  await env.DB.prepare("INSERT INTO held_handles (handle, until) VALUES ('gone', ?), ('kept', ?)")
+    .bind(T, T + 1)
+    .run();
   const counts = await dailyCleanUp({ DB: env.DB, BINGO: fakeBingo([]) }, T);
-  expect(counts).toEqual({ lapsedGuests: 0, limits: 1, loginTokens: 1, sessions: 1, heldHandles: 1, noticesSent: 0, noticesWaiting: 0, oldestNoticeAgeDays: 0 });
+  expect(counts).toEqual({
+    lapsedGuests: 0,
+    limits: 1,
+    loginTokens: 1,
+    sessions: 1,
+    heldHandles: 1,
+    noticesSent: 0,
+    noticesWaiting: 0,
+    oldestNoticeAgeDays: 0,
+  });
   expect((await env.DB.prepare('SELECT key FROM limits').all()).results).toEqual([{ key: 'b' }]);
-  expect((await env.DB.prepare('SELECT token_hash FROM login_tokens').all()).results).toEqual([{ token_hash: 't2' }]);
-  expect((await env.DB.prepare('SELECT token_hash FROM sessions').all()).results).toEqual([{ token_hash: 's2' }]);
-  expect((await env.DB.prepare('SELECT handle FROM held_handles').all()).results).toEqual([{ handle: 'kept' }]);
+  expect((await env.DB.prepare('SELECT token_hash FROM login_tokens').all()).results).toEqual([
+    { token_hash: 't2' },
+  ]);
+  expect((await env.DB.prepare('SELECT token_hash FROM sessions').all()).results).toEqual([
+    { token_hash: 's2' },
+  ]);
+  expect((await env.DB.prepare('SELECT handle FROM held_handles').all()).results).toEqual([
+    { handle: 'kept' },
+  ]);
 });
 it('retries waiting notices', async () => {
   await reset();
-  await env.DB.prepare("INSERT INTO game_notices (kind, account_id, created) VALUES ('forget', 'x', ?)").bind(T).run();
+  await env.DB.prepare(
+    "INSERT INTO game_notices (kind, account_id, created) VALUES ('forget', 'x', ?)",
+  )
+    .bind(T)
+    .run();
   const log: string[] = [];
   expect((await dailyCleanUp({ DB: env.DB, BINGO: fakeBingo(log) }, T)).noticesSent).toBe(1);
   expect(log).toEqual(['forget x']);
@@ -117,8 +198,19 @@ it('lets one failing step not stop the others, and never throws', async () => {
   expect(counts.lapsedGuests).toBe(0);
   expect(counts.limits).toBe(1);
   // Nothing works at all: still no throw.
-  const dead = { prepare: () => { throw new TypeError('secret detail'); }, batch: () => { throw new TypeError('secret detail'); } } as unknown as D1Database;
-  expect(await dailyCleanUp({ DB: dead, BINGO: fakeBingo([]) }, T)).toMatchObject({ lapsedGuests: 0, limits: 0, noticesSent: 0 });
+  const dead = {
+    prepare: () => {
+      throw new TypeError('secret detail');
+    },
+    batch: () => {
+      throw new TypeError('secret detail');
+    },
+  } as unknown as D1Database;
+  expect(await dailyCleanUp({ DB: dead, BINGO: fakeBingo([]) }, T)).toMatchObject({
+    lapsedGuests: 0,
+    limits: 0,
+    noticesSent: 0,
+  });
 });
 it('runs from the daily trigger and does the clean-up', async () => {
   await reset();

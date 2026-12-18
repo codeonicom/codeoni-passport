@@ -17,10 +17,17 @@ export interface GoogleProfile {
 }
 
 export async function pkceChallenge(verifier: string): Promise<string> {
-  return base64UrlEncode(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))));
+  return base64UrlEncode(
+    new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))),
+  );
 }
 
-export function googleAuthUrl(clientId: string, redirectUri: string, state: string, challenge: string): string {
+export function googleAuthUrl(
+  clientId: string,
+  redirectUri: string,
+  state: string,
+  challenge: string,
+): string {
   const url = new URL(GOOGLE_AUTH);
   url.search = new URLSearchParams({
     client_id: clientId,
@@ -46,7 +53,11 @@ interface Input {
 // Google's reply is untrusted input to this parser, so every step may fail and every failure is null.
 // The id token's signature is not checked: it came straight from Google over TLS in answer to our own
 // request (OpenID Connect Core 3.1.3.7), so only the claims that tie it to us are.
-export async function exchangeGoogleCode(input: Input, fetchImpl: typeof fetch, now: number): Promise<GoogleProfile | null> {
+export async function exchangeGoogleCode(
+  input: Input,
+  fetchImpl: typeof fetch,
+  now: number,
+): Promise<GoogleProfile | null> {
   try {
     const reply = await fetchImpl(GOOGLE_TOKEN, {
       method: 'POST',
@@ -67,10 +78,14 @@ export async function exchangeGoogleCode(input: Input, fetchImpl: typeof fetch, 
     if (typeof idToken !== 'string') return null;
     const parts = idToken.split('.');
     if (parts.length !== 3) return null;
-    const claims = JSON.parse(new TextDecoder().decode(base64UrlDecode(parts[1]))) as Record<string, unknown> | null;
+    const claims = JSON.parse(new TextDecoder().decode(base64UrlDecode(parts[1]))) as Record<
+      string,
+      unknown
+    > | null;
     if (!claims || typeof claims !== 'object') return null;
     if (claims.aud !== input.clientId) return null;
-    if (claims.iss !== 'https://accounts.google.com' && claims.iss !== 'accounts.google.com') return null;
+    if (claims.iss !== 'https://accounts.google.com' && claims.iss !== 'accounts.google.com')
+      return null;
     if (typeof claims.exp !== 'number' || claims.exp * 1000 <= now) return null;
     if (typeof claims.sub !== 'string' || claims.sub === '') return null;
     if (typeof claims.email !== 'string' || claims.email === '') return null;
@@ -80,7 +95,10 @@ export async function exchangeGoogleCode(input: Input, fetchImpl: typeof fetch, 
       email: claims.email,
       // Strictly true: anything else (missing, "false", 1) counts as unverified.
       emailVerified: verified,
-      emailTrusted: verified && (claims.email.toLowerCase().endsWith('@gmail.com') || (typeof claims.hd === 'string' && claims.hd !== '')),
+      emailTrusted:
+        verified &&
+        (claims.email.toLowerCase().endsWith('@gmail.com') ||
+          (typeof claims.hd === 'string' && claims.hd !== '')),
       name: typeof claims.name === 'string' ? claims.name : null,
     };
   } catch {

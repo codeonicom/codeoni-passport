@@ -1,4 +1,5 @@
-export const HOUR = 3_600_000, DAY = 86_400_000;
+export const HOUR = 3_600_000,
+  DAY = 86_400_000;
 
 export const LIMITS = {
   magicPerEmail: { max: 3, window: HOUR },
@@ -11,7 +12,12 @@ export const LIMITS = {
 // Counts this request against a fixed window aligned to the window size.
 // One statement, so concurrent requests cannot both read the same count.
 // A row from an earlier window is restarted at 1 instead of added to.
-export async function hit(db: D1Database, key: string, limit: { max: number; window: number }, now: number): Promise<boolean> {
+export async function hit(
+  db: D1Database,
+  key: string,
+  limit: { max: number; window: number },
+  now: number,
+): Promise<boolean> {
   const start = now - (now % limit.window);
   const row = await db
     .prepare(

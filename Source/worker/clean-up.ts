@@ -35,9 +35,14 @@ async function step(work: () => Promise<number>): Promise<number> {
 // Guests hold no identities, sign-in links or username, so removing their sessions and the row is all a deletion needs.
 async function lapseGuests(db: D1Database, now: number): Promise<number> {
   const cutoff = now - GUEST_LAPSE_DAYS * DAY;
-  const slice = "SELECT id FROM accounts WHERE kind = 'guest' AND last_seen < ? ORDER BY last_seen, id LIMIT ?";
+  const slice =
+    "SELECT id FROM accounts WHERE kind = 'guest' AND last_seen < ? ORDER BY last_seen, id LIMIT ?";
   const results = await db.batch([
-    db.prepare(`INSERT INTO game_notices (kind, account_id, created) SELECT 'forget', id, ? FROM accounts WHERE id IN (${slice})`).bind(now, cutoff, LAPSE_BATCH),
+    db
+      .prepare(
+        `INSERT INTO game_notices (kind, account_id, created) SELECT 'forget', id, ? FROM accounts WHERE id IN (${slice})`,
+      )
+      .bind(now, cutoff, LAPSE_BATCH),
     db.prepare(`DELETE FROM sessions WHERE account_id IN (${slice})`).bind(cutoff, LAPSE_BATCH),
     db.prepare(`DELETE FROM accounts WHERE id IN (${slice})`).bind(cutoff, LAPSE_BATCH),
   ]);
@@ -46,13 +51,19 @@ async function lapseGuests(db: D1Database, now: number): Promise<number> {
 
 // How many notices are still waiting and how old the oldest is, so a stuck queue shows in the log line.
 async function queueState(db: D1Database, now: number): Promise<[number, number]> {
-  const row = await db.prepare('SELECT COUNT(*) AS n, MIN(created) AS oldest FROM game_notices').first<{ n: number; oldest: number | null }>();
+  const row = await db
+    .prepare('SELECT COUNT(*) AS n, MIN(created) AS oldest FROM game_notices')
+    .first<{ n: number; oldest: number | null }>();
   return [row?.n ?? 0, row?.oldest == null ? 0 : Math.max(0, Math.floor((now - row.oldest) / DAY))];
 }
 
-const remove = async (db: D1Database, sql: string, bound: number) => (await db.prepare(sql).bind(bound).run()).meta.changes;
+const remove = async (db: D1Database, sql: string, bound: number) =>
+  (await db.prepare(sql).bind(bound).run()).meta.changes;
 
-export async function dailyCleanUp(env: Pick<Env, 'DB' | 'BINGO'>, now: number): Promise<CleanUpCounts> {
+export async function dailyCleanUp(
+  env: Pick<Env, 'DB' | 'BINGO'>,
+  now: number,
+): Promise<CleanUpCounts> {
   const { DB } = env;
   const counts: CleanUpCounts = {
     lapsedGuests: await step(() => lapseGuests(DB, now)),

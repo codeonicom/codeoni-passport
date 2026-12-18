@@ -7,9 +7,17 @@ import { createSession } from '../worker/sessions';
 import { type Identity, completeSignIn } from '../worker/sign-in';
 import { T, call, fakeBingo, fullAccount } from './helpers';
 
-const email = (address: string): Identity => ({ provider: 'email', subject: address, email: address, name: null });
-const accountOf = async (identity: Identity, current: AccountRow | null = null) => ((await completeSignIn(env.DB, identity, current, T)) as { account: AccountRow }).account;
-const notices = async () => (await env.DB.prepare('SELECT kind, account_id, to_id FROM game_notices ORDER BY id').all()).results;
+const email = (address: string): Identity => ({
+  provider: 'email',
+  subject: address,
+  email: address,
+  name: null,
+});
+const accountOf = async (identity: Identity, current: AccountRow | null = null) =>
+  ((await completeSignIn(env.DB, identity, current, T)) as { account: AccountRow }).account;
+const notices = async () =>
+  (await env.DB.prepare('SELECT kind, account_id, to_id FROM game_notices ORDER BY id').all())
+    .results;
 const waiting = () => env.DB.prepare('SELECT COUNT(*) AS n FROM game_notices').first<number>('n');
 const clear = async () => {
   await env.DB.exec('DELETE FROM game_notices');
@@ -75,7 +83,11 @@ it('leaves notices waiting where there is no Bingo', async () => {
   expect(await waiting()).toBe(1);
 });
 
-const never = (): GamesBinding => ({ ...fakeBingo([]), forgetAccount: () => new Promise<void>(() => {}), mergeAccount: () => new Promise<void>(() => {}) });
+const never = (): GamesBinding => ({
+  ...fakeBingo([]),
+  forgetAccount: () => new Promise<void>(() => {}),
+  mergeAccount: () => new Promise<void>(() => {}),
+});
 it('answers a deletion without waiting for Bingo, and hands delivery to waitUntil', async () => {
   await clear();
   const account = await fullAccount();
@@ -99,7 +111,9 @@ it('answers a sign-in merge without waiting for Bingo, and hands delivery to wai
   const guest = await createGuest(env.DB, 'Gus', T);
   const { finishSignIn } = await import('../worker/sign-in');
   const response = await finishSignIn(
-    new Request('https://passport.codeoni.com/x', { headers: { Cookie: `__Host-session=${await createSession(env.DB, guest.id, T)}` } }),
+    new Request('https://passport.codeoni.com/x', {
+      headers: { Cookie: `__Host-session=${await createSession(env.DB, guest.id, T)}` },
+    }),
     { ...env, BINGO: never() },
     email('defer@example.com'),
     '/account',
