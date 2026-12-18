@@ -1,6 +1,7 @@
 // Sign in by email link: the sign-in page, asking for a link, confirming it, and the development shortcut.
 import { TICKET_ISSUER } from '../shared/ticket-verify';
 import {
+  LINK_MINUTES,
   checkEmail,
   createLoginToken,
   peekLoginToken,
@@ -26,7 +27,7 @@ import { finishSignIn } from './sign-in';
 const TOO_MANY = 'Too many sign-in emails. Try again later, or continue with Google.';
 const EXPIRED = [
   'This link has expired',
-  'It was already used, or is more than 15 minutes old. Ask for a new one.',
+  `It was already used, or is more than ${LINK_MINUTES} minutes old. Ask for a new one.`,
 ] as const;
 const NOT_SENT = 'We could not send the email just now. Try again later, or continue with Google.';
 

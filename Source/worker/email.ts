@@ -6,6 +6,7 @@ import { escapeHtml } from './pages';
 import { newSecret } from './sessions';
 
 export const LINK_MINUTES = 15;
+export const EMAIL_MAX_LENGTH = 254;
 
 export interface MailMessage {
   to: string;
@@ -18,7 +19,9 @@ export interface MailMessage {
 export function checkEmail(input: unknown): string | null {
   if (typeof input !== 'string') return null;
   const email = input.trim().toLowerCase();
-  return email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : null;
+  return email.length <= EMAIL_MAX_LENGTH && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+    ? email
+    : null;
 }
 
 // The link carries the token; the database keeps only its hash, so a leaked database cannot be replayed as links.
