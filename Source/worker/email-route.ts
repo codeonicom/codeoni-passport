@@ -35,6 +35,7 @@ export async function emailRoute(request: Request, env: Env, deps: RouteDeps): P
   const session = () => findSession(env.DB, readCookie(request, cookieName(url, 'session')), deps.now());
   if (!post && path === '/sign-in') return signInPage({ returnTo, dev, googleEnabled: !!env.GOOGLE_CLIENT_ID, current: (await session())?.account ?? null });
   if (!post) {
+    if (path !== '/auth/email/confirm') return new Response('Not found.', { status: 404, headers: { 'X-Content-Type-Options': 'nosniff' } });
     const token = url.searchParams.get('token') ?? '';
     const email = await peekLoginToken(env.DB, token, deps.now());
     if (email === null) return messagePage(...EXPIRED, dev, 400);
@@ -48,6 +49,7 @@ export async function emailRoute(request: Request, env: Env, deps: RouteDeps): P
     return finishSignIn(request, env, { provider: 'email', subject: email, email, name: null }, returnTo, deps.now(), deps.defer);
   }
 
+  if (path !== '/auth/email' && path !== '/auth/dev') return new Response('Not found.', { status: 404, headers: { 'X-Content-Type-Options': 'nosniff' } });
   const email = checkEmail(fields!.get('email'));
   const again = async (problem: string, status: number) =>
     signInPage({ returnTo, dev, googleEnabled: !!env.GOOGLE_CLIENT_ID, current: (await session())?.account ?? null, problem, status });

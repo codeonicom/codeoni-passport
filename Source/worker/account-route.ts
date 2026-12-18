@@ -110,7 +110,7 @@ export async function accountRoute(request: Request, env: Env, deps: RouteDeps):
     });
   }
 
-  // path === '/account/delete'
+  if (path !== '/account/delete') return plain('Not found.', 404);
   if ((fields!.get('confirm') ?? '').trim().toLowerCase() !== 'delete') return view('Type the word delete to confirm.');
   await deleteAccount(env.DB, account.id, deps.now());
   // After the reply: Bingo being slow or down must not hold the person up. The notice is already saved and waits for the next try.
