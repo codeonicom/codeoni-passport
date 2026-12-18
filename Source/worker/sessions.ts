@@ -27,7 +27,7 @@ export async function sessionInsert(
   accountId: string,
   now: number,
   mergedFrom: string | null = null,
-  onlyIfGuest: string | null = null,
+  onlyIfGuest: string | null = null
 ): Promise<{ token: string; statement: D1PreparedStatement }> {
   const token = newSecret();
   const guard =
@@ -45,7 +45,7 @@ export async function sessionInsert(
   if (onlyIfGuest !== null) binds.push(onlyIfGuest);
   const statement = db
     .prepare(
-      `INSERT INTO sessions (token_hash, account_id, created, expires, last_seen, merged_from) SELECT ?, ?, ?, ?, ?, ?${guard}`,
+      `INSERT INTO sessions (token_hash, account_id, created, expires, last_seen, merged_from) SELECT ?, ?, ?, ?, ?, ?${guard}`
     )
     .bind(...binds);
   return { token, statement };
@@ -55,7 +55,7 @@ export async function createSession(
   db: D1Database,
   accountId: string,
   now: number,
-  mergedFrom: string | null = null,
+  mergedFrom: string | null = null
 ): Promise<string> {
   const { token, statement } = await sessionInsert(db, accountId, now, mergedFrom);
   await statement.run();
@@ -73,14 +73,14 @@ interface SessionRow {
 export async function findSession(
   db: D1Database,
   token: string | null,
-  now: number,
+  now: number
 ): Promise<Session | null> {
   // A cookie is always 64 hex characters; anything else is refused before any hashing or query.
   if (!token || !/^[0-9a-f]{64}$/.test(token)) return null;
   const tokenHash = await sha256Hex(token);
   const row = await db
     .prepare(
-      'SELECT account_id, expires, last_seen, merged_from FROM sessions WHERE token_hash = ?',
+      'SELECT account_id, expires, last_seen, merged_from FROM sessions WHERE token_hash = ?'
     )
     .bind(tokenHash)
     .first<SessionRow>();

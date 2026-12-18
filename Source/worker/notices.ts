@@ -14,11 +14,11 @@ export function mergeNotice(
   db: D1Database,
   fromId: string,
   toId: string,
-  now: number,
+  now: number
 ): D1PreparedStatement {
   return db
     .prepare(
-      "INSERT INTO game_notices (kind, account_id, to_id, created) SELECT 'merge', ?, ?, ? WHERE EXISTS (SELECT 1 FROM accounts WHERE id = ? AND kind = 'guest')",
+      "INSERT INTO game_notices (kind, account_id, to_id, created) SELECT 'merge', ?, ?, ? WHERE EXISTS (SELECT 1 FROM accounts WHERE id = ? AND kind = 'guest')"
     )
     .bind(fromId, toId, now, fromId);
 }
@@ -37,13 +37,13 @@ interface NoticeRow {
 // always goes before a later forget of the same account. Never throws: the person's own action must not depend on Bingo.
 export async function deliverNotices(
   env: Pick<Env, 'DB' | 'BINGO'>,
-  max = DEFAULT_DELIVERY_CAP,
+  max = DEFAULT_DELIVERY_CAP
 ): Promise<number> {
   if (!env.BINGO) return 0;
   let sent = 0;
   try {
     const { results } = await env.DB.prepare(
-      'SELECT id, kind, account_id, to_id FROM game_notices ORDER BY id LIMIT ?',
+      'SELECT id, kind, account_id, to_id FROM game_notices ORDER BY id LIMIT ?'
     )
       .bind(max)
       .all<NoticeRow>();

@@ -12,7 +12,7 @@ const form = (fields: Record<string, string>) => new URLSearchParams(fields);
 const post = (
   fields: Record<string, string>,
   cookie?: string,
-  origin = 'https://passport.codeoni.com',
+  origin = 'https://passport.codeoni.com'
 ) =>
   call('/choose-username', {
     method: 'POST',
@@ -39,13 +39,13 @@ it('sets a handle once, refuses one taken in another case, and a change within 3
   expect(await setHandle(env.DB, bob, 'ANN', T)).toBe(NOT_AVAILABLE);
   const annNow = (await getAccount(env.DB, ann.id))!;
   expect(await setHandle(env.DB, annNow, 'ann2', T + 29 * DAY)).toBe(
-    'You can change your username once every 30 days.',
+    'You can change your username once every 30 days.'
   );
   expect(await setHandle(env.DB, annNow, 'ann2', T + 30 * DAY)).toBeNull();
 });
 it('refuses a guest and a held handle', async () => {
   expect(await setHandle(env.DB, await createGuest(env.DB, 'G', T), 'gee', T)).toBe(
-    'Sign in before choosing a username.',
+    'Sign in before choosing a username.'
   );
   await env.DB.prepare('INSERT INTO held_handles (handle, until) VALUES (?, ?)')
     .bind('held', T + DAY)
@@ -65,7 +65,7 @@ it('shows the form again with the problem, escaped, and keeps the return address
   const cookie = await signedInCookie();
   const response = await post(
     { handle: '<b>', return: 'https://bingo.codeoni.com/?a="x"' },
-    cookie,
+    cookie
   );
   expect(response.status).toBe(400);
   const html = await response.text();
@@ -77,7 +77,7 @@ it('sends someone who is not signed in to the sign-in page', async () => {
   const response = await call('/choose-username?return=https%3A%2F%2Fbingo.codeoni.com%2F');
   expect(response.status).toBe(303);
   expect(response.headers.get('Location')).toBe(
-    '/sign-in?return=https%3A%2F%2Fbingo.codeoni.com%2F',
+    '/sign-in?return=https%3A%2F%2Fbingo.codeoni.com%2F'
   );
   const guest = await createGuest(env.DB, 'G', T);
   const guestCookie = `__Host-session=${await createSession(env.DB, guest.id, T)}`;
@@ -98,7 +98,7 @@ it('refuses a second change made with a stale copy of the account', async () => 
   const ann = await fullAccount();
   expect(await setHandle(env.DB, ann, 'stale_a', T)).toBeNull();
   expect(await setHandle(env.DB, ann, 'stale_b', T + 1)).toBe(
-    'You can change your username once every 30 days.',
+    'You can change your username once every 30 days.'
   );
   const row = await env.DB.prepare('SELECT handle FROM accounts WHERE id = ?')
     .bind(ann.id)
@@ -164,7 +164,7 @@ it('stores the handle after a successful post', async () => {
   const account = await fullAccount();
   const cookie = `__Host-session=${await createSession(env.DB, account.id, T)}`;
   expect(
-    (await post({ handle: 'Stored_Cat', return: 'https://bingo.codeoni.com/' }, cookie)).status,
+    (await post({ handle: 'Stored_Cat', return: 'https://bingo.codeoni.com/' }, cookie)).status
   ).toBe(303);
   const row = await env.DB.prepare('SELECT handle, handle_changed FROM accounts WHERE id = ?')
     .bind(account.id)

@@ -30,7 +30,7 @@ const json = (
   body: unknown,
   status: number,
   headers: Record<string, string> = {},
-  cookie?: string,
+  cookie?: string
 ): Response => {
   const response = Response.json(body, {
     status,
@@ -104,7 +104,7 @@ async function issue(
   url: URL,
   body: { create?: unknown; name?: unknown },
   audience: string,
-  cors: Record<string, string>,
+  cors: Record<string, string>
 ): Promise<Response> {
   const now = deps.now();
   // A bad or missing key fails here, before a guest or session is made that no ticket could ever go with.
@@ -126,7 +126,7 @@ async function issue(
         env.DB,
         `guests:${await sha256Hex(ipLimitKey(clientIp(request)))}`,
         LIMITS.guestsPerIp,
-        now,
+        now
       ))
     ) {
       return json({ error: 'Too many new players from here. Try again later.' }, 429, cors);
@@ -137,7 +137,7 @@ async function issue(
       url,
       'session',
       await createSession(env.DB, account.id, now),
-      SESSION_SECONDS,
+      SESSION_SECONDS
     );
   } else {
     return json({ ticket: null, expires: null, account: null } satisfies TicketReply, 200, cors);

@@ -18,7 +18,7 @@ export interface GoogleProfile {
 
 export async function pkceChallenge(verifier: string): Promise<string> {
   return base64UrlEncode(
-    new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))),
+    new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)))
   );
 }
 
@@ -26,7 +26,7 @@ export function googleAuthUrl(
   clientId: string,
   redirectUri: string,
   state: string,
-  challenge: string,
+  challenge: string
 ): string {
   const url = new URL(GOOGLE_AUTH);
   url.search = new URLSearchParams({
@@ -56,7 +56,7 @@ interface Input {
 export async function exchangeGoogleCode(
   input: Input,
   fetchImpl: typeof fetch,
-  now: number,
+  now: number
 ): Promise<GoogleProfile | null> {
   try {
     const reply = await fetchImpl(GOOGLE_TOKEN, {

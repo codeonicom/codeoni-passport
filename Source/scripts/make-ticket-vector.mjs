@@ -5,7 +5,7 @@ import { webcrypto } from 'node:crypto';
 
 const b64url = (bytes) => Buffer.from(bytes).toString('base64url');
 const key = JSON.parse(
-  readFileSync(new URL('../tests/dev-ticket-key.json', import.meta.url), 'utf8'),
+  readFileSync(new URL('../tests/dev-ticket-key.json', import.meta.url), 'utf8')
 );
 
 const claims = {
@@ -25,12 +25,12 @@ const privateKey = await webcrypto.subtle.importKey(
   key.privateKey,
   { name: 'Ed25519' },
   false,
-  ['sign'],
+  ['sign']
 );
 const signature = await webcrypto.subtle.sign(
   { name: 'Ed25519' },
   privateKey,
-  Buffer.from(signingInput),
+  Buffer.from(signingInput)
 );
 
 const vector = {
@@ -41,5 +41,5 @@ const vector = {
 };
 writeFileSync(
   new URL('../shared/ticket-vector.json', import.meta.url),
-  JSON.stringify(vector, null, 2) + '\n',
+  JSON.stringify(vector, null, 2) + '\n'
 );

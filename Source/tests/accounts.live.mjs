@@ -19,7 +19,7 @@ const site = process.argv[2] ?? 'http://127.0.0.1:8789';
 const game = 'http://127.0.0.1:8788';
 const cookieName = new URL(site).protocol === 'https:' ? '__Host-session' : 'dev-session';
 const publicKey = JSON.parse(
-  readFileSync(new URL('./dev-ticket-key.json', import.meta.url), 'utf8'),
+  readFileSync(new URL('./dev-ticket-key.json', import.meta.url), 'utf8')
 ).publicKey;
 const suffix = crypto.randomUUID().slice(0, 8);
 const email = `live-a-${suffix}@example.com`;
@@ -84,9 +84,9 @@ async function verify(text) {
       { name: 'Ed25519' },
       key,
       base64Url(signature),
-      new TextEncoder().encode(`${header}.${payload}`),
+      new TextEncoder().encode(`${header}.${payload}`)
     ),
-    'the signature',
+    'the signature'
   );
   const claims = JSON.parse(new TextDecoder().decode(base64Url(payload)));
   assert.equal(claims.iss, 'https://passport.codeoni.com');
@@ -135,7 +135,7 @@ let guestA;
   assert.notEqual((await post({ Origin: 'null', 'Sec-Fetch-Site': 'same-origin' })).status, 403);
   assert.equal((await post({ Origin: 'null' })).status, 403);
   step(
-    'a form post with Origin: null is accepted when the browser says same-origin, and refused without that',
+    'a form post with Origin: null is accepted when the browser says same-origin, and refused without that'
   );
 }
 
@@ -186,7 +186,7 @@ let guestB;
   assert.equal(claims.handle, handle);
   assert.equal(claims.merged_from, guestB);
   step(
-    'a second browser signing in as the same email joins the account, and its ticket names the guest it was',
+    'a second browser signing in as the same email joins the account, and its ticket names the guest it was'
   );
 }
 

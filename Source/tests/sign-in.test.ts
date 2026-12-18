@@ -39,7 +39,7 @@ it('names a new Google account Player, not by the profile, and stores the email 
   expect(
     await env.DB.prepare('SELECT email FROM identities WHERE provider = ? AND subject = ?')
       .bind('google', 'g-name')
-      .first('email'),
+      .first('email')
   ).toBe('name1@example.com');
 });
 it('turns a guest signing in for the first time into the full account, keeping its id and name', async () => {
@@ -48,7 +48,7 @@ it('turns a guest signing in for the first time into the full account, keeping i
     env.DB,
     google('g-1', 'ann1@example.com'),
     guest,
-    T + 5,
+    T + 5
   )) as { account: AccountRow };
   expect(result.account).toMatchObject({
     id: guest.id,
@@ -58,7 +58,7 @@ it('turns a guest signing in for the first time into the full account, keeping i
   });
   expect(await getAccount(env.DB, guest.id)).toMatchObject({ kind: 'full', upgraded: T + 5 });
   expect(await count('SELECT COUNT(*) AS n FROM identities WHERE account_id = ?', guest.id)).toBe(
-    1,
+    1
   );
 });
 it('merges a guest into the existing account it signs into, and names the guest', async () => {
@@ -84,7 +84,7 @@ it('merges a guest into the account found by email and adds the new identity to 
     token: expect.any(String),
   });
   expect(
-    await count('SELECT COUNT(*) AS n FROM identities WHERE account_id = ?', existing.id),
+    await count('SELECT COUNT(*) AS n FROM identities WHERE account_id = ?', existing.id)
   ).toBe(2);
   expect(await getAccount(env.DB, guest.id)).toBeNull();
 });
@@ -95,7 +95,7 @@ it('treats the same email through Google and a magic link as one account, whatev
   const third = await accountOf(email('ANN3@EXAMPLE.COM'));
   expect(third.id).toBe(first.id);
   expect(await count('SELECT COUNT(*) AS n FROM identities WHERE account_id = ?', first.id)).toBe(
-    2,
+    2
   );
 });
 it('switches from one full account to another without merging', async () => {
@@ -132,8 +132,8 @@ it('refuses a banned account found by email, and leaves the guest alone', async 
     await count(
       'SELECT COUNT(*) AS n FROM identities WHERE provider = ? AND subject = ?',
       'google',
-      'g-ban2',
-    ),
+      'g-ban2'
+    )
   ).toBe(0);
 });
 it('lets a banned full account sign into a different, healthy account', async () => {
@@ -143,7 +143,7 @@ it('lets a banned full account sign into a different, healthy account', async ()
     env.DB,
     email('ok3@example.com'),
     { ...banned, status: 'banned' },
-    T,
+    T
   )) as { account: AccountRow };
   expect(result.account.status).toBe('active');
   expect(result.account.id).not.toBe(banned.id);
@@ -156,8 +156,8 @@ it('will not upgrade a banned guest into a clean full account', async () => {
       env.DB,
       email('bannedguest@example.com'),
       { ...guest, status: 'banned' },
-      T,
-    ),
+      T
+    )
   ).toEqual({ problem: 'This account cannot sign in.' });
   expect(await getAccount(env.DB, guest.id)).toMatchObject({ kind: 'guest' });
 });
@@ -195,11 +195,11 @@ it('finishes a merge with a new session whose tickets name the guest', async () 
     email('m@example.com'),
     'https://bingo.codeoni.com/',
     T,
-    () => {},
+    () => {}
   );
   expect(response.status).toBe(303);
   expect(response.headers.get('Location')).toBe(
-    '/choose-username?return=https%3A%2F%2Fbingo.codeoni.com%2F',
+    '/choose-username?return=https%3A%2F%2Fbingo.codeoni.com%2F'
   );
   expect(response.headers.get('Set-Cookie')).toMatch(/^__Host-session=[0-9a-f]{64}; /);
 
@@ -226,7 +226,7 @@ it('sends an account that has a username straight to where it was going', async 
     email('handled@example.com'),
     'https://bingo.codeoni.com/play',
     T,
-    () => {},
+    () => {}
   );
   expect(response.status).toBe(303);
   expect(response.headers.get('Location')).toBe('https://bingo.codeoni.com/play');
@@ -240,7 +240,7 @@ it('answers 403 with no cookie for a banned account', async () => {
     email('ban4@example.com'),
     '/account',
     T,
-    () => {},
+    () => {}
   );
   expect(response.status).toBe(403);
   expect(response.headers.get('Set-Cookie')).toBeNull();
@@ -286,7 +286,7 @@ it('merges, ends the guest and starts the target session naming the guest, all f
   expect(await getAccount(env.DB, guest.id)).toBeNull();
   expect(await count('SELECT COUNT(*) AS n FROM sessions WHERE account_id = ?', guest.id)).toBe(0);
   const row = await env.DB.prepare(
-    'SELECT account_id, merged_from FROM sessions WHERE token_hash = ?',
+    'SELECT account_id, merged_from FROM sessions WHERE token_hash = ?'
   )
     .bind(await sha256Hex(result.token))
     .first();
@@ -305,8 +305,8 @@ it('starts a session in the same call for an upgrade and for a new account', asy
     await count(
       'SELECT COUNT(*) AS n FROM sessions WHERE token_hash IN (?, ?) AND merged_from IS NULL',
       await sha256Hex(up.token),
-      await sha256Hex(fresh.token),
-    ),
+      await sha256Hex(fresh.token)
+    )
   ).toBe(2);
 });
 it('does not delete or record a merge for a stale guest row that has since become a full account', async () => {
@@ -338,8 +338,8 @@ it('does not record a merge for a guest another tab already merged away', async 
     await count(
       'SELECT COUNT(*) AS n FROM sessions WHERE merged_from = ? AND account_id = ?',
       guest.id,
-      target.id,
-    ),
+      target.id
+    )
   ).toBe(1);
   const row = await env.DB.prepare('SELECT merged_from FROM sessions WHERE token_hash = ?')
     .bind(await sha256Hex(result.token))
@@ -354,10 +354,10 @@ it('signs in as a new full account when the guest it would upgrade was upgraded 
   };
   expect(result.account.id).not.toBe(guest.id);
   expect(await count('SELECT COUNT(*) AS n FROM identities WHERE account_id = ?', guest.id)).toBe(
-    1,
+    1
   );
   expect(
-    await count('SELECT COUNT(*) AS n FROM identities WHERE account_id = ?', result.account.id),
+    await count('SELECT COUNT(*) AS n FROM identities WHERE account_id = ?', result.account.id)
   ).toBe(1);
 });
 it('signs in to the account that won the race for the same identity instead of throwing', async () => {
@@ -372,7 +372,7 @@ it('signs in to the account that won the race for the same identity instead of t
             raced = true;
             await db
               .prepare(
-                'INSERT INTO identities (provider, subject, account_id, email, created) VALUES (?, ?, ?, ?, ?)',
+                'INSERT INTO identities (provider, subject, account_id, email, created) VALUES (?, ?, ?, ?, ?)'
               )
               .bind('google', 'g-race', winner.id, 'race@example.com', T)
               .run();
@@ -388,15 +388,15 @@ it('signs in to the account that won the race for the same identity instead of t
     racing,
     google('g-race', 'race@example.com', 'Racer'),
     null,
-    T,
+    T
   )) as { account: AccountRow };
   expect(raced).toBe(true);
   expect(result.account.id).toBe(winner.id);
   expect(
     await count(
       "SELECT COUNT(*) AS n FROM accounts WHERE display_name = 'Racer' AND id != ?",
-      winner.id,
-    ),
+      winner.id
+    )
   ).toBe(0);
 });
 it('does not retry on errors other than a unique-key clash', async () => {
@@ -413,7 +413,7 @@ it('does not retry on errors other than a unique-key clash', async () => {
     },
   });
   await expect(completeSignIn(failing, email('fk1@example.com'), null, T)).rejects.toThrow(
-    'FOREIGN KEY',
+    'FOREIGN KEY'
   );
   expect(batches).toBe(1);
 });

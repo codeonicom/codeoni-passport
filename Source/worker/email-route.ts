@@ -64,7 +64,7 @@ export async function emailRoute(request: Request, env: Env, deps: RouteDeps): P
       returnTo,
       email,
       (await session())?.account.kind === 'guest',
-      dev,
+      dev
     );
   }
 
@@ -78,7 +78,7 @@ export async function emailRoute(request: Request, env: Env, deps: RouteDeps): P
       { provider: 'email', subject: email, email, name: null },
       returnTo,
       deps.now(),
-      deps.defer,
+      deps.defer
     );
   }
 
@@ -102,7 +102,7 @@ export async function emailRoute(request: Request, env: Env, deps: RouteDeps): P
       { provider: 'email', subject: email, email, name: null },
       returnTo,
       deps.now(),
-      deps.defer,
+      deps.defer
     );
 
   const now = deps.now();
@@ -112,7 +112,7 @@ export async function emailRoute(request: Request, env: Env, deps: RouteDeps): P
       env.DB,
       `magic-ip:${await sha256Hex(ipLimitKey(clientIp(request)))}`,
       LIMITS.magicPerIp,
-      now,
+      now
     )) &&
     (await hit(env.DB, `magic-email:${await sha256Hex(email)}`, LIMITS.magicPerEmail, now)) &&
     (await hit(env.DB, 'magic-all', LIMITS.magicPerDay, now));

@@ -30,7 +30,7 @@ const ask = (email: string, ip: string, deps: Partial<Deps> = { sendEmail: sende
       body: new URLSearchParams({ email, return: 'https://bingo.codeoni.com/' }),
       headers: { ...ORIGIN, 'CF-Connecting-IP': ip },
     },
-    deps,
+    deps
   );
 
 afterEach(() => vi.restoreAllMocks());
@@ -43,7 +43,7 @@ it('sends one email with a link that signs in once', async () => {
   const asked = await call(
     '/auth/email',
     { method: 'POST', body: form, headers: { Origin: 'https://passport.codeoni.com' } },
-    { sendEmail: sender },
+    { sendEmail: sender }
   );
   expect(asked.status).toBe(200);
   const mail = sent.at(-1)!;
@@ -121,7 +121,7 @@ it('hands Cloudflare the sender, the recipient and both bodies, and refuses with
   };
   const message = magicLinkMessage(
     'a@example.com',
-    'https://passport.codeoni.com/auth/email/confirm?token=ab',
+    'https://passport.codeoni.com/auth/email/confirm?token=ab'
   );
   await sendWithCloudflare({ ...env, EMAIL }, message);
   expect(seen).toEqual([{ from: { email: env.MAIL_FROM, name: 'CodeOni' }, ...message }]);
@@ -130,10 +130,10 @@ it('hands Cloudflare the sender, the recipient and both bodies, and refuses with
 it('writes the email text and html exactly', () => {
   const m = magicLinkMessage('a@example.com', 'https://x.test/?a=1&b=2');
   expect(m.text).toBe(
-    'Press the link to sign in to CodeOni. It works once, within 15 minutes.\n\nhttps://x.test/?a=1&b=2\n\nIf you did not ask for this, you can ignore this email.',
+    'Press the link to sign in to CodeOni. It works once, within 15 minutes.\n\nhttps://x.test/?a=1&b=2\n\nIf you did not ask for this, you can ignore this email.'
   );
   expect(m.html).toBe(
-    '<p>Press the link to sign in to CodeOni. It works once, within 15 minutes.</p><p><a href="https://x.test/?a=1&#38;b=2">Sign in to CodeOni</a></p><p>If you did not ask for this, you can ignore this email.</p>',
+    '<p>Press the link to sign in to CodeOni. It works once, within 15 minutes.</p><p><a href="https://x.test/?a=1&#38;b=2">Sign in to CodeOni</a></p><p>If you did not ask for this, you can ignore this email.</p>'
   );
 });
 it('prints the link instead of sending in development mode', async () => {
@@ -171,7 +171,7 @@ it('signs in without email only in development mode', async () => {
         headers: { Origin: 'https://passport.codeoni.com' },
         body: form,
       })
-    ).status,
+    ).status
   ).toBe(404);
 });
 it('refuses a bad address, a foreign origin and an unreadable form', async () => {
@@ -198,7 +198,7 @@ it('accepts a form from a browser that sends Origin: null only when it says same
         headers: { Origin: 'null', 'Sec-Fetch-Site': site, 'CF-Connecting-IP': '10.0.9.1' },
         body: new URLSearchParams({ email: 'null-origin@example.com' }),
       },
-      { sendEmail: sender },
+      { sendEmail: sender }
     );
   expect((await send('same-origin')).status).toBe(200);
   expect((await send('cross-site')).status).toBe(403);
@@ -211,7 +211,7 @@ it('shows the sign-in page, with Google only when it is set up', async () => {
   const withGoogle = await (await call('/sign-in', { env: { GOOGLE_CLIENT_ID: 'id' } })).text();
   expect(withGoogle).toContain('/auth/google?return=');
   expect(await (await call('/sign-in', { base: 'http://127.0.0.1:8789' })).text()).toContain(
-    'action="/auth/dev"',
+    'action="/auth/dev"'
   );
 });
 it('answers an expired confirm with a message and a bad token without signing in', async () => {
@@ -238,7 +238,7 @@ it('shows whose email a link is for and leaves the token usable', async () => {
   const html = await response.text();
   expect(html).toContain('Sign in to CodeOni as whose@example.com?');
   expect(html).toContain(
-    'Only continue if this is your email address and you asked for this link.',
+    'Only continue if this is your email address and you asked for this link.'
   );
   expect(html).not.toContain('guest');
   expect(await peekLoginToken(env.DB, token, T)).toBe('whose@example.com');
@@ -265,7 +265,7 @@ it('mentions moving guest games only when the browser has a guest session', asyn
   const guest = await createGuest(env.DB, 'G', T);
   const cookie = `__Host-session=${await createSession(env.DB, guest.id, T)}`;
   expect(await (await confirmGet(token, { cookie })).text()).toContain(
-    'The games you have played as a guest on this device will move to this account.',
+    'The games you have played as a guest on this device will move to this account.'
   );
   expect(await (await confirmGet(token)).text()).not.toContain('will move');
 });
@@ -291,7 +291,7 @@ it('builds the link from the fixed address outside development mode, and the req
       headers: { Origin: base, 'CF-Connecting-IP': '10.0.8.1' },
       body: new URLSearchParams({ email: 'origin@example.com' }),
     },
-    { sendEmail: sender },
+    { sendEmail: sender }
   );
   expect(sent.at(-1)!.text).toContain('https://passport.codeoni.com/auth/email/confirm?token=');
   const log = vi.spyOn(console, 'log').mockImplementation(() => {});
@@ -327,8 +327,8 @@ it('deletes a sign-in link when it is used, so no address stays behind', async (
   expect(await useLoginToken(env.DB, token, T + 1)).toBe('gone@example.com');
   expect(
     await env.DB.prepare(
-      "SELECT COUNT(*) AS n FROM login_tokens WHERE email = 'gone@example.com'",
-    ).first('n'),
+      "SELECT COUNT(*) AS n FROM login_tokens WHERE email = 'gone@example.com'"
+    ).first('n')
   ).toBe(0);
   expect(await useLoginToken(env.DB, token, T + 2)).toBeNull();
 });
@@ -337,13 +337,13 @@ it('removes expired links for other addresses when a new link is made', async ()
   await createLoginToken(env.DB, 'current@example.com', T);
   expect(
     await env.DB.prepare(
-      "SELECT COUNT(*) AS n FROM login_tokens WHERE email = 'stale@example.com'",
-    ).first('n'),
+      "SELECT COUNT(*) AS n FROM login_tokens WHERE email = 'stale@example.com'"
+    ).first('n')
   ).toBe(0);
   expect(
     await env.DB.prepare(
-      "SELECT COUNT(*) AS n FROM login_tokens WHERE email = 'current@example.com'",
-    ).first('n'),
+      "SELECT COUNT(*) AS n FROM login_tokens WHERE email = 'current@example.com'"
+    ).first('n')
   ).toBe(1);
 });
 it('does not spend an address allowance when the IP is already over its limit', async () => {

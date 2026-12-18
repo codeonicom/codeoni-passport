@@ -13,7 +13,7 @@ export function ticketClaims(
   account: { id: string; kind: 'guest' | 'full'; display_name: string; handle: string | null },
   audience: string,
   now: number,
-  mergedFrom: string | null,
+  mergedFrom: string | null
 ): TicketClaims {
   const iat = Math.floor(now / 1000);
   const claims: TicketClaims = {
@@ -61,7 +61,7 @@ export async function signTicket(claims: TicketClaims, privateKeyJwk: string): P
   const signature = await crypto.subtle.sign(
     { name: 'Ed25519' },
     key,
-    new TextEncoder().encode(signingInput),
+    new TextEncoder().encode(signingInput)
   );
   return `${signingInput}.${base64UrlEncode(new Uint8Array(signature))}`;
 }

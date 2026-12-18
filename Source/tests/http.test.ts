@@ -19,7 +19,7 @@ import { call } from './helpers';
 
 it('takes only CodeOni https addresses as return addresses', () => {
   expect(safeReturn('https://bingo.codeoni.com/r/abc234', false)).toBe(
-    'https://bingo.codeoni.com/r/abc234',
+    'https://bingo.codeoni.com/r/abc234'
   );
   expect(safeReturn('https://codeoni.com/', false)).toBe('https://codeoni.com/');
   for (const bad of [
@@ -100,23 +100,23 @@ it('answers cross-origin calls with credentials for that one origin', () => {
 it('names and flags cookies by scheme', () => {
   const live = new URL('https://passport.codeoni.com/');
   expect(setCookie(live, 'session', 'abc', 34560000)).toBe(
-    '__Host-session=abc; Path=/; Max-Age=34560000; HttpOnly; Secure; SameSite=Lax',
+    '__Host-session=abc; Path=/; Max-Age=34560000; HttpOnly; Secure; SameSite=Lax'
   );
   expect(setCookie(new URL('http://127.0.0.1:8789/'), 'session', 'abc', 10)).toBe(
-    'dev-session=abc; Path=/; Max-Age=10; HttpOnly; SameSite=Lax',
+    'dev-session=abc; Path=/; Max-Age=10; HttpOnly; SameSite=Lax'
   );
   expect(
     readCookie(
       new Request(live, { headers: { Cookie: 'a=1; __Host-session=abc' } }),
-      '__Host-session',
-    ),
+      '__Host-session'
+    )
   ).toBe('abc');
 });
 it('names oauth cookies and clears cookies', () => {
   expect(cookieName(new URL('https://passport.codeoni.com/'), 'oauth')).toBe('__Host-oauth');
   expect(cookieName(new URL('http://localhost:8789/'), 'oauth')).toBe('dev-oauth');
   expect(clearCookie(new URL('https://passport.codeoni.com/'), 'session')).toBe(
-    '__Host-session=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax',
+    '__Host-session=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax'
   );
 });
 it('reads a missing or empty cookie as null, and keeps values containing =', () => {
@@ -139,8 +139,8 @@ it('accepts a form post only from its own origin', () => {
     formPostAllowed(
       new Request('https://passport.codeoni.com/x', {
         headers: { Origin: 'https://passport.codeoni.com' },
-      }),
-    ),
+      })
+    )
   ).toBe(false);
 });
 it("accepts the browser's own same-origin form post when Origin is absent or null", () => {
@@ -150,10 +150,10 @@ it("accepts the browser's own same-origin form post when Origin is absent or nul
   expect(formPostAllowed(post({ Origin: 'null', 'Sec-Fetch-Site': 'same-origin' }))).toBe(true);
   expect(formPostAllowed(post({ 'Sec-Fetch-Site': 'same-origin' }))).toBe(true);
   expect(
-    formPostAllowed(post({ Origin: 'https://bingo.codeoni.com', 'Sec-Fetch-Site': 'same-origin' })),
+    formPostAllowed(post({ Origin: 'https://bingo.codeoni.com', 'Sec-Fetch-Site': 'same-origin' }))
   ).toBe(false);
   expect(
-    formPostAllowed(post({ Origin: 'https://evil.example', 'Sec-Fetch-Site': 'same-origin' })),
+    formPostAllowed(post({ Origin: 'https://evil.example', 'Sec-Fetch-Site': 'same-origin' }))
   ).toBe(false);
   for (const site of [undefined, 'same-site', 'cross-site', 'none']) {
     const extra: Record<string, string> = site ? { 'Sec-Fetch-Site': site } : {};
@@ -161,12 +161,12 @@ it("accepts the browser's own same-origin form post when Origin is absent or nul
     expect(formPostAllowed(post(extra))).toBe(false);
   }
   expect(
-    formPostAllowed(post({ Origin: 'https://bingo.codeoni.com', 'Sec-Fetch-Site': 'cross-site' })),
+    formPostAllowed(post({ Origin: 'https://bingo.codeoni.com', 'Sec-Fetch-Site': 'cross-site' }))
   ).toBe(false);
 });
 it('reads the client address from Cloudflare, else "local"', () => {
   expect(clientIp(new Request('https://a/', { headers: { 'CF-Connecting-IP': '1.2.3.4' } }))).toBe(
-    '1.2.3.4',
+    '1.2.3.4'
   );
   expect(clientIp(new Request('https://a/'))).toBe('local');
 });
@@ -183,11 +183,11 @@ it('refuses return addresses with a port, or very long ones, unless local in dev
 });
 it('lets a form send the player back to a game subdomain', () =>
   expect(pageHeaders(false)['Content-Security-Policy']).toContain(
-    "form-action 'self' https://codeoni.com https://*.codeoni.com;",
+    "form-action 'self' https://codeoni.com https://*.codeoni.com;"
   ));
 it('adds local form targets only in development', () => {
   expect(pageHeaders(true)['Content-Security-Policy']).toContain(
-    'https://*.codeoni.com http://localhost:* http://127.0.0.1:* http://[::1]:*;',
+    'https://*.codeoni.com http://localhost:* http://127.0.0.1:* http://[::1]:*;'
   );
   expect(pageHeaders(false)['Content-Security-Policy']).not.toContain('localhost');
   const h = pageHeaders(false);
@@ -195,7 +195,7 @@ it('adds local form targets only in development', () => {
   expect(h['Referrer-Policy']).toBe('same-origin');
   expect(h['X-Content-Type-Options']).toBe('nosniff');
   expect(h['Content-Security-Policy']).toBe(
-    "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'",
+    "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'"
   );
 });
 
@@ -213,7 +213,7 @@ const streamOf = (...chunks: Uint8Array[]) =>
 
 it('reads a body up to the byte cap and decodes it as UTF-8', async () => {
   expect(
-    await readBodyText(new Request('https://x.test/', { method: 'POST', body: 'héllo' }), 6),
+    await readBodyText(new Request('https://x.test/', { method: 'POST', body: 'héllo' }), 6)
   ).toBe('héllo');
   expect(await readBodyText(new Request('https://x.test/', { method: 'POST' }), 10)).toBe('');
 });
@@ -221,10 +221,7 @@ it('stops reading and returns null once a body passes the byte cap, however it a
   const chunk = new Uint8Array(1000).fill(97);
   expect(await readBodyText(streamOf(chunk, chunk, chunk), 2500)).toBeNull();
   expect(
-    await readBodyText(
-      new Request('https://x.test/', { method: 'POST', body: '😀'.repeat(3) }),
-      10,
-    ),
+    await readBodyText(new Request('https://x.test/', { method: 'POST', body: '😀'.repeat(3) }), 10)
   ).toBeNull();
   expect(
     await readBodyText(
@@ -233,8 +230,8 @@ it('stops reading and returns null once a body passes the byte cap, however it a
         body: 'abc',
         headers: { 'Content-Length': '99999' },
       }),
-      2,
-    ),
+      2
+    )
   ).toBeNull();
 });
 it('does not pull more of a body than it needs after the cap', async () => {
@@ -248,8 +245,8 @@ it('does not pull more of a body than it needs after the cap', async () => {
   expect(
     await readBodyText(
       new Request('https://x.test/', { method: 'POST', body, duplex: 'half' } as RequestInit),
-      2500,
-    ),
+      2500
+    )
   ).toBeNull();
   expect(pulled).toBeLessThan(10);
 });

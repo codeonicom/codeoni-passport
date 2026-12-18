@@ -157,7 +157,7 @@ export function checkEmailPage(dev: boolean): Response {
   return messagePage(
     'Check your email',
     `If that address can sign in, a link is on its way. It works once, within ${LINK_MINUTES} minutes.`,
-    dev,
+    dev
   );
 }
 
@@ -168,7 +168,7 @@ export function confirmEmailPage(
   returnTo: string,
   email: string,
   guest: boolean,
-  dev: boolean,
+  dev: boolean
 ): Response {
   const body = `<h2>Sign in to CodeOni as ${escapeHtml(email)}?</h2>
 <p class="hint">Only continue if this is your email address and you asked for this link.</p>
@@ -226,7 +226,7 @@ export function signOutPage(returnTo: string, dev: boolean): Response {
   return page(
     'Sign out',
     `<h2>Sign out</h2>\n<p>Sign out of CodeOni on this browser?</p>\n${postForm('/sign-out', returnTo, 'Sign out')}`,
-    dev,
+    dev
   );
 }
 
@@ -234,7 +234,7 @@ export function deletedPage(dev: boolean): Response {
   return messagePage(
     'Your account is deleted',
     `Your account is deleted. Your games stay in other players' histories as "Deleted player", or "Former guest" for games you played as a guest. Your username is held for ${HANDLE_HOLD_DAYS} days so nobody can pose as you.`,
-    dev,
+    dev
   );
 }
 

@@ -43,7 +43,7 @@ export async function completeSignIn(
   db: D1Database,
   identity: Identity,
   current: AccountRow | null,
-  now: number,
+  now: number
 ): Promise<SignInResult> {
   const email = identity.email.trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+$/.test(email)) return { problem: 'That email address is not valid.' };
@@ -63,7 +63,7 @@ export async function completeSignIn(
       if (
         attempt === 0 &&
         /UNIQUE constraint|PRIMARY KEY/i.test(
-          String(error instanceof Error ? error.message : error),
+          String(error instanceof Error ? error.message : error)
         )
       )
         outcome = 'again';
@@ -80,13 +80,13 @@ function identityInsert(
   identity: Identity,
   now: number,
   accountId: string,
-  onlyIfGuest = false,
+  onlyIfGuest = false
 ): D1PreparedStatement {
   return db
     .prepare(
       `INSERT INTO identities (provider, subject, account_id, email, created) SELECT ?, ?, ?, ?, ?${
         onlyIfGuest ? " WHERE EXISTS (SELECT 1 FROM accounts WHERE id = ? AND kind = 'guest')" : ''
-      }`,
+      }`
     )
     .bind(
       identity.provider,
@@ -94,7 +94,7 @@ function identityInsert(
       accountId,
       identity.email,
       now,
-      ...(onlyIfGuest ? [accountId] : []),
+      ...(onlyIfGuest ? [accountId] : [])
     );
 }
 
@@ -106,7 +106,7 @@ async function planExisting(
   current: AccountRow | null,
   now: number,
   target: AccountRow,
-  known: boolean,
+  known: boolean
 ): Promise<Plan> {
   const join = known ? [] : [identityInsert(db, identity, now, target.id)];
   if (current?.kind === 'guest' && current.id !== target.id) {
@@ -121,7 +121,7 @@ async function planExisting(
         // Guarded so a stale row can never delete the sessions or the account of someone who is no longer a guest.
         db
           .prepare(
-            "DELETE FROM sessions WHERE account_id = ? AND EXISTS (SELECT 1 FROM accounts WHERE id = ? AND kind = 'guest')",
+            "DELETE FROM sessions WHERE account_id = ? AND EXISTS (SELECT 1 FROM accounts WHERE id = ? AND kind = 'guest')"
           )
           .bind(current.id, current.id),
         db.prepare("DELETE FROM accounts WHERE id = ? AND kind = 'guest'").bind(current.id),
@@ -147,7 +147,7 @@ async function planUpgrade(
   db: D1Database,
   identity: Identity,
   current: AccountRow,
-  now: number,
+  now: number
 ): Promise<Plan> {
   const session = await sessionInsert(db, current.id, now, null, current.id);
   return {
@@ -185,14 +185,14 @@ async function planNewAccount(db: D1Database, identity: Identity, now: number): 
     statements: [
       db
         .prepare(
-          "INSERT INTO accounts (id, kind, display_name, created, upgraded, last_seen) VALUES (?, 'full', ?, ?, ?, ?)",
+          "INSERT INTO accounts (id, kind, display_name, created, upgraded, last_seen) VALUES (?, 'full', ?, ?, ?, ?)"
         )
         .bind(
           account.id,
           account.display_name,
           account.created,
           account.upgraded,
-          account.last_seen,
+          account.last_seen
         ),
       identityInsert(db, identity, now, account.id),
       session.statement,
@@ -209,7 +209,7 @@ async function attemptSignIn(
   identity: Identity,
   current: AccountRow | null,
   now: number,
-  mayRetry: boolean,
+  mayRetry: boolean
 ): Promise<SignInResult | 'again'> {
   // The exact provider identity wins over a matching email; the email only finds an account
   // that signed in another way (Google vs. a magic link), which this identity then joins.
@@ -221,7 +221,7 @@ async function attemptSignIn(
   if (!known) {
     targetId = await db
       .prepare(
-        'SELECT account_id FROM identities WHERE email = ? ORDER BY created, account_id LIMIT 1',
+        'SELECT account_id FROM identities WHERE email = ? ORDER BY created, account_id LIMIT 1'
       )
       .bind(identity.email)
       .first<string>('account_id');
@@ -259,7 +259,7 @@ export async function finishSignIn(
   identity: Identity,
   returnTo: string,
   now: number,
-  defer: (work: Promise<unknown>) => void,
+  defer: (work: Promise<unknown>) => void
 ): Promise<Response> {
   const url = new URL(request.url);
   const oldToken = readCookie(request, cookieName(url, 'session'));

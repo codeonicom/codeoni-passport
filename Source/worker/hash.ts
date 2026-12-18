@@ -7,6 +7,6 @@ export function toHex(bytes: Uint8Array): string {
 // Limit keys hash emails and IPs so no raw address is stored. Sessions and sign-in links use it for their token fingerprints.
 export async function sha256Hex(text: string): Promise<string> {
   return toHex(
-    new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))),
+    new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))
   );
 }

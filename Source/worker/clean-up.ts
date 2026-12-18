@@ -40,7 +40,7 @@ async function lapseGuests(db: D1Database, now: number): Promise<number> {
   const results = await db.batch([
     db
       .prepare(
-        `INSERT INTO game_notices (kind, account_id, created) SELECT 'forget', id, ? FROM accounts WHERE id IN (${slice})`,
+        `INSERT INTO game_notices (kind, account_id, created) SELECT 'forget', id, ? FROM accounts WHERE id IN (${slice})`
       )
       .bind(now, cutoff, LAPSE_BATCH),
     db.prepare(`DELETE FROM sessions WHERE account_id IN (${slice})`).bind(cutoff, LAPSE_BATCH),
@@ -62,7 +62,7 @@ const remove = async (db: D1Database, sql: string, bound: number) =>
 
 export async function dailyCleanUp(
   env: Pick<Env, 'DB' | 'BINGO'>,
-  now: number,
+  now: number
 ): Promise<CleanUpCounts> {
   const { DB } = env;
   const counts: CleanUpCounts = {

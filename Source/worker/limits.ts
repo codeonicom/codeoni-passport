@@ -20,7 +20,7 @@ export async function hit(
   db: D1Database,
   key: string,
   limit: { max: number; window: number },
-  now: number,
+  now: number
 ): Promise<boolean> {
   const start = now - (now % limit.window);
   const row = await db
@@ -29,7 +29,7 @@ export async function hit(
        ON CONFLICT(key) DO UPDATE SET
          n = CASE WHEN window_start = ?2 THEN n + 1 ELSE 1 END,
          window_start = ?2
-       RETURNING n`,
+       RETURNING n`
     )
     .bind(key, start)
     .first<{ n: number }>();
