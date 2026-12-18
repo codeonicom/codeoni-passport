@@ -31,13 +31,13 @@ it('makes a guest and a session when a game starts, and the ticket checks out', 
   const reply = await response.json<TicketReply>();
   expect(reply.account).toMatchObject({ kind: 'guest', name: 'Ann', handle: null });
   expect(response.headers.get('Set-Cookie')).toMatch(
-    /^__Host-session=[0-9a-f]{64}; Path=\/; Max-Age=34560000; HttpOnly; Secure; SameSite=Lax$/,
+    /^__Host-session=[0-9a-f]{64}; Path=\/; Max-Age=34560000; HttpOnly; Secure; SameSite=Lax$/
   );
   const claims = await verifyTicket(
     reply.ticket,
     env.TEST_TICKET_PUBLIC_KEY,
     'bingo',
-    1_800_000_000_000,
+    1_800_000_000_000
   );
   expect(claims).toMatchObject({ sub: reply.account!.id, kind: 'guest', name: 'Ann' });
   expect(reply.expires).toBe(claims!.exp * 1000);
@@ -170,7 +170,7 @@ it('refuses 5000 streamed bytes that announce no length', async () => {
 });
 it('refuses 3000 two-byte characters, which are few UTF-16 units but over the byte cap', async () => {
   const response = await raw(
-    new Blob([JSON.stringify({ aud: 'bingo', name: 'é'.repeat(3000) })]).stream(),
+    new Blob([JSON.stringify({ aud: 'bingo', name: 'é'.repeat(3000) })]).stream()
   );
   expect(response.status).toBe(400);
 });
@@ -246,8 +246,8 @@ it('marks ticket replies nosniff, and varies the refused preflight by origin', a
   expect((await ask({ aud: 'bingo' })).headers.get('X-Content-Type-Options')).toBe('nosniff');
   expect(
     (await ask({ aud: 'bingo' }, undefined, 'https://evil.example')).headers.get(
-      'X-Content-Type-Options',
-    ),
+      'X-Content-Type-Options'
+    )
   ).toBe('nosniff');
   const refused = await call('/api/ticket', {
     method: 'OPTIONS',

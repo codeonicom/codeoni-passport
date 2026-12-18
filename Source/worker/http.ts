@@ -91,7 +91,7 @@ export function setCookie(
   url: URL,
   base: CookieBase,
   value: string,
-  maxAgeSeconds: number,
+  maxAgeSeconds: number
 ): string {
   if (!/^[0-9a-f]+$/.test(value)) throw new Error('cookie value must be lowercase hex');
   return cookie(url, base, value, maxAgeSeconds);
@@ -193,7 +193,7 @@ const MAX_FORM = 4096;
 export async function readForm(
   request: Request,
   url: URL,
-  dev: boolean,
+  dev: boolean
 ): Promise<{ fields: URLSearchParams | null; returnTo: string } | null> {
   const post = request.method === 'POST';
   let fields: URLSearchParams | null = null;

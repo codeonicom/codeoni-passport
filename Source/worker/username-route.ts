@@ -20,7 +20,7 @@ export async function usernameRoute(request: Request, env: Env, deps: Deps): Pro
   const session = await findSession(
     env.DB,
     readCookie(request, cookieName(url, 'session')),
-    deps.now(),
+    deps.now()
   );
   const account = session?.account;
   if (!account || account.kind !== 'full' || account.status !== 'active') {

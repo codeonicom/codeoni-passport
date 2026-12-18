@@ -118,7 +118,7 @@ it('answers a sign-in merge without waiting for Bingo, and hands delivery to wai
     email('defer@example.com'),
     '/account',
     T,
-    (work) => void waits.push(work),
+    (work) => void waits.push(work)
   );
   expect(response.status).toBe(303);
   expect(waits).toHaveLength(1);

@@ -19,5 +19,5 @@ it('keeps keys apart', async () => {
 });
 it('hashes text to 64 hex characters', async () =>
   expect(await sha256Hex('a')).toBe(
-    'ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb',
+    'ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb'
   ));

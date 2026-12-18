@@ -18,7 +18,7 @@ export async function call(
     env?: Partial<typeof env>;
     ctx?: { waitUntil(work: Promise<unknown>): void };
   } = {},
-  deps: Partial<Deps> = {},
+  deps: Partial<Deps> = {}
 ): Promise<Response> {
   const { cookie, base = 'https://passport.codeoni.com', env: envOverride, ctx, ...rest } = init;
   const waits: Promise<unknown>[] = [];
@@ -37,7 +37,7 @@ export async function call(
   const response = (await handler.fetch!(
     new Request(new URL(path, base), { ...rest, headers }) as never,
     { ...env, BINGO: undefined, ...envOverride },
-    (ctx ?? { waitUntil: (work: Promise<unknown>) => waits.push(work) }) as never,
+    (ctx ?? { waitUntil: (work: Promise<unknown>) => waits.push(work) }) as never
   )) as Response;
   await Promise.all(waits);
   return response;
@@ -65,7 +65,7 @@ export function sessionCookie(response: Response): string {
 export async function fullAccount(): Promise<AccountRow> {
   const id = crypto.randomUUID();
   await env.DB.prepare(
-    "INSERT INTO accounts (id, kind, display_name, created, last_seen, upgraded) VALUES (?, 'full', 'Full', ?, ?, ?)",
+    "INSERT INTO accounts (id, kind, display_name, created, last_seen, upgraded) VALUES (?, 'full', 'Full', ?, ?, ?)"
   )
     .bind(id, T, T, T)
     .run();

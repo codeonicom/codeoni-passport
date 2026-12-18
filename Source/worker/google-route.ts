@@ -26,7 +26,7 @@ function sameSecret(a: string, b: string): boolean {
 // The cookie is state, verifier, then the return address as hex; null when it is not exactly that.
 function readOauthCookie(
   value: string | null,
-  dev: boolean,
+  dev: boolean
 ): { state: string; verifier: string; returnTo: string } | null {
   if (value === null || value.length < 128 || value.length % 2 !== 0 || !/^[0-9a-f]+$/.test(value))
     return null;
@@ -53,7 +53,7 @@ export async function googleRoute(request: Request, env: Env, deps: RouteDeps): 
       'Google sign-in is not set up here',
       'Please use an email link instead.',
       dev,
-      404,
+      404
     );
   const redirectUri = `${dev ? url.origin : TICKET_ISSUER}/auth/google/callback`;
 
@@ -70,7 +70,7 @@ export async function googleRoute(request: Request, env: Env, deps: RouteDeps): 
           env.GOOGLE_CLIENT_ID,
           redirectUri,
           state,
-          await pkceChallenge(verifier),
+          await pkceChallenge(verifier)
         ),
         'Set-Cookie': setCookie(url, 'oauth', cookie, OAUTH_SECONDS),
         'Cache-Control': 'no-store',
@@ -99,7 +99,7 @@ export async function googleRoute(request: Request, env: Env, deps: RouteDeps): 
       redirectUri,
     },
     deps.fetch,
-    deps.now(),
+    deps.now()
   );
   if (!profile)
     return done(
@@ -107,17 +107,12 @@ export async function googleRoute(request: Request, env: Env, deps: RouteDeps): 
         'Google sign-in failed',
         'Google did not confirm the sign-in. Please try again.',
         dev,
-        502,
-      ),
+        502
+      )
     );
   if (!profile.emailVerified)
     return done(
-      messagePage(
-        'Google sign-in failed',
-        'Google has not confirmed this email address.',
-        dev,
-        403,
-      ),
+      messagePage('Google sign-in failed', 'Google has not confirmed this email address.', dev, 403)
     );
   if (!profile.emailTrusted) {
     return done(
@@ -125,8 +120,8 @@ export async function googleRoute(request: Request, env: Env, deps: RouteDeps): 
         'Use the email link instead',
         'Google cannot confirm that this address still belongs to you. Sign in with a link sent to your email instead.',
         dev,
-        403,
-      ),
+        403
+      )
     );
   }
   try {
@@ -137,14 +132,14 @@ export async function googleRoute(request: Request, env: Env, deps: RouteDeps): 
         { provider: 'google', subject: profile.subject, email: profile.email, name: profile.name },
         saved.returnTo,
         deps.now(),
-        deps.defer,
-      ),
+        deps.defer
+      )
     );
   } catch (error) {
     // Name only: the error text could carry account details.
     console.error('google sign-in failed', error instanceof Error ? error.name : 'unknown');
     return done(
-      messagePage('Something went wrong', 'Something went wrong. Please try again.', dev, 500),
+      messagePage('Something went wrong', 'Something went wrong. Please try again.', dev, 500)
     );
   }
 }

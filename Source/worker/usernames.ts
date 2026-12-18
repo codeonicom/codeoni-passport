@@ -73,7 +73,7 @@ export async function setHandle(
   db: D1Database,
   account: AccountRow,
   input: unknown,
-  now: number,
+  now: number
 ): Promise<string | null> {
   if (account.kind !== 'full') return 'Sign in before choosing a username.';
   const checked = checkHandle(input);
@@ -90,7 +90,7 @@ export async function setHandle(
   try {
     const result = await db
       .prepare(
-        'UPDATE accounts SET handle = ?, handle_changed = ? WHERE id = ? AND (handle_changed IS NULL OR handle_changed <= ?)',
+        'UPDATE accounts SET handle = ?, handle_changed = ? WHERE id = ? AND (handle_changed IS NULL OR handle_changed <= ?)'
       )
       .bind(checked.handle, now, account.id, now - HANDLE_CHANGE_DAYS * DAY)
       .run();

@@ -41,7 +41,7 @@ async function start(returnTo = RETURN) {
 const back = (
   query: string,
   cookie: string | undefined,
-  fetchImpl: typeof fetch = fakeGoogle(good),
+  fetchImpl: typeof fetch = fakeGoogle(good)
 ) => call('/auth/google/callback?' + query, { env: googleEnv, cookie }, { fetch: fetchImpl });
 const clearsOauth = (response: Response) =>
   expect(response.headers.getSetCookie().some((c) => ORIGIN_CLEARED.test(c))).toBe(true);
@@ -67,7 +67,7 @@ it('signs in on the way back and sends the player on', async () => {
   const response = await back(`code=c1&state=${state}`, cookie, fakeGoogle(good, seen));
   expect(response.status).toBe(303);
   expect(response.headers.get('Location')).toBe(
-    '/choose-username?return=' + encodeURIComponent(RETURN),
+    '/choose-username?return=' + encodeURIComponent(RETURN)
   );
   const cookies = response.headers.getSetCookie();
   expect(cookies.some((c) => c.startsWith('__Host-session='))).toBe(true);
@@ -100,7 +100,7 @@ it('refuses a wrong state, a token for another client, an expired one, and an un
   expect(unverified.status).toBe(403);
   clearsOauth(unverified);
   expect(unverified.headers.getSetCookie().some((c) => c.startsWith('__Host-session='))).toBe(
-    false,
+    false
   );
 });
 
@@ -150,7 +150,7 @@ it('uses the dev origin for the callback address on a local host', async () => {
     base: 'http://localhost:8787',
   });
   expect(new URL(response.headers.get('Location')!).searchParams.get('redirect_uri')).toBe(
-    'http://localhost:8787/auth/google/callback',
+    'http://localhost:8787/auth/google/callback'
   );
   expect(response.headers.get('Set-Cookie')).toMatch(/^dev-oauth=/);
 });
@@ -159,7 +159,7 @@ it('falls back to /account for a return address that is too long to keep in the 
   const { state, cookie } = await start(RETURN + '?x=' + 'a'.repeat(1100));
   const response = await back(`code=c1&state=${state}`, cookie);
   expect(response.headers.get('Location')).toBe(
-    '/choose-username?return=' + encodeURIComponent('/account'),
+    '/choose-username?return=' + encodeURIComponent('/account')
   );
 });
 
@@ -167,13 +167,13 @@ const profileFrom = (reply: () => Response | Promise<Response>) =>
   exchangeGoogleCode(
     { clientId: 'client-1', clientSecret: 's', code: 'c', verifier: 'v', redirectUri: 'r' },
     (async () => reply()) as typeof fetch,
-    T,
+    T
   );
 
 it('returns null, never throws, for a bad token reply', async () => {
   expect(await profileFrom(() => new Response('not json'))).toBeNull();
   expect(
-    await profileFrom(() => Response.json({ id_token: idToken(good) }, { status: 400 })),
+    await profileFrom(() => Response.json({ id_token: idToken(good) }, { status: 400 }))
   ).toBeNull();
   expect(await profileFrom(() => Response.json({}))).toBeNull();
   expect(await profileFrom(() => Response.json({ id_token: 'a.b' }))).toBeNull();
@@ -186,13 +186,13 @@ it('returns null, never throws, for a bad token reply', async () => {
       (() => {
         throw new Error('down');
       }) as never,
-      T,
-    ),
+      T
+    )
   ).toBeNull();
   expect(
     await profileFrom(() =>
-      Response.json({ id_token: idToken({ ...good, iss: 'https://evil.example' }) }),
-    ),
+      Response.json({ id_token: idToken({ ...good, iss: 'https://evil.example' }) })
+    )
   ).toBeNull();
 });
 
@@ -205,11 +205,11 @@ it('returns null for a token with no sub or no email, and reads the accepted sha
     emailVerified: true,
   });
   expect(
-    await profileFrom(reply({ ...good, email_verified: 'true', name: undefined })),
+    await profileFrom(reply({ ...good, email_verified: 'true', name: undefined }))
   ).toMatchObject({ emailVerified: true, name: null });
   expect((await profileFrom(reply({ ...good, email_verified: 'yes' })))!.emailVerified).toBe(false);
   expect((await profileFrom(reply({ ...good, email_verified: undefined })))!.emailVerified).toBe(
-    false,
+    false
   );
 });
 
@@ -233,7 +233,7 @@ it('refuses a verified google email that is neither gmail nor workspace, with no
   const response = await back(
     `code=c1&state=${s.state}`,
     s.cookie,
-    fakeGoogle({ ...good, hd: undefined }),
+    fakeGoogle({ ...good, hd: undefined })
   );
   expect(response.status).toBe(403);
   expect(await response.text()).toContain('Use the email link instead');
@@ -245,9 +245,9 @@ it('refuses a verified google email that is neither gmail nor workspace, with no
       await back(
         `code=c1&state=${g.state}`,
         g.cookie,
-        fakeGoogle({ ...good, hd: undefined, email: 'gee@gmail.com' }),
+        fakeGoogle({ ...good, hd: undefined, email: 'gee@gmail.com' })
       )
-    ).status,
+    ).status
   ).toBe(303);
 });
 
@@ -259,7 +259,7 @@ it('never lets the token request follow a redirect, so the secret stays with Goo
       init = i;
       return new Response('x');
     }) as typeof fetch,
-    T,
+    T
   );
   expect(init?.redirect).toBe('manual');
 });
@@ -281,7 +281,7 @@ it('clears the oauth cookie and answers 500 when finishing the sign-in throws', 
   const response = await call(
     `/auth/google/callback?code=c1&state=${s.state}`,
     { env: broken, cookie: s.cookie },
-    { fetch: fakeGoogle(good) },
+    { fetch: fakeGoogle(good) }
   );
   expect(response.status).toBe(500);
   clearsOauth(response);
@@ -291,7 +291,7 @@ it('clears the oauth cookie and answers 500 when finishing the sign-in throws', 
 
 it('never logs the code, the verifier, the id token or the secret', async () => {
   const spies = (['log', 'info', 'warn', 'error', 'debug'] as const).map((m) =>
-    vi.spyOn(console, m),
+    vi.spyOn(console, m)
   );
   const { state, cookie } = await start();
   await back(`code=c1&state=${state}`, cookie);

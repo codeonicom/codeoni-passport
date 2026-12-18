@@ -29,7 +29,7 @@ async function gamesOf(env: Env, id: string, timeout: number): Promise<unknown[]
     const games = await Promise.race([
       (async () => {
         const { results } = await env.DB.prepare(
-          "SELECT id, account_id FROM game_notices WHERE kind = 'merge' AND to_id = ? ORDER BY id",
+          "SELECT id, account_id FROM game_notices WHERE kind = 'merge' AND to_id = ? ORDER BY id"
         )
           .bind(id)
           .all<{ id: number; account_id: string }>();
@@ -38,7 +38,7 @@ async function gamesOf(env: Env, id: string, timeout: number): Promise<unknown[]
           await env.DB.prepare('DELETE FROM game_notices WHERE id = ?').bind(notice.id).run();
         }
         const left = await env.DB.prepare(
-          "SELECT COUNT(*) AS n FROM game_notices WHERE kind = 'merge' AND to_id = ?",
+          "SELECT COUNT(*) AS n FROM game_notices WHERE kind = 'merge' AND to_id = ?"
         )
           .bind(id)
           .first<number>('n');
@@ -114,7 +114,7 @@ export async function accountRoute(request: Request, env: Env, deps: RouteDeps):
       return messagePage('Not allowed', 'This account cannot change its name.', dev, 403);
     await setDisplayName(env.DB, account.id, fields!.get('name'));
     return see(
-      returnTo !== FALLBACK ? `/account?return=${encodeURIComponent(returnTo)}` : '/account',
+      returnTo !== FALLBACK ? `/account?return=${encodeURIComponent(returnTo)}` : '/account'
     );
   }
 
@@ -127,7 +127,7 @@ export async function accountRoute(request: Request, env: Env, deps: RouteDeps):
         'Try again in a minute',
         'We could not gather your games just now, so the download would be incomplete. Please try again in a minute.',
         dev,
-        503,
+        503
       );
     const data = { ...(await exportAccount(env.DB, account.id, deps.now())), games };
     return new Response(JSON.stringify(data, null, 2), {

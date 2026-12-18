@@ -66,13 +66,13 @@ export function makeHandler(deps: Deps): ExportedHandler<Env> {
             {
               status: 500,
               headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' },
-            },
+            }
           );
         return messagePage(
           'Something went wrong',
           'Something went wrong. Please try again.',
           isDevMode(env, new URL(request.url)),
-          500,
+          500
         );
       }
     },

@@ -44,7 +44,7 @@ export async function createGuest(db: D1Database, name: unknown, now: number): P
   };
   await db
     .prepare(
-      'INSERT INTO accounts (id, kind, display_name, created, last_seen) VALUES (?, ?, ?, ?, ?)',
+      'INSERT INTO accounts (id, kind, display_name, created, last_seen) VALUES (?, ?, ?, ?, ?)'
     )
     .bind(account.id, account.kind, account.display_name, account.created, account.last_seen)
     .run();
@@ -75,22 +75,22 @@ export interface AccountExport {
 export async function exportAccount(
   db: D1Database,
   id: string,
-  now: number,
+  now: number
 ): Promise<Omit<AccountExport, 'games'>> {
   const [account, identities, sessions] = await db.batch([
     db
       .prepare(
-        'SELECT id, kind, handle, display_name, created, upgraded, last_seen, handle_changed FROM accounts WHERE id = ?',
+        'SELECT id, kind, handle, display_name, created, upgraded, last_seen, handle_changed FROM accounts WHERE id = ?'
       )
       .bind(id),
     db
       .prepare(
-        'SELECT provider, email, created FROM identities WHERE account_id = ? ORDER BY created, provider',
+        'SELECT provider, email, created FROM identities WHERE account_id = ? ORDER BY created, provider'
       )
       .bind(id),
     db
       .prepare(
-        'SELECT created, last_seen, expires FROM sessions WHERE account_id = ? ORDER BY created',
+        'SELECT created, last_seen, expires FROM sessions WHERE account_id = ? ORDER BY created'
       )
       .bind(id),
   ]);
@@ -110,13 +110,13 @@ export async function deleteAccount(db: D1Database, id: string, now: number): Pr
   await db.batch([
     db
       .prepare(
-        'INSERT OR REPLACE INTO held_handles (handle, until) SELECT handle, ? FROM accounts WHERE id = ? AND handle IS NOT NULL',
+        'INSERT OR REPLACE INTO held_handles (handle, until) SELECT handle, ? FROM accounts WHERE id = ? AND handle IS NOT NULL'
       )
       .bind(now + HANDLE_HOLD_DAYS * DAY, id),
     db.prepare('DELETE FROM sessions WHERE account_id = ?').bind(id),
     db
       .prepare(
-        'DELETE FROM login_tokens WHERE lower(email) IN (SELECT lower(email) FROM identities WHERE account_id = ?)',
+        'DELETE FROM login_tokens WHERE lower(email) IN (SELECT lower(email) FROM identities WHERE account_id = ?)'
       )
       .bind(id),
     db.prepare('DELETE FROM identities WHERE account_id = ?').bind(id),

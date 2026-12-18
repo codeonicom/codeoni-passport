@@ -28,7 +28,7 @@ export function checkEmail(input: unknown): string | null {
 export async function createLoginToken(
   db: D1Database,
   email: string,
-  now: number,
+  now: number
 ): Promise<string> {
   const token = newSecret();
   // Expired links are never usable and each holds an address, so they go whenever a new one is made.
@@ -46,11 +46,11 @@ export async function createLoginToken(
 export async function useLoginToken(
   db: D1Database,
   token: string,
-  now: number,
+  now: number
 ): Promise<string | null> {
   return db
     .prepare(
-      'DELETE FROM login_tokens WHERE token_hash = ? AND used_at IS NULL AND expires > ? RETURNING email',
+      'DELETE FROM login_tokens WHERE token_hash = ? AND used_at IS NULL AND expires > ? RETURNING email'
     )
     .bind(await sha256Hex(token), now)
     .first<string>('email');
@@ -61,10 +61,10 @@ export function peekLoginToken(db: D1Database, token: string, now: number): Prom
   return sha256Hex(token).then((hash) =>
     db
       .prepare(
-        'SELECT email FROM login_tokens WHERE token_hash = ? AND used_at IS NULL AND expires > ?',
+        'SELECT email FROM login_tokens WHERE token_hash = ? AND used_at IS NULL AND expires > ?'
       )
       .bind(hash, now)
-      .first<string>('email'),
+      .first<string>('email')
   );
 }
 
@@ -88,7 +88,7 @@ export async function sendMagicLink(
   to: string,
   link: string,
   dev: boolean,
-  send: Deps['sendEmail'],
+  send: Deps['sendEmail']
 ): Promise<boolean> {
   if (dev) {
     console.log(`Sign-in link for ${to}: ${link}`);
@@ -101,7 +101,7 @@ export async function sendMagicLink(
     const code = (error as { code?: unknown } | null)?.code;
     console.error(
       'sign-in email failed:',
-      typeof code === 'string' ? code : error instanceof Error ? error.name : 'unknown',
+      typeof code === 'string' ? code : error instanceof Error ? error.name : 'unknown'
     );
     return false;
   }
