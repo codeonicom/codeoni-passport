@@ -20,9 +20,9 @@ The whole thing runs on Cloudflare: a Worker with a D1 database. Sending sign-in
 
 ## Run it locally
 
-You need Node.js 22 or newer. Wrangler (Cloudflare's tool for running and deploying a Worker) is not one of this project's dependencies: `npx` fetches it the first time you use it.
+You need Node.js 22 or newer. Wrangler (Cloudflare's tool for running and deploying a Worker) is installed with the project's other dependencies.
 
-Run these from the repository's top folder, except the first two lines.
+The commands below move between folders as they go.
 
 ```sh
 cd Source
@@ -30,14 +30,15 @@ npm install
 cd ..
 cp .dev.vars.example .dev.vars
 npx wrangler d1 migrations apply codeonipassport --local
-npx wrangler dev --port 8789 --local-upstream 127.0.0.1:8789
+cd Source
+npm run dev
 ```
 
 Then open http://127.0.0.1:8789/sign-in. In development mode the page has a "sign in without email" form, and an emailed link is printed in the terminal instead of sent.
 
 - `.dev.vars` is not committed. The copy holds a development signing key that is public on purpose. Outside development mode the service refuses to sign with it, and games can refuse a public key whose `x` is `DEV_TICKET_KEY_X` (in `Source/shared/ticket-verify.ts`).
 - Passport also calls the Bingo Worker (merges, deletions, and the games in the data download). To try those, run Bingo too, from its own repository: `npx wrangler dev --port 8788 --local-upstream 127.0.0.1:8788`, and open both on `127.0.0.1`. Without Bingo, everything else works, but the data download is refused (it would be missing the games) and notices to Bingo wait.
-- `--local-upstream` is needed. Without it Wrangler tells the Worker its host is `passport.codeoni.com` (from the route in `wrangler.jsonc`), and development mode, which needs a local host, stays off.
+- `npm run dev` passes `--local-upstream`, which is needed. Without it Wrangler tells the Worker its host is `passport.codeoni.com` (from the route in `wrangler.jsonc`), and development mode, which needs a local host, stays off.
 - The `--local` migration command and `wrangler dev` use a local database in `.wrangler/`, never the live one. Never add `--remote` to either.
 
 ## Tests
@@ -46,10 +47,21 @@ From the `Source` folder:
 
 ```sh
 npm test
-npm run typecheck
 ```
 
 `npm test` runs the unit tests inside the Workers runtime.
+
+### Check your changes
+
+Before opening a pull request, run these from the `Source` folder. The same checks run on every pull request:
+
+```sh
+npm run typecheck
+npm run format:check
+npm test
+```
+
+`npm run format` fixes formatting for you.
 
 There is also a live test that plays two browsers against a running copy: guest, sign-in, username, merge, download, sign-out and delete. With the server above running, in a second terminal:
 
@@ -62,14 +74,14 @@ It ends with `All checks passed.`, and can be run again against the same local d
 
 ## Deploy
 
-Steps for a fresh deployment, run from the repository's top folder:
+Steps for a fresh deployment. Run them from the repository's top folder, except step 6:
 
 1. Create the D1 database (`npx wrangler d1 create codeonipassport`) and paste its id into `wrangler.jsonc`.
 2. Apply all the migrations to it (`npx wrangler d1 migrations apply codeonipassport --remote`). Run it again after adding a migration.
 3. Make a signing key with `node Source/scripts/make-ticket-key.mjs`. Set the private half as the secret `TICKET_PRIVATE_KEY` (`npx wrangler secret put TICKET_PRIVATE_KEY`). The public half goes into each game's settings.
 4. For Google sign-in, make an OAuth client in Google Cloud with the redirect `https://passport.codeoni.com/auth/google/callback`, put its id in `GOOGLE_CLIENT_ID` in `wrangler.jsonc`, and set the secret `GOOGLE_CLIENT_SECRET`. Without an id the Google link does not show.
 5. For emailed links, put `mail.codeoni.com` on Cloudflare Email Service (a subdomain, so the main domain's own mail is left alone) so `no-reply@mail.codeoni.com` can send. Sending needs the Workers Paid plan.
-6. `npx wrangler deploy`. The service answers only on `passport.codeoni.com` (no workers.dev or preview address).
+6. `npm run deploy`, from the `Source` folder. The service answers only on `passport.codeoni.com` (no workers.dev or preview address).
 7. In the Cloudflare dashboard, add a rate-limiting rule for POST requests to `passport.codeoni.com`, as a second layer in front of the limits in the code.
 
 ## What it keeps
