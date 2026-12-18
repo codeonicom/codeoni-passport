@@ -9,17 +9,19 @@ import {
   useLoginToken,
 } from './email';
 import type { Env } from './env';
+import { sha256Hex } from './hash';
 import {
   clientIp,
   cookieName,
   formPostAllowed,
   ipLimitKey,
   isDevMode,
+  plain,
   readCookie,
   readForm,
 } from './http';
 import type { RouteDeps } from './index';
-import { LIMITS, hit, sha256Hex } from './limits';
+import { LIMITS, hit } from './limits';
 import { checkEmailPage, confirmEmailPage, messagePage, signInPage } from './pages';
 import { findSession } from './sessions';
 import { finishSignIn } from './sign-in';
@@ -36,16 +38,8 @@ export async function emailRoute(request: Request, env: Env, deps: RouteDeps): P
   const dev = isDevMode(env, url);
   const path = url.pathname;
   const post = request.method === 'POST';
-  if (path === '/auth/dev' && !dev)
-    return new Response('Not found.', {
-      status: 404,
-      headers: { 'X-Content-Type-Options': 'nosniff' },
-    });
-  if (post && !formPostAllowed(request))
-    return new Response('Forbidden.', {
-      status: 403,
-      headers: { 'X-Content-Type-Options': 'nosniff' },
-    });
+  if (path === '/auth/dev' && !dev) return plain('Not found.', 404);
+  if (post && !formPostAllowed(request)) return plain('Forbidden.', 403);
 
   const form = await readForm(request, url, dev);
   if (!form) return messagePage('Bad request', 'That form could not be read.', dev, 400);
@@ -61,11 +55,7 @@ export async function emailRoute(request: Request, env: Env, deps: RouteDeps): P
       current: (await session())?.account ?? null,
     });
   if (!post) {
-    if (path !== '/auth/email/confirm')
-      return new Response('Not found.', {
-        status: 404,
-        headers: { 'X-Content-Type-Options': 'nosniff' },
-      });
+    if (path !== '/auth/email/confirm') return plain('Not found.', 404);
     const token = url.searchParams.get('token') ?? '';
     const email = await peekLoginToken(env.DB, token, deps.now());
     if (email === null) return messagePage(...EXPIRED, dev, 400);
@@ -92,11 +82,7 @@ export async function emailRoute(request: Request, env: Env, deps: RouteDeps): P
     );
   }
 
-  if (path !== '/auth/email' && path !== '/auth/dev')
-    return new Response('Not found.', {
-      status: 404,
-      headers: { 'X-Content-Type-Options': 'nosniff' },
-    });
+  if (path !== '/auth/email' && path !== '/auth/dev') return plain('Not found.', 404);
   const email = checkEmail(fields!.get('email'));
   const again = async (problem: string, status: number) =>
     signInPage({

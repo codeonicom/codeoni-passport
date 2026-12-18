@@ -1,5 +1,9 @@
-export const HOUR = 3_600_000,
-  DAY = 86_400_000;
+// Counts requests per key in fixed windows, so a person cannot ask for sign-in emails, tickets or guests without end.
+import { DAY, HOUR } from './time';
+
+// Still exported from here for the tests, which read them from this module.
+export { DAY, HOUR } from './time';
+export { sha256Hex } from './hash';
 
 export const LIMITS = {
   magicPerEmail: { max: 3, window: HOUR },
@@ -30,10 +34,4 @@ export async function hit(
     .bind(key, start)
     .first<{ n: number }>();
   return row!.n <= limit.max;
-}
-
-// Limit keys hash emails and IPs so no raw address is stored. Sessions and sign-in links use it for their token fingerprints.
-export async function sha256Hex(text: string): Promise<string> {
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }

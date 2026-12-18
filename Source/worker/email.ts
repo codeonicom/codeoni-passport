@@ -1,7 +1,7 @@
 // Magic-link emails: the token, the message, and the call to Cloudflare's email sending.
 import type { Env } from './env';
 import type { Deps } from './index';
-import { sha256Hex } from './limits';
+import { sha256Hex } from './hash';
 import { escapeHtml } from './pages';
 import { newSecret } from './sessions';
 

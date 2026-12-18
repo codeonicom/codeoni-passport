@@ -1,10 +1,12 @@
 import { type AccountRow, getAccount } from './accounts';
-import { DAY, sha256Hex } from './limits';
+import { sha256Hex, toHex } from './hash';
+import { DAY } from './time';
 
 // The cookie is the secret, the database keeps a fingerprint.
 // A leaked database therefore cannot be replayed as cookies.
 
 export const SESSION_DAYS = 400;
+export const SESSION_SECONDS = SESSION_DAYS * 86_400;
 
 export interface Session {
   tokenHash: string;
@@ -13,8 +15,7 @@ export interface Session {
 }
 
 export function newSecret(): string {
-  const bytes = crypto.getRandomValues(new Uint8Array(32));
-  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+  return toHex(crypto.getRandomValues(new Uint8Array(32)));
 }
 
 // The insert as a statement, so a sign-in can run it in the same transaction as the account change it belongs to.

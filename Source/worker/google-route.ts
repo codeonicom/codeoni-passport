@@ -1,6 +1,7 @@
 // Sign in with Google: the redirect out, and the callback that finishes it.
 import { TICKET_ISSUER } from '../shared/ticket-verify';
 import type { Env } from './env';
+import { toHex } from './hash';
 import { clearCookie, cookieName, isDevMode, readCookie, safeReturn, setCookie } from './http';
 import { exchangeGoogleCode, googleAuthUrl, pkceChallenge } from './google';
 import type { RouteDeps } from './index';
@@ -13,9 +14,6 @@ const OAUTH_SECONDS = 600;
 // Keeps the oauth cookie well under the 4,096-byte browser limit; game addresses are short.
 const MAX_RETURN = 1000;
 const TOO_SLOW = 'Sign-in took too long or was started elsewhere. Please try again.';
-
-const toHex = (bytes: Uint8Array) =>
-  [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('');
 
 // Compared without stopping at the first difference. Both sides must already be 64 hex characters.
 function sameSecret(a: string, b: string): boolean {

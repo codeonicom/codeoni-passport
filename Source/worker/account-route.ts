@@ -1,7 +1,15 @@
 // The account page and what hangs off it: rename, sign out, download, delete, and the privacy page.
 import { deleteAccount, exportAccount, setDisplayName } from './accounts';
 import type { Env } from './env';
-import { clearCookie, cookieName, formPostAllowed, isDevMode, readCookie, readForm } from './http';
+import {
+  clearCookie,
+  cookieName,
+  formPostAllowed,
+  isDevMode,
+  plain,
+  readCookie,
+  readForm,
+} from './http';
 import type { RouteDeps } from './index';
 import { deliverNotices } from './notices';
 import { accountPage, deletedPage, messagePage, privacyPage, signOutPage } from './pages';
@@ -50,8 +58,6 @@ async function gamesOf(env: Env, id: string, timeout: number): Promise<unknown[]
   }
 }
 
-const plain = (text: string, status: number) =>
-  new Response(text, { status, headers: { 'X-Content-Type-Options': 'nosniff' } });
 const see = (location: string, cookie?: string) =>
   new Response(null, {
     status: 303,

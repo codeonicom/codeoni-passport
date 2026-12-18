@@ -1,4 +1,4 @@
-import { DAY } from './limits';
+import { DAY } from './time';
 import { forgetNotice } from './notices';
 import { HANDLE_HOLD_DAYS } from './usernames';
 

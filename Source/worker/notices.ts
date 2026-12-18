@@ -23,6 +23,9 @@ export function mergeNotice(
     .bind(fromId, toId, now, fromId);
 }
 
+// Notices sent per call unless the caller gives its own cap.
+const DEFAULT_DELIVERY_CAP = 100;
+
 interface NoticeRow {
   id: number;
   kind: 'forget' | 'merge';
@@ -32,7 +35,10 @@ interface NoticeRow {
 
 // Sends the oldest notices in order and removes each once Bingo has it. Stops at the first failure so a merge
 // always goes before a later forget of the same account. Never throws: the person's own action must not depend on Bingo.
-export async function deliverNotices(env: Pick<Env, 'DB' | 'BINGO'>, max = 100): Promise<number> {
+export async function deliverNotices(
+  env: Pick<Env, 'DB' | 'BINGO'>,
+  max = DEFAULT_DELIVERY_CAP,
+): Promise<number> {
   if (!env.BINGO) return 0;
   let sent = 0;
   try {

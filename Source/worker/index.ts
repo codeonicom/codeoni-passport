@@ -5,7 +5,7 @@ import type { MailMessage } from './email';
 import { sendWithCloudflare } from './email';
 import type { Env } from './env';
 import { googleRoute } from './google-route';
-import { isDevMode } from './http';
+import { isDevMode, plain } from './http';
 import { messagePage } from './pages';
 import { ticketRoute } from './ticket-route';
 import { usernameRoute } from './username-route';
@@ -54,11 +54,7 @@ export function makeHandler(deps: Deps): ExportedHandler<Env> {
     async fetch(request, env, ctx) {
       const path = new URL(request.url).pathname;
       const route = ROUTES[`${request.method} ${path}`];
-      if (!route)
-        return new Response('Not found.', {
-          status: 404,
-          headers: { 'X-Content-Type-Options': 'nosniff' },
-        });
+      if (!route) return plain('Not found.', 404);
       try {
         return await route(request, env, { ...deps, defer: (work) => ctx.waitUntil(work) });
       } catch (error) {

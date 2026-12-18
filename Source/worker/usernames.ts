@@ -1,5 +1,5 @@
 import type { AccountRow } from './accounts';
-import { DAY } from './limits';
+import { DAY } from './time';
 
 export const HANDLE_CHANGE_DAYS = 30;
 export const HANDLE_HOLD_DAYS = 90;
