@@ -52,7 +52,7 @@ npm test
 
 ### Check your changes
 
-Before opening a pull request, run this from the `Source` folder. It runs every check below, in order. The same checks run on every pull request, on Windows, macOS and Linux:
+Before opening a pull request, run this from the `Source` folder. It runs every check below, in order. The same checks run on Linux for every pull request; a run on macOS or Windows can be started by hand from the Actions tab:
 
 ```sh
 npm run check
