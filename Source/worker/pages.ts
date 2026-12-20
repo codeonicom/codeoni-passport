@@ -12,6 +12,11 @@ import {
 // "3 months" in the guest and privacy text is GUEST_LAPSE_DAYS (90 days, in clean-up.ts). It stays a literal
 // because a month is not exactly 30 days; change the words together with that constant.
 
+// Where the footer sends a visitor on the main site. The project page is added to the site separately.
+const SITE_HOME_URL = 'https://codeoni.com';
+const SITE_PLAYGROUND_URL = 'https://codeoni.com/playground';
+const SITE_PROJECT_URL = 'https://codeoni.com/projects/passport';
+
 export function escapeHtml(text: string): string {
   return text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 }
@@ -38,7 +43,8 @@ a:hover{text-decoration-thickness:2px}
 .word .oni{color:var(--accent)}
 .word .sub{font-weight:500;color:var(--muted)}
 .panel{display:grid;gap:16px;padding:28px;background:var(--surface);border:2px solid var(--text);border-radius:14px;box-shadow:6px 6px 0 var(--accent)}
-.bottom{margin-top:24px;text-align:center;font-size:.92rem}
+.bottom{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 24px;margin-top:24px;font-size:.92rem}
+.bottom nav{display:flex;flex-wrap:wrap;gap:8px 16px}
 .bottom a{color:var(--muted)}
 
 /* forms */
@@ -100,7 +106,7 @@ export function page(title: string, body: string, dev: boolean, status = 200): R
 <main class="panel">
 ${body}
 </main>
-<footer class="bottom"><a href="/privacy">Privacy</a></footer>
+<footer class="bottom"><nav aria-label="CodeOni"><a href="${SITE_HOME_URL}">by CodeOni</a><a href="${SITE_PLAYGROUND_URL}">Playground</a><a href="${SITE_PROJECT_URL}">About Passport</a></nav><a href="/privacy">Privacy</a></footer>
 </body></html>`;
   return new Response(html, { status, headers: pageHeaders(dev) });
 }
