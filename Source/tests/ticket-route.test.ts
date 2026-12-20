@@ -2,7 +2,7 @@ import { env } from 'cloudflare:workers';
 import { expect, it } from 'vitest';
 import { DEV_TICKET_KEY_X, verifyTicket } from '../shared/ticket-verify';
 import devKey from './dev-ticket-key.json' with { type: 'json' };
-import { call, sessionCookie } from './helpers';
+import { T, call, sessionCookie } from './helpers';
 
 interface TicketReply {
   ticket: string | null;
@@ -11,6 +11,7 @@ interface TicketReply {
 }
 
 const BINGO = 'https://bingo.codeoni.com';
+const SITE = 'https://codeoni.com';
 const ask = (body: object, cookie?: string, origin = BINGO) =>
   call('/api/ticket', {
     method: 'POST',
@@ -255,4 +256,89 @@ it('marks ticket replies nosniff, and varies the refused preflight by origin', a
   });
   expect(refused.status).toBe(403);
   expect(refused.headers.get('Vary')).toBe('Origin');
+});
+
+const askSite = (body: object, cookie?: string) => ask({ aud: 'site', ...body }, cookie, SITE);
+const accountCount = async () =>
+  (await env.DB.prepare('SELECT COUNT(*) AS n FROM accounts').first<{ n: number }>('n'))!;
+
+it('gives a visitor with no session nothing as the site, whatever the page asks', async () => {
+  const before = await accountCount();
+  const response = await askSite({ create: true, name: 'Ann' });
+  expect(await response.json()).toEqual({ ticket: null, expires: null, account: null });
+  expect(response.status).toBe(200);
+  expect(response.headers.get('Set-Cookie')).toBeNull();
+  expect(response.headers.get('Access-Control-Allow-Origin')).toBe(SITE);
+  expect(response.headers.get('Access-Control-Allow-Credentials')).toBe('true');
+  expect(await accountCount()).toBe(before);
+});
+it('gives a guest a site ticket without renaming the guest', async () => {
+  const cookie = sessionCookie(await ask({ aud: 'bingo', create: true, name: 'Ann' }));
+  const response = await askSite({ create: true, name: 'Mallory' }, cookie);
+  const reply = await response.json<TicketReply>();
+  expect(reply.account).toMatchObject({ kind: 'guest', name: 'Ann' });
+  expect(response.headers.get('Set-Cookie')).toBeNull();
+  const kept = await (await ask({ aud: 'bingo' }, cookie)).json<TicketReply>();
+  expect(kept.account!.name).toBe('Ann');
+  const claims = await verifyTicket(reply.ticket, env.TEST_TICKET_PUBLIC_KEY, 'site', T);
+  expect(claims).toMatchObject({ sub: reply.account!.id, aud: 'site' });
+  expect(await verifyTicket(reply.ticket, env.TEST_TICKET_PUBLIC_KEY, 'bingo', T)).toBeNull();
+});
+it('gives a full account a site ticket', async () => {
+  const first = await ask({ aud: 'bingo', create: true, name: 'Ann' });
+  const cookie = sessionCookie(first);
+  const id = (await first.json<TicketReply>()).account!.id;
+  await env.DB.prepare("UPDATE accounts SET kind = 'full', handle = 'site_ann' WHERE id = ?")
+    .bind(id)
+    .run();
+  const reply = await (await askSite({}, cookie)).json<TicketReply>();
+  expect(reply.account).toMatchObject({ id, kind: 'full', handle: 'site_ann' });
+  expect(reply.ticket).toMatch(/^ey/);
+});
+it('refuses each client asking for the other audience, with no CORS headers', async () => {
+  for (const [origin, aud] of [
+    [SITE, 'bingo'],
+    [BINGO, 'site'],
+    ['https://www.codeoni.com', 'site'],
+    ['https://evil.example', 'site'],
+    [SITE, 'dink'],
+  ]) {
+    const response = await ask({ aud, create: true }, undefined, origin);
+    expect(response.status).toBe(403);
+    expect(response.headers.get('Access-Control-Allow-Origin')).toBeNull();
+  }
+});
+it('answers the preflight for the main site too', async () => {
+  const pre = (origin: string) =>
+    call('/api/ticket', {
+      method: 'OPTIONS',
+      headers: { Origin: origin, 'Access-Control-Request-Method': 'POST' },
+    });
+  const allowed = await pre(SITE);
+  expect(allowed.status).toBe(204);
+  expect(allowed.headers.get('Access-Control-Allow-Origin')).toBe(SITE);
+  expect((await pre('https://www.codeoni.com')).status).toBe(403);
+});
+it('counts tickets per audience, so the limit for the site leaves Bingo working', async () => {
+  const cookie = sessionCookie(await ask({ aud: 'bingo', create: true }));
+  for (let i = 0; i < 120; i++) await askSite({}, cookie);
+  expect((await askSite({}, cookie)).status).toBe(429);
+  expect((await ask({ aud: 'bingo' }, cookie)).status).toBe(200);
+});
+it('counts site tickets apart from Bingo tickets the other way round too', async () => {
+  const cookie = sessionCookie(await ask({ aud: 'bingo', create: true }));
+  for (let i = 0; i < 119; i++) await ask({ aud: 'bingo' }, cookie);
+  expect((await ask({ aud: 'bingo' }, cookie)).status).toBe(429);
+  expect((await askSite({}, cookie)).status).toBe(200);
+});
+it('accepts the main site running locally in development mode, still making no guest', async () => {
+  const response = await call('/api/ticket', {
+    base: 'http://127.0.0.1:8789',
+    method: 'POST',
+    headers: { Origin: 'http://127.0.0.1:4173', 'Content-Type': 'application/json' },
+    body: '{"aud":"site","create":true}',
+  });
+  expect(response.status).toBe(200);
+  expect(await response.json()).toEqual({ ticket: null, expires: null, account: null });
+  expect(response.headers.get('Set-Cookie')).toBeNull();
 });

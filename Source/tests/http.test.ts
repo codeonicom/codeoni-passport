@@ -5,6 +5,7 @@ import {
   cookieName,
   corsHeaders,
   formPostAllowed,
+  anyClientOriginAllowed,
   gameOriginAllowed,
   ipLimitKey,
   isDevMode,
@@ -61,6 +62,20 @@ it('allows only each game its own origin, plus local ones in development', () =>
   expect(gameOriginAllowed(null, 'bingo', false)).toBe(false);
   expect(gameOriginAllowed('http://127.0.0.1:8788', 'bingo', false)).toBe(false);
   expect(gameOriginAllowed('http://127.0.0.1:8788', 'bingo', true)).toBe(true);
+});
+it('lets the main site ask as the site audience only, and no game ask as it', () => {
+  expect(gameOriginAllowed('https://codeoni.com', 'site', false)).toBe(true);
+  expect(gameOriginAllowed('https://codeoni.com', 'bingo', false)).toBe(false);
+  expect(gameOriginAllowed('https://bingo.codeoni.com', 'site', false)).toBe(false);
+  for (const bad of ['https://www.codeoni.com', 'https://codeoni.com:8443', 'http://codeoni.com'])
+    expect(gameOriginAllowed(bad, 'site', false)).toBe(false);
+});
+it('refuses an unknown audience, in development mode too', () => {
+  expect(gameOriginAllowed('http://127.0.0.1:4173', 'dink', true)).toBe(false);
+  expect(gameOriginAllowed('http://127.0.0.1:4173', 'site', true)).toBe(true);
+  expect(anyClientOriginAllowed('https://codeoni.com', false)).toBe(true);
+  expect(anyClientOriginAllowed('https://evil.example', false)).toBe(false);
+  expect(anyClientOriginAllowed(null, true)).toBe(false);
 });
 it('compares whole origins, not prefixes', () => {
   for (const bad of [

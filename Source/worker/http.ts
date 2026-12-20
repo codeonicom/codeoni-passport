@@ -13,9 +13,22 @@ export function isDevMode(env: Pick<Env, 'DEV_MODE'>, url: URL): boolean {
   return env.DEV_MODE === 'yes' && isLocal(url);
 }
 
-export const GAME_ORIGINS: Record<string, readonly string[]> = {
-  bingo: ['https://bingo.codeoni.com'],
+// A client is a site that may ask for tickets under its own audience name. `origins` are whole origins;
+// `makesGuests` says whether it may start a guest account or rename one (a game does, the main site never).
+export interface Client {
+  readonly origins: readonly string[];
+  readonly makesGuests: boolean;
+}
+
+export const CLIENTS: Readonly<Record<string, Client>> = {
+  bingo: { origins: ['https://bingo.codeoni.com'], makesGuests: true },
+  site: { origins: ['https://codeoni.com'], makesGuests: false },
 };
+
+// Only an own property counts, so names such as "constructor" are not clients.
+export function clientFor(audience: string): Client | null {
+  return Object.hasOwn(CLIENTS, audience) ? CLIENTS[audience] : null;
+}
 
 function parse(input: string | null): URL | null {
   if (!input) return null;
@@ -27,12 +40,19 @@ function parse(input: string | null): URL | null {
 }
 
 // Whole-origin comparison: the browser's Origin header is serialised, so a plain match is exact.
+// An unknown audience is refused, in development mode too.
 export function gameOriginAllowed(origin: string | null, audience: string, dev: boolean): boolean {
-  if (!origin) return false;
-  if (Object.hasOwn(GAME_ORIGINS, audience) && GAME_ORIGINS[audience].includes(origin)) return true;
+  const client = clientFor(audience);
+  if (!origin || !client) return false;
+  if (client.origins.includes(origin)) return true;
   if (!dev) return false;
   const url = parse(origin);
   return url !== null && url.protocol === 'http:' && isLocal(url) && url.origin === origin;
+}
+
+// Whether this origin may ask for any client's tickets: the check that runs before the body is read.
+export function anyClientOriginAllowed(origin: string | null, dev: boolean): boolean {
+  return Object.keys(CLIENTS).some((audience) => gameOriginAllowed(origin, audience, dev));
 }
 
 // How long a browser may remember the answer to a preflight request.
