@@ -17,6 +17,8 @@ export interface Deps {
   sendEmail: (env: Env, message: MailMessage) => Promise<void>;
   /** How long the download waits for Bingo, in milliseconds. Tests shorten it. */
   exportTimeout?: number;
+  /** How long the account page waits for Bingo's numbers, in milliseconds. Tests shorten it. */
+  statsTimeout?: number;
 }
 
 // What a route gets: the shared deps, plus a way to let work finish after the response has gone.

@@ -1,4 +1,5 @@
 // The account page and what hangs off it: rename, sign out, download, delete, and the privacy page.
+import { accountView } from './account-view';
 import { deleteAccount, exportAccount, setDisplayName } from './accounts';
 import type { Env } from './env';
 import {
@@ -12,7 +13,7 @@ import {
 } from './http';
 import type { RouteDeps } from './index';
 import { deliverNotices } from './notices';
-import { accountPage, deletedPage, messagePage, privacyPage, signOutPage } from './pages';
+import { deletedPage, messagePage, privacyPage, signOutPage } from './pages';
 import { endSession, findSession } from './sessions';
 
 const FALLBACK = '/account';
@@ -97,10 +98,12 @@ export async function accountRoute(request: Request, env: Env, deps: RouteDeps):
   if (!account && path === '/account/delete') return deleteRefused(dev);
   if (!account) return see(`/sign-in?return=${encodeURIComponent(returnTo)}`);
   const view = (problem?: string) =>
-    accountPage({
+    accountView({
+      env,
       account,
       returnTo,
-      backTo: returnTo !== FALLBACK ? returnTo : null,
+      tab: url.searchParams.get('tab'),
+      statsTimeout: deps.statsTimeout,
       dev,
       problem,
     });
@@ -113,8 +116,11 @@ export async function accountRoute(request: Request, env: Env, deps: RouteDeps):
     if (!full || account.status !== 'active')
       return messagePage('Not allowed', 'This account cannot change its name.', dev, 403);
     await setDisplayName(env.DB, account.id, fields!.get('name'));
+    // The name form is on the overview, so that is where the person lands, whichever tab they came from.
     return see(
-      returnTo !== FALLBACK ? `/account?return=${encodeURIComponent(returnTo)}` : '/account'
+      returnTo !== FALLBACK
+        ? `/account?tab=overview&return=${encodeURIComponent(returnTo)}`
+        : '/account?tab=overview'
     );
   }
 

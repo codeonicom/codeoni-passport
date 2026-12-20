@@ -15,6 +15,8 @@ export interface GamesBinding {
   forgetAccount(id: string): Promise<void>;
   mergeAccount(fromId: string, toId: string): Promise<void>;
   exportAccount(id: string): Promise<unknown[]>;
+  /** The numbers for the account page. Optional: Bingo may not have this method yet, and the page copes (see account-stats.ts). */
+  accountStats?(id: string): Promise<unknown>;
 }
 
 // What the Worker is given at run time. Secrets are set by the owner; the rest is in wrangler.jsonc.

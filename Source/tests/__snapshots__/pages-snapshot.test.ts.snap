@@ -1,5 +1,122 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
+exports[`renders the accountBingoTabFromSite page unchanged 1`] = `
+"200
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Your account - CodeOni Passport</title>
+<style>…</style>
+</head><body>
+<header class="top"><h1 class="word">code<span class="oni">oni</span> <span class="sub">passport</span></h1></header>
+<main class="panel">
+<p><a class="back" href="https://codeoni.com/blog/a?b=&#34;1&#34;">Back to codeoni.com</a></p>
+<h2>Your account</h2>
+<nav class="tabs" aria-label="Account sections"><a href="/account?tab=overview&#38;return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22">Overview</a><a href="/account?tab=bingo&#38;return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22" aria-current="page">Bingo</a></nav>
+<section class="stats"><h3>Against people</h3><dl class="rows"><div><dt>Played</dt><dd>16</dd></div><div><dt>Won / lost / drawn</dt><dd>9 / 5 / 2</dd></div><div><dt>Win rate</dt><dd>56%</dd></div><div><dt>Streak now / best</dt><dd>2 / 5</dd></div><div><dt>Calls in a win</dt><dd>11.4</dd></div><div><dt>Lost on the clock</dt><dd>1</dd></div></dl></section>
+<section class="stats"><h3>Against the computer</h3><dl class="rows"><div><dt>Played</dt><dd>8</dd></div><div><dt>Won / lost / drawn</dt><dd>4 / 4 / 0</dd></div><div><dt>Win rate</dt><dd>50%</dd></div><div><dt>Streak now / best</dt><dd>2 / 5</dd></div><div><dt>Calls in a win</dt><dd>11.4</dd></div><div><dt>Lost on the clock</dt><dd>1</dd></div></dl></section>
+<section class="stats"><dl class="rows"><div><dt>Abandoned, last 30 days</dt><dd>1</dd></div></dl>
+<p class="hint">A game counts as abandoned when you stop responding. Abandoned games are not counted above.</p></section>
+<p><a href="https://bingo.codeoni.com/me">See every game in Bingo</a></p>
+</main>
+<footer class="bottom"><nav aria-label="CodeOni"><a href="https://codeoni.com">by CodeOni</a><a href="https://codeoni.com/playground">Playground</a><a href="https://codeoni.com/projects/passport">About Passport</a></nav><a href="/privacy">Privacy</a></footer>
+</body></html>"
+`;
+
+exports[`renders the accountBingoUnavailable page unchanged 1`] = `
+"200
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Your account - CodeOni Passport</title>
+<style>…</style>
+</head><body>
+<header class="top"><h1 class="word">code<span class="oni">oni</span> <span class="sub">passport</span></h1></header>
+<main class="panel">
+<p><a class="btn ghost" href="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">Back to Bingo</a></p>
+<h2>Your account</h2>
+<nav class="tabs" aria-label="Account sections"><a href="/account?tab=bingo&#38;return=https%3A%2F%2Fbingo.codeoni.com%2Fplay%3Fa%3D1%26b%3D%222%22" aria-current="page">Bingo</a><a href="/account?tab=overview&#38;return=https%3A%2F%2Fbingo.codeoni.com%2Fplay%3Fa%3D1%26b%3D%222%22">Overview</a></nav>
+<p class="notice">Your Bingo numbers are not available just now. Your games are safe.</p>
+<p><a href="https://bingo.codeoni.com/me">Go to Bingo</a></p>
+</main>
+<footer class="bottom"><nav aria-label="CodeOni"><a href="https://codeoni.com">by CodeOni</a><a href="https://codeoni.com/playground">Playground</a><a href="https://codeoni.com/projects/passport">About Passport</a></nav><a href="/privacy">Privacy</a></footer>
+</body></html>"
+`;
+
+exports[`renders the accountBingoZeroes page unchanged 1`] = `
+"200
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Your account - CodeOni Passport</title>
+<style>…</style>
+</head><body>
+<header class="top"><h1 class="word">code<span class="oni">oni</span> <span class="sub">passport</span></h1></header>
+<main class="panel">
+<p><a class="btn ghost" href="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">Back to Bingo</a></p>
+<h2>Your account</h2>
+<nav class="tabs" aria-label="Account sections"><a href="/account?tab=bingo&#38;return=https%3A%2F%2Fbingo.codeoni.com%2Fplay%3Fa%3D1%26b%3D%222%22" aria-current="page">Bingo</a><a href="/account?tab=overview&#38;return=https%3A%2F%2Fbingo.codeoni.com%2Fplay%3Fa%3D1%26b%3D%222%22">Overview</a></nav>
+<section class="stats"><h3>Against people</h3><p class="hint">No games yet.</p></section>
+<section class="stats"><h3>Against the computer</h3><p class="hint">No games yet.</p></section>
+<section class="stats"><dl class="rows"><div><dt>Abandoned, last 30 days</dt><dd>0</dd></div></dl>
+<p class="hint">A game counts as abandoned when you stop responding. Abandoned games are not counted above.</p></section>
+<p><a href="https://bingo.codeoni.com/me">See every game in Bingo</a></p>
+</main>
+<footer class="bottom"><nav aria-label="CodeOni"><a href="https://codeoni.com">by CodeOni</a><a href="https://codeoni.com/playground">Playground</a><a href="https://codeoni.com/projects/passport">About Passport</a></nav><a href="/privacy">Privacy</a></footer>
+</body></html>"
+`;
+
+exports[`renders the accountFromBingo page unchanged 1`] = `
+"200
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Your account - CodeOni Passport</title>
+<style>…</style>
+</head><body>
+<header class="top"><h1 class="word">code<span class="oni">oni</span> <span class="sub">passport</span></h1></header>
+<main class="panel">
+<p><a class="btn ghost" href="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">Back to Bingo</a></p>
+<h2>Your account</h2>
+<nav class="tabs" aria-label="Account sections"><a href="/account?tab=bingo&#38;return=https%3A%2F%2Fbingo.codeoni.com%2Fplay%3Fa%3D1%26b%3D%222%22" aria-current="page">Bingo</a><a href="/account?tab=overview&#38;return=https%3A%2F%2Fbingo.codeoni.com%2Fplay%3Fa%3D1%26b%3D%222%22">Overview</a></nav>
+<section class="stats"><h3>Against people</h3><dl class="rows"><div><dt>Played</dt><dd>16</dd></div><div><dt>Won / lost / drawn</dt><dd>9 / 5 / 2</dd></div><div><dt>Win rate</dt><dd>56%</dd></div><div><dt>Streak now / best</dt><dd>2 / 5</dd></div><div><dt>Calls in a win</dt><dd>11.4</dd></div><div><dt>Lost on the clock</dt><dd>1</dd></div></dl></section>
+<section class="stats"><h3>Against the computer</h3><dl class="rows"><div><dt>Played</dt><dd>8</dd></div><div><dt>Won / lost / drawn</dt><dd>4 / 4 / 0</dd></div><div><dt>Win rate</dt><dd>50%</dd></div><div><dt>Streak now / best</dt><dd>2 / 5</dd></div><div><dt>Calls in a win</dt><dd>11.4</dd></div><div><dt>Lost on the clock</dt><dd>1</dd></div></dl></section>
+<section class="stats"><dl class="rows"><div><dt>Abandoned, last 30 days</dt><dd>1</dd></div></dl>
+<p class="hint">A game counts as abandoned when you stop responding. Abandoned games are not counted above.</p></section>
+<p><a href="https://bingo.codeoni.com/me">See every game in Bingo</a></p>
+</main>
+<footer class="bottom"><nav aria-label="CodeOni"><a href="https://codeoni.com">by CodeOni</a><a href="https://codeoni.com/playground">Playground</a><a href="https://codeoni.com/projects/passport">About Passport</a></nav><a href="/privacy">Privacy</a></footer>
+</body></html>"
+`;
+
+exports[`renders the accountFromBingoGuest page unchanged 1`] = `
+"200
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Your account - CodeOni Passport</title>
+<style>…</style>
+</head><body>
+<header class="top"><h1 class="word">code<span class="oni">oni</span> <span class="sub">passport</span></h1></header>
+<main class="panel">
+<p><a class="btn ghost" href="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">Back to Bingo</a></p>
+<h2>Your account</h2>
+<nav class="tabs" aria-label="Account sections"><a href="/account?tab=bingo&#38;return=https%3A%2F%2Fbingo.codeoni.com%2Fplay%3Fa%3D1%26b%3D%222%22" aria-current="page">Bingo</a><a href="/account?tab=overview&#38;return=https%3A%2F%2Fbingo.codeoni.com%2Fplay%3Fa%3D1%26b%3D%222%22">Overview</a></nav>
+<section class="stats"><h3>Against people</h3><dl class="rows"><div><dt>Played</dt><dd>16</dd></div><div><dt>Won / lost / drawn</dt><dd>9 / 5 / 2</dd></div><div><dt>Win rate</dt><dd>56%</dd></div><div><dt>Streak now / best</dt><dd>2 / 5</dd></div><div><dt>Calls in a win</dt><dd>11.4</dd></div><div><dt>Lost on the clock</dt><dd>1</dd></div></dl></section>
+<section class="stats"><h3>Against the computer</h3><dl class="rows"><div><dt>Played</dt><dd>8</dd></div><div><dt>Won / lost / drawn</dt><dd>4 / 4 / 0</dd></div><div><dt>Win rate</dt><dd>50%</dd></div><div><dt>Streak now / best</dt><dd>2 / 5</dd></div><div><dt>Calls in a win</dt><dd>11.4</dd></div><div><dt>Lost on the clock</dt><dd>1</dd></div></dl></section>
+<section class="stats"><dl class="rows"><div><dt>Abandoned, last 30 days</dt><dd>1</dd></div></dl>
+<p class="hint">A game counts as abandoned when you stop responding. Abandoned games are not counted above.</p></section>
+<p><a href="https://bingo.codeoni.com/me">See every game in Bingo</a></p>
+</main>
+<footer class="bottom"><nav aria-label="CodeOni"><a href="https://codeoni.com">by CodeOni</a><a href="https://codeoni.com/playground">Playground</a><a href="https://codeoni.com/projects/passport">About Passport</a></nav><a href="/privacy">Privacy</a></footer>
+</body></html>"
+`;
+
 exports[`renders the accountFull page unchanged 1`] = `
 "200
 {"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
@@ -11,22 +128,25 @@ exports[`renders the accountFull page unchanged 1`] = `
 </head><body>
 <header class="top"><h1 class="word">code<span class="oni">oni</span> <span class="sub">passport</span></h1></header>
 <main class="panel">
+<p><a class="back" href="https://codeoni.com/blog/a?b=&#34;1&#34;">Back to codeoni.com</a></p>
 <h2>Your account</h2>
-<p><a class="back" href="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">Back to the game</a></p>
-<dl class="rows"><div><dt>Username</dt><dd>@ann_1 <a href="/choose-username?return=https%3A%2F%2Fbingo.codeoni.com%2Fplay%3Fa%3D1%26b%3D%222%22">Change</a></dd></div></dl>
+<nav class="tabs" aria-label="Account sections"><a href="/account?tab=overview&#38;return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22" aria-current="page">Overview</a><a href="/account?tab=bingo&#38;return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22">Bingo</a></nav>
+<dl class="rows"><div><dt>Name</dt><dd>Ann &#60;b&#62;</dd></div><div><dt>Username</dt><dd>@ann_1 <a href="/choose-username?return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22">Change</a></dd></div><div><dt>Member since</dt><dd>January 2027</dd></div><div><dt>Signs in with</dt><dd>Google, Email link</dd></div></dl>
+<p class="line"><a href="/account?tab=bingo&#38;return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22">Bingo: 24 games, 13 wins</a></p>
 <form method="post" action="/account/name">
-<input type="hidden" name="return" value="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">
+<input type="hidden" name="return" value="https://codeoni.com/blog/a?b=&#34;1&#34;">
 <label>Display name<input name="name" value="Ann &#60;b&#62;" maxlength="200" autocomplete="off"></label>
 <button type="submit">Save name</button>
 </form>
 <div class="actions"><a href="/account/data">Download my data</a><form method="post" action="/sign-out">
-<input type="hidden" name="return" value="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">
+<input type="hidden" name="return" value="https://codeoni.com/blog/a?b=&#34;1&#34;">
 <button class="ghost" type="submit">Sign out</button>
 </form></div>
 <section class="zone danger-zone">
 <h3>Delete my account</h3>
 <p class="hint">This removes your account and cannot be undone. Type delete to confirm.</p>
 <form method="post" action="/account/delete">
+<input type="hidden" name="return" value="https://codeoni.com/blog/a?b=&#34;1&#34;">
 <label>Type delete<input name="confirm" autocomplete="off" required></label>
 <button class="danger" type="submit">Delete my account</button>
 </form>
@@ -49,7 +169,9 @@ exports[`renders the accountFullNoHandle page unchanged 1`] = `
 <main class="panel">
 <h2>Your account</h2>
 <p class="problem" role="alert">No</p>
-<dl class="rows"><div><dt>Username</dt><dd>not chosen yet <a href="/choose-username?return=%2Faccount">Choose one</a></dd></div></dl>
+<nav class="tabs" aria-label="Account sections"><a href="/account?tab=overview" aria-current="page">Overview</a><a href="/account?tab=bingo">Bingo</a></nav>
+<dl class="rows"><div><dt>Name</dt><dd>Ann &#60;b&#62;</dd></div><div><dt>Username</dt><dd>not chosen yet <a href="/choose-username?return=%2Faccount">Choose one</a></dd></div><div><dt>Member since</dt><dd>January 2027</dd></div></dl>
+<p class="line"><a href="/account?tab=bingo">Bingo: not available just now</a></p>
 <form method="post" action="/account/name">
 <input type="hidden" name="return" value="/account">
 <label>Display name<input name="name" value="Ann &#60;b&#62;" maxlength="200" autocomplete="off"></label>
@@ -63,6 +185,7 @@ exports[`renders the accountFullNoHandle page unchanged 1`] = `
 <h3>Delete my account</h3>
 <p class="hint">This removes your account and cannot be undone. Type delete to confirm.</p>
 <form method="post" action="/account/delete">
+<input type="hidden" name="return" value="/account">
 <label>Type delete<input name="confirm" autocomplete="off" required></label>
 <button class="danger" type="submit">Delete my account</button>
 </form>
@@ -84,10 +207,13 @@ exports[`renders the accountGuest page unchanged 1`] = `
 <header class="top"><h1 class="word">code<span class="oni">oni</span> <span class="sub">passport</span></h1></header>
 <main class="panel">
 <h2>Your account</h2>
-<p>You are playing as Ann &#60;b&#62;, a guest on this browser. Sign in to keep your games on any device. A guest not used for 3 months is removed.</p>
-<p><a class="btn" href="/sign-in?return=https%3A%2F%2Fbingo.codeoni.com%2Fplay%3Fa%3D1%26b%3D%222%22">Sign in</a></p>
+<nav class="tabs" aria-label="Account sections"><a href="/account?tab=overview" aria-current="page">Overview</a><a href="/account?tab=bingo">Bingo</a></nav>
+<p>Playing as Ann &#60;b&#62;, a guest on this browser. Sign in to keep your games on any device. A guest not used for 3 months is removed.</p>
+<dl class="rows"><div><dt>Member since</dt><dd>January 2027</dd></div></dl>
+<p class="line"><a href="/account?tab=bingo">Bingo: 24 games, 13 wins</a></p>
+<p><a class="btn" href="/sign-in?return=%2Faccount">Sign in</a></p>
 <form method="post" action="/sign-out">
-<input type="hidden" name="return" value="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">
+<input type="hidden" name="return" value="/account">
 <button class="ghost" type="submit">Sign out</button>
 </form>
 </main>
@@ -106,15 +232,120 @@ exports[`renders the accountGuestProblem page unchanged 1`] = `
 </head><body>
 <header class="top"><h1 class="word">code<span class="oni">oni</span> <span class="sub">passport</span></h1></header>
 <main class="panel">
+<p><a class="btn ghost" href="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">Back to Bingo</a></p>
 <h2>Your account</h2>
 <p class="problem" role="alert">Bad &#60;p&#62;</p>
-<p><a class="back" href="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">Back to the game</a></p>
-<p>You are playing as Ann &#60;b&#62;, a guest on this browser. Sign in to keep your games on any device. A guest not used for 3 months is removed.</p>
+<nav class="tabs" aria-label="Account sections"><a href="/account?tab=bingo&#38;return=https%3A%2F%2Fbingo.codeoni.com%2Fplay%3Fa%3D1%26b%3D%222%22">Bingo</a><a href="/account?tab=overview&#38;return=https%3A%2F%2Fbingo.codeoni.com%2Fplay%3Fa%3D1%26b%3D%222%22" aria-current="page">Overview</a></nav>
+<p>Playing as Ann &#60;b&#62;, a guest on this browser. Sign in to keep your games on any device. A guest not used for 3 months is removed.</p>
+<dl class="rows"><div><dt>Member since</dt><dd>January 2027</dd></div></dl>
+<p class="line"><a href="/account?tab=bingo&#38;return=https%3A%2F%2Fbingo.codeoni.com%2Fplay%3Fa%3D1%26b%3D%222%22">Bingo: 24 games, 13 wins</a></p>
 <p><a class="btn" href="/sign-in?return=https%3A%2F%2Fbingo.codeoni.com%2Fplay%3Fa%3D1%26b%3D%222%22">Sign in</a></p>
 <form method="post" action="/sign-out">
 <input type="hidden" name="return" value="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">
 <button class="ghost" type="submit">Sign out</button>
 </form>
+</main>
+<footer class="bottom"><nav aria-label="CodeOni"><a href="https://codeoni.com">by CodeOni</a><a href="https://codeoni.com/playground">Playground</a><a href="https://codeoni.com/projects/passport">About Passport</a></nav><a href="/privacy">Privacy</a></footer>
+</body></html>"
+`;
+
+exports[`renders the accountMergeWaiting page unchanged 1`] = `
+"200
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Your account - CodeOni Passport</title>
+<style>…</style>
+</head><body>
+<header class="top"><h1 class="word">code<span class="oni">oni</span> <span class="sub">passport</span></h1></header>
+<main class="panel">
+<p><a class="btn ghost" href="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">Back to Bingo</a></p>
+<h2>Your account</h2>
+<nav class="tabs" aria-label="Account sections"><a href="/account?tab=bingo&#38;return=https%3A%2F%2Fbingo.codeoni.com%2Fplay%3Fa%3D1%26b%3D%222%22" aria-current="page">Bingo</a><a href="/account?tab=overview&#38;return=https%3A%2F%2Fbingo.codeoni.com%2Fplay%3Fa%3D1%26b%3D%222%22">Overview</a></nav>
+<p class="notice">Games you played as a guest are still moving to this account. They will show here soon.</p>
+<section class="stats"><h3>Against people</h3><dl class="rows"><div><dt>Played</dt><dd>16</dd></div><div><dt>Won / lost / drawn</dt><dd>9 / 5 / 2</dd></div><div><dt>Win rate</dt><dd>56%</dd></div><div><dt>Streak now / best</dt><dd>2 / 5</dd></div><div><dt>Calls in a win</dt><dd>11.4</dd></div><div><dt>Lost on the clock</dt><dd>1</dd></div></dl></section>
+<section class="stats"><h3>Against the computer</h3><dl class="rows"><div><dt>Played</dt><dd>8</dd></div><div><dt>Won / lost / drawn</dt><dd>4 / 4 / 0</dd></div><div><dt>Win rate</dt><dd>50%</dd></div><div><dt>Streak now / best</dt><dd>2 / 5</dd></div><div><dt>Calls in a win</dt><dd>11.4</dd></div><div><dt>Lost on the clock</dt><dd>1</dd></div></dl></section>
+<section class="stats"><dl class="rows"><div><dt>Abandoned, last 30 days</dt><dd>1</dd></div></dl>
+<p class="hint">A game counts as abandoned when you stop responding. Abandoned games are not counted above.</p></section>
+<p><a href="https://bingo.codeoni.com/me">See every game in Bingo</a></p>
+</main>
+<footer class="bottom"><nav aria-label="CodeOni"><a href="https://codeoni.com">by CodeOni</a><a href="https://codeoni.com/playground">Playground</a><a href="https://codeoni.com/projects/passport">About Passport</a></nav><a href="/privacy">Privacy</a></footer>
+</body></html>"
+`;
+
+exports[`renders the accountOtherSubdomain page unchanged 1`] = `
+"200
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Your account - CodeOni Passport</title>
+<style>…</style>
+</head><body>
+<header class="top"><h1 class="word">code<span class="oni">oni</span> <span class="sub">passport</span></h1></header>
+<main class="panel">
+<h2>Your account</h2>
+<nav class="tabs" aria-label="Account sections"><a href="/account?tab=overview&#38;return=https%3A%2F%2Fdink.codeoni.com%2Fx" aria-current="page">Overview</a><a href="/account?tab=bingo&#38;return=https%3A%2F%2Fdink.codeoni.com%2Fx">Bingo</a></nav>
+<dl class="rows"><div><dt>Name</dt><dd>Ann &#60;b&#62;</dd></div><div><dt>Username</dt><dd>@ann_1 <a href="/choose-username?return=https%3A%2F%2Fdink.codeoni.com%2Fx">Change</a></dd></div><div><dt>Member since</dt><dd>January 2027</dd></div><div><dt>Signs in with</dt><dd>Google, Email link</dd></div></dl>
+<p class="line"><a href="/account?tab=bingo&#38;return=https%3A%2F%2Fdink.codeoni.com%2Fx">Bingo: 24 games, 13 wins</a></p>
+<form method="post" action="/account/name">
+<input type="hidden" name="return" value="https://dink.codeoni.com/x">
+<label>Display name<input name="name" value="Ann &#60;b&#62;" maxlength="200" autocomplete="off"></label>
+<button type="submit">Save name</button>
+</form>
+<div class="actions"><a href="/account/data">Download my data</a><form method="post" action="/sign-out">
+<input type="hidden" name="return" value="https://dink.codeoni.com/x">
+<button class="ghost" type="submit">Sign out</button>
+</form></div>
+<section class="zone danger-zone">
+<h3>Delete my account</h3>
+<p class="hint">This removes your account and cannot be undone. Type delete to confirm.</p>
+<form method="post" action="/account/delete">
+<input type="hidden" name="return" value="https://dink.codeoni.com/x">
+<label>Type delete<input name="confirm" autocomplete="off" required></label>
+<button class="danger" type="submit">Delete my account</button>
+</form>
+</section>
+</main>
+<footer class="bottom"><nav aria-label="CodeOni"><a href="https://codeoni.com">by CodeOni</a><a href="https://codeoni.com/playground">Playground</a><a href="https://codeoni.com/projects/passport">About Passport</a></nav><a href="/privacy">Privacy</a></footer>
+</body></html>"
+`;
+
+exports[`renders the accountOverviewUnavailable page unchanged 1`] = `
+"200
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Your account - CodeOni Passport</title>
+<style>…</style>
+</head><body>
+<header class="top"><h1 class="word">code<span class="oni">oni</span> <span class="sub">passport</span></h1></header>
+<main class="panel">
+<p><a class="back" href="https://codeoni.com/blog/a?b=&#34;1&#34;">Back to codeoni.com</a></p>
+<h2>Your account</h2>
+<nav class="tabs" aria-label="Account sections"><a href="/account?tab=overview&#38;return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22" aria-current="page">Overview</a><a href="/account?tab=bingo&#38;return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22">Bingo</a></nav>
+<dl class="rows"><div><dt>Name</dt><dd>Ann &#60;b&#62;</dd></div><div><dt>Username</dt><dd>@ann_1 <a href="/choose-username?return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22">Change</a></dd></div><div><dt>Member since</dt><dd>January 2027</dd></div><div><dt>Signs in with</dt><dd>Google, Email link</dd></div></dl>
+<p class="line"><a href="/account?tab=bingo&#38;return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22">Bingo: not available just now</a></p>
+<form method="post" action="/account/name">
+<input type="hidden" name="return" value="https://codeoni.com/blog/a?b=&#34;1&#34;">
+<label>Display name<input name="name" value="Ann &#60;b&#62;" maxlength="200" autocomplete="off"></label>
+<button type="submit">Save name</button>
+</form>
+<div class="actions"><a href="/account/data">Download my data</a><form method="post" action="/sign-out">
+<input type="hidden" name="return" value="https://codeoni.com/blog/a?b=&#34;1&#34;">
+<button class="ghost" type="submit">Sign out</button>
+</form></div>
+<section class="zone danger-zone">
+<h3>Delete my account</h3>
+<p class="hint">This removes your account and cannot be undone. Type delete to confirm.</p>
+<form method="post" action="/account/delete">
+<input type="hidden" name="return" value="https://codeoni.com/blog/a?b=&#34;1&#34;">
+<label>Type delete<input name="confirm" autocomplete="off" required></label>
+<button class="danger" type="submit">Delete my account</button>
+</form>
+</section>
 </main>
 <footer class="bottom"><nav aria-label="CodeOni"><a href="https://codeoni.com">by CodeOni</a><a href="https://codeoni.com/playground">Playground</a><a href="https://codeoni.com/projects/passport">About Passport</a></nav><a href="/privacy">Privacy</a></footer>
 </body></html>"

@@ -2,8 +2,10 @@
 // The shared stylesheet is cut out to keep the snapshot readable; the email body is pinned in email.test.ts.
 import { expect, it } from 'vitest';
 import type { AccountRow } from '../worker/accounts';
+import { arrive } from '../worker/account-arrival';
+import { type AccountView, accountPage } from '../worker/account-page';
+import type { BingoStats, StatsLine } from '../worker/account-stats';
 import {
-  accountPage,
   checkEmailPage,
   chooseUsernamePage,
   confirmEmailPage,
@@ -19,7 +21,7 @@ const base: AccountRow = {
   kind: 'full',
   handle: 'ann_1',
   display_name: 'Ann <b>',
-  created: 1,
+  created: 1_798_761_600_000,
   upgraded: 1,
   last_seen: 1,
   handle_changed: null,
@@ -28,6 +30,50 @@ const base: AccountRow = {
 const guest: AccountRow = { ...base, kind: 'guest', handle: null, upgraded: null };
 const noHandle: AccountRow = { ...base, handle: null };
 const back = 'https://bingo.codeoni.com/play?a=1&b="2"';
+const site = 'https://codeoni.com/blog/a?b="1"';
+const line: StatsLine = {
+  played: 16,
+  wins: 9,
+  losses: 5,
+  draws: 2,
+  winRate: 0.5625,
+  currentStreak: 2,
+  bestStreak: 5,
+  avgCallsInWin: 11.44,
+  lostOnClock: 1,
+};
+const none: StatsLine = {
+  played: 0,
+  wins: 0,
+  losses: 0,
+  draws: 0,
+  winRate: null,
+  currentStreak: 0,
+  bestStreak: 0,
+  avgCallsInWin: null,
+  lostOnClock: 0,
+};
+const stats: BingoStats = {
+  people: line,
+  computer: { ...line, played: 8, wins: 4, losses: 4, draws: 0, winRate: 0.5 },
+  abandonedLast30Days: 1,
+};
+
+// The account page as it is for one way of arriving; `over` changes anything else.
+function account(returnTo: string, tab: string | null, over: Partial<AccountView> = {}) {
+  const dev = over.dev ?? false;
+  return () =>
+    accountPage({
+      account: base,
+      returnTo,
+      arrival: arrive(returnTo, over.problem ? 'overview' : tab, dev),
+      stats,
+      providers: ['email', 'google'],
+      mergeWaiting: false,
+      dev,
+      ...over,
+    });
+}
 
 async function render(response: Response): Promise<string> {
   const html = (await response.text()).replace(/<style>[\s\S]*?<\/style>/, '<style>…</style>');
@@ -55,18 +101,26 @@ const pages: Record<string, () => Response> = {
   checkEmail: () => checkEmailPage(false),
   confirmEmail: () => confirmEmailPage('tok<1>', back, 'a&b@example.com', false, false),
   confirmEmailGuest: () => confirmEmailPage('tok1', back, 'a@example.com', true, true),
-  accountGuest: () => accountPage({ account: guest, returnTo: back, backTo: null, dev: false }),
-  accountGuestProblem: () =>
-    accountPage({ account: guest, returnTo: back, backTo: back, dev: false, problem: 'Bad <p>' }),
-  accountFull: () => accountPage({ account: base, returnTo: back, backTo: back, dev: false }),
-  accountFullNoHandle: () =>
-    accountPage({
-      account: noHandle,
-      returnTo: '/account',
-      backTo: null,
-      dev: true,
-      problem: 'No',
-    }),
+  accountGuest: account('/account', null, { account: guest, providers: [] }),
+  accountGuestProblem: account(back, null, { account: guest, providers: [], problem: 'Bad <p>' }),
+  accountFull: account(site, null),
+  accountFullNoHandle: account('/account', null, {
+    account: noHandle,
+    providers: [],
+    stats: null,
+    dev: true,
+    problem: 'No',
+  }),
+  accountFromBingo: account(back, null),
+  accountFromBingoGuest: account(back, null, { account: guest, providers: [] }),
+  accountBingoTabFromSite: account(site, 'bingo'),
+  accountOtherSubdomain: account('https://dink.codeoni.com/x', null),
+  accountBingoZeroes: account(back, null, {
+    stats: { people: none, computer: none, abandonedLast30Days: 0 },
+  }),
+  accountBingoUnavailable: account(back, null, { stats: null }),
+  accountOverviewUnavailable: account(site, null, { stats: null }),
+  accountMergeWaiting: account(back, null, { mergeWaiting: true }),
   signOut: () => signOutPage(back, false),
   deleted: () => deletedPage(false),
   privacy: () => privacyPage(true),

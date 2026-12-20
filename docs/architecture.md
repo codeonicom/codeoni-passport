@@ -15,6 +15,7 @@ game server: checks a ticket with the public key. It never calls us.
 - **The Worker** (`index.ts`) is a table of method-and-path to route file. Anything not in the table is a 404. It has no state of its own.
 - **D1** is Cloudflare's SQLite database. The tables are in `Source/migrations/`. `0001_accounts.sql` has `accounts`, `identities` (the ways into a full account), `sessions`, `login_tokens` (email links), `held_handles` (usernames kept after a delete) and `limits` (request counters). `0002_game_notices.sql` adds `game_notices` (merges and deletions waiting to be told to Bingo).
 - **The routes** are `ticket-route.ts` (tickets), `email-route.ts` (email links and the development form), `google-route.ts`, `username-route.ts` and `account-route.ts` (the account page, sign-out, download, delete and the privacy page).
+- **The account page** is four small files: `account-arrival.ts` (where the visitor came from, so the tabs and the back button), `account-stats.ts` (Bingo's numbers, checked), `account-view.ts` (gathers what the page shows) and `account-page.ts` (draws it).
 - **The pages** (`pages.ts`) are plain HTML with no script. Every page is sent with `Cache-Control: no-store`, because each one is for one person (it names their address, or the account they are signed in as).
 - **A ticket** is made by `ticket-sign.ts` and checked by `Source/shared/ticket-verify.ts`. The checking file is copied word for word into each game.
 - The address rules (where a sign-in may send you back to, which game sites may ask for tickets, cookie names) are in `http.ts`.
@@ -130,13 +131,25 @@ Forms are accepted only from the service's own pages, because a sibling subdomai
 
 ## The account page, and deleting
 
-`/account` shows the username, the display name, a download of everything kept about the person (`/account/data`, with no session tokens in it), sign-out, and delete. Deleting needs the word `delete` typed. It removes the account, its identities, its sessions and any sign-in links for its addresses, in one batch, and holds the username for 90 days. `/privacy` says what is kept. Deleting also writes a `forget` notice, so Bingo removes the person's name from its game records (opponents then see "Deleted player", or "Former guest" for games played as a guest; Bingo keeps one record linking the old id to a replacement id that belongs to nobody, so repeating is safe, and no name stays).
+`/account` is one page with tabs, drawn as plain links (`/account?tab=overview`, `/account?tab=bingo`; the current one has `aria-current="page"`). The tab names are a fixed list; an unknown `tab` is read as the default. Where the person came from is judged from the `return` address, after it has been checked to be on CodeOni:
 
-A guest's page can sign in or sign out, but cannot rename, download or delete.
+| `return` address | Tabs | Back button |
+|---|---|---|
+| A game's origin from `CLIENTS` (Bingo) | That game first and selected, then Overview | "Back to Bingo", to the exact address |
+| `https://codeoni.com` | Overview selected, then the games | "Back to codeoni.com", quieter |
+| Anything else on CodeOni, or none | Overview selected, then the games | None |
+
+The back button is matched by whole origin against `CLIENTS` (`account-arrival.ts`); local copies of Bingo and the site count only in development mode. The return address still carries sign-in, username and sign-out redirects as before; only the visible button is narrow, and an address that is not a known origin is never written into the page as a link (it appears only URL-encoded in the page's own links and in the forms' hidden `return` field).
+
+The Overview shows the name, username (with its change link), member since (month and year, UTC), how the person signs in (Google, Email link, or both; a guest's page says it is a guest on this browser), one line per game, and below them the forms: display name, download, sign-out and delete. A guest can sign in or sign out, but cannot rename, download or delete. A page that answers a failed delete always shows the Overview, where the form is. The Bingo tab shows the numbers against people and against the computer, and the games abandoned in the last 30 days.
+
+Bingo's numbers come from `accountStats(id)` on the `BINGO` binding, asked once per page load whichever tab is shown, in parallel with the account's own reads, and waited for at most 2 seconds. Its reply (`{ people, computer, abandonedLast30Days }`, described once in `account-stats.ts`) is checked field by field before anything is shown, and only the known fields are copied. If there is no binding, the method does not exist yet, it throws, is slow, or answers in another shape, the page still answers 200 and says "Your Bingo numbers are not available just now. Your games are safe." The Bingo tab also says when a merge of a guest into this account is still waiting in `game_notices` (one read; the page never sends notices itself).
+
+Deleting needs the word `delete` typed. It removes the account, its identities, its sessions and any sign-in links for its addresses, in one batch, and holds the username for 90 days. `/privacy` says what is kept. Deleting also writes a `forget` notice, so Bingo removes the person's name from its game records (opponents then see "Deleted player", or "Former guest" for games played as a guest; Bingo keeps one record linking the old id to a replacement id that belongs to nobody, so repeating is safe, and no name stays).
 
 ## Telling games
 
-Games keep their own records of games played. Passport tells Bingo (the `BINGO` service binding, entrypoint `Games`) about two changes: `mergeAccount(from, to)` when a guest joins an account, and `forgetAccount(id)` when an account is deleted or a guest lapses. The data download asks it `exportAccount(id)`.
+Games keep their own records of games played. Passport tells Bingo (the `BINGO` service binding, entrypoint `Games`) about two changes: `mergeAccount(from, to)` when a guest joins an account, and `forgetAccount(id)` when an account is deleted or a guest lapses. The data download asks it `exportAccount(id)`, and the account page asks it `accountStats(id)`.
 
 A change and its notice are written in **one D1 batch** (`game_notices`, `notices.ts`), so neither can happen without the other. The notice is sent after the reply (`ctx.waitUntil`), so a request never waits on Bingo. `deliverNotices` sends the oldest first and stops at the first failure, so a merge always goes before a later forget of the same account. A notice is removed only once Bingo has it; a failed one stays and is retried by the daily clean-up (and, for merges into a person's own account, by that person's next data download). Bingo's calls are safe to repeat. A person's own action succeeds whether or not Bingo answers.
 
