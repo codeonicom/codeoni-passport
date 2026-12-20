@@ -2,7 +2,7 @@
 
 One CodeOni account for every game on [codeoni.com](https://codeoni.com).
 
-Anyone who opens a game gets a guest account made for them automatically, so there is nothing to sign up for before playing. A guest can later sign in with Google or an emailed link and keep what they have played. A game never sees a password or a cookie: it is handed a short-lived signed ticket that says who the player is, and checks it with a public key.
+Anyone who opens a game gets a guest account made for them automatically, so there is nothing to sign up for before playing. A guest can later sign in with Google or an emailed link and keep what they have played. A game never sees a password or a cookie: it is handed a short-lived signed ticket that says who the player is, and checks it with a public key. Each client (Bingo, and the main site under the audience `site`) is listed with its allowed origin in `CLIENTS` in `Source/worker/http.ts`; the main site only reads who is signed in and never makes a guest.
 
 ## How it is built
 

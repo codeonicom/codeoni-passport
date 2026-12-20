@@ -3,7 +3,8 @@
 import { type AccountRow, cleanDisplayName, createGuest, setDisplayName } from './accounts';
 import type { Env } from './env';
 import {
-  GAME_ORIGINS,
+  anyClientOriginAllowed,
+  clientFor,
   clientIp,
   cookieName,
   corsHeaders,
@@ -48,20 +49,14 @@ export async function ticketRoute(request: Request, env: Env, deps: Deps): Promi
   const origin = request.headers.get('Origin');
 
   if (request.method === 'OPTIONS') {
-    const allowed =
-      origin !== null &&
-      Object.keys(GAME_ORIGINS).some((aud) => gameOriginAllowed(origin, aud, dev));
-    return allowed
+    return origin !== null && anyClientOriginAllowed(origin, dev)
       ? new Response(null, { status: 204, headers: corsHeaders(origin) })
       : new Response(null, { status: 403, headers: { Vary: 'Origin' } });
   }
 
   // Judge the origin before reading anything, so a stranger's request costs us nothing.
   const sameOrigin = { Vary: 'Origin' };
-  if (
-    origin === null ||
-    !Object.keys(GAME_ORIGINS).some((aud) => gameOriginAllowed(origin, aud, dev))
-  ) {
+  if (origin === null || !anyClientOriginAllowed(origin, dev)) {
     return json({ error: 'This site may not ask for tickets.' }, 403, sameOrigin);
   }
 
@@ -107,8 +102,12 @@ async function issue(
   cors: Record<string, string>
 ): Promise<Response> {
   const now = deps.now();
+  // A client that does not make guests never creates or renames one, whatever the page sends.
+  const makesGuests = clientFor(audience)?.makesGuests === true;
+  const create = makesGuests && body.create === true;
+  const name = makesGuests ? body.name : undefined;
   // A bad or missing key fails here, before a guest or session is made that no ticket could ever go with.
-  if (body.create === true || readCookie(request, cookieName(url, 'session')))
+  if (create || readCookie(request, cookieName(url, 'session')))
     await checkSigningKey(env.TICKET_PRIVATE_KEY, isDevMode(env, url));
   const existing = await findSession(env.DB, readCookie(request, cookieName(url, 'session')), now);
   let account: AccountRow;
@@ -119,7 +118,7 @@ async function issue(
     account = existing.account;
     mergedFrom = existing.mergedFrom;
     if (account.status === 'banned') return json({ error: 'This account cannot play.' }, 403, cors);
-  } else if (body.create === true) {
+  } else if (create) {
     // Without CF-Connecting-IP (only possible off Cloudflare) all callers share one bucket.
     if (
       !(await hit(
@@ -131,7 +130,7 @@ async function issue(
     ) {
       return json({ error: 'Too many new players from here. Try again later.' }, 429, cors);
     }
-    account = await createGuest(env.DB, body.name, now);
+    account = await createGuest(env.DB, name, now);
     mergedFrom = null;
     cookie = setCookie(
       url,
@@ -143,17 +142,18 @@ async function issue(
     return json({ ticket: null, expires: null, account: null } satisfies TicketReply, 200, cors);
   }
 
-  // Every ticket counts, the first one included.
-  if (!(await hit(env.DB, `tickets:${account.id}`, LIMITS.ticketsPerAccount, now))) {
+  // Every ticket counts, the first one included. Each audience has its own allowance, so asking as one
+  // client cannot use up what another needs.
+  if (!(await hit(env.DB, `tickets:${audience}:${account.id}`, LIMITS.ticketsPerAccount, now))) {
     return json({ error: 'Too many requests. Try again in a while.' }, 429, cors, cookie);
   }
 
   // A guest's name is whatever its game last said; a full account keeps the name it chose.
-  if (account.kind === 'guest' && typeof body.name === 'string') {
-    const name = cleanDisplayName(body.name);
-    if (name !== account.display_name) {
-      await setDisplayName(env.DB, account.id, name);
-      account.display_name = name;
+  if (account.kind === 'guest' && typeof name === 'string') {
+    const clean = cleanDisplayName(name);
+    if (clean !== account.display_name) {
+      await setDisplayName(env.DB, account.id, clean);
+      account.display_name = clean;
     }
   }
 

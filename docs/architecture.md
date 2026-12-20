@@ -50,7 +50,18 @@ A ticket is a compact JWT: three base64url parts joined by dots. Its header is a
 
 A game checks a ticket with `verifyTicket` in `ticket-verify.ts`, giving it the public key (a JWK kept in the game's settings), its own name as the audience, and the time. That is all it needs: **a game never sees the cookie**, never calls this service, and never holds a secret. Only this service holds the private key, as a Worker secret.
 
-Who may ask is decided by the page's `Origin`. Only a game's own address is accepted (`https://bingo.codeoni.com` for Bingo), and only that origin gets CORS headers in the reply, so a page on any other site can neither get a ticket nor read one. The general origin check (is this origin allowed for any game) runs before the body is read; the per-game check (is it allowed for the `aud` the page named) runs after the body is parsed.
+Who may ask is decided by the page's `Origin`, against the table of clients `CLIENTS` in `http.ts`. Each client has an audience name (the `aud` it asks for), its allowed origins and whether it may make guests. There are two:
+
+| Audience | Allowed origin | May make or rename guests |
+|---|---|---|
+| `bingo` | `https://bingo.codeoni.com` | yes |
+| `site` | `https://codeoni.com` | no |
+
+An origin must match exactly: no wildcard, no suffix, so `https://www.codeoni.com` is not the site. Only an allowed origin gets CORS headers in the reply, so a page on any other site can neither get a ticket nor read one. The general origin check (is this origin allowed for any client) runs before the body is read; the per-client check (is it allowed for the `aud` the page named) runs after the body is parsed. An unknown audience is refused, and so is one client asking for another's audience.
+
+For a client that may not make guests (`site`), the route ignores `create` and `name`: a visitor with no session gets `{ ticket: null, expires: null, account: null }`, and a guest's display name is never changed. A visitor who has a session gets a real ticket, like any client. Tickets are counted per audience (`tickets:<audience>:<account id>`), so asking as `site` cannot use up a player's `bingo` allowance.
+
+Adding a client is one entry in `CLIENTS`, plus its public-key check on the receiving side. Its audience name is then the `aud` in its tickets.
 
 A ticket cannot be taken back once issued. The 10 minutes bound how long a ticket for a deleted account keeps working.
 
@@ -96,7 +107,7 @@ Development mode is on only when `DEV_MODE` is `yes` **and** the host is `localh
 
 - a "sign in without email" form (`POST /auth/dev`) that signs in as any address with no link;
 - magic links printed to the console;
-- local `http://` addresses accepted as game origins and as return addresses;
+- local `http://` addresses accepted as origins for any known client (a local main site runs on port 4173) and as return addresses;
 - links and the Google return address built from the request's own origin, and a page policy that allows local form targets.
 
 Local runs use a local database, so they never touch the live one. A key pair for signing tickets is committed in `Source/tests/dev-ticket-key.json`, and its private half is in `.dev.vars.example`. Live never trusts it: the live private key is a secret set by the owner, and outside development mode the ticket route refuses to sign when the key's public `x` equals `DEV_TICKET_KEY_X` (exported from `ticket-verify.ts`, so a game can refuse that key too).
@@ -112,7 +123,7 @@ Counters are rows in `limits`, in fixed windows (a UTC hour or day), updated wit
 | Magic links per email address | 3 an hour |
 | Magic links per IP address (an IPv6 /64 counts as one) | 10 an hour |
 | Magic links in total | 300 a day |
-| Tickets per account | 120 an hour |
+| Tickets per account, for each audience | 120 an hour |
 | New guests per IP address | 20 an hour |
 
 Forms are accepted only from the service's own pages, because a sibling subdomain is the same site to the browser and `SameSite=Lax` alone would let it post here. The `Origin` must be this site; an absent or `null` `Origin` is accepted only when the browser itself sends `Sec-Fetch-Site: same-origin` (a page cannot set that header), and any other `Origin` is refused whatever `Sec-Fetch-Site` says. Pages send `Referrer-Policy: same-origin`, so no other site ever sees a sign-in link's address; `no-referrer` must not be used, because browsers then send `Origin: null` on the service's own form posts. Bodies are capped at 4 KB while being read.
