@@ -1,0 +1,416 @@
+// The account page's tabs, the way back, and Bingo's numbers: what a person sees for each way of arriving.
+import { env } from 'cloudflare:workers';
+import { expect, it } from 'vitest';
+import { arrive } from '../worker/account-arrival';
+import { STATS_TIMEOUT, type BingoStats, type StatsLine } from '../worker/account-stats';
+import { createGuest } from '../worker/accounts';
+import type { GamesBinding } from '../worker/env';
+import { pageHeaders } from '../worker/http';
+import { createSession } from '../worker/sessions';
+import { T, call, fullAccount } from './helpers';
+
+const GAME = 'https://bingo.codeoni.com';
+const SITE = 'https://codeoni.com';
+
+async function signedIn(providers: string[] = []) {
+  const account = await fullAccount();
+  for (const provider of providers) {
+    await env.DB.prepare(
+      'INSERT INTO identities (provider, subject, account_id, email, created) VALUES (?, ?, ?, ?, ?)'
+    )
+      .bind(provider, `${provider}-${account.id}`, account.id, `${account.id}@example.com`, T)
+      .run();
+  }
+  return { id: account.id, cookie: `__Host-session=${await createSession(env.DB, account.id, T)}` };
+}
+async function guestIn() {
+  const guest = await createGuest(env.DB, 'Gus', T);
+  return { id: guest.id, cookie: `__Host-session=${await createSession(env.DB, guest.id, T)}` };
+}
+
+const line = (over: Partial<StatsLine> = {}): StatsLine => ({
+  played: 16,
+  wins: 9,
+  losses: 5,
+  draws: 2,
+  winRate: 0.5625,
+  currentStreak: 2,
+  bestStreak: 5,
+  avgCallsInWin: 11.44,
+  lostOnClock: 1,
+  ...over,
+});
+const good: BingoStats = {
+  people: line(),
+  computer: line({ played: 8, wins: 4, losses: 4, draws: 0, winRate: 0.5 }),
+  abandonedLast30Days: 3,
+};
+const zero = line({
+  played: 0,
+  wins: 0,
+  losses: 0,
+  draws: 0,
+  winRate: null,
+  currentStreak: 0,
+  bestStreak: 0,
+  avgCallsInWin: null,
+  lostOnClock: 0,
+});
+const bingoWith = (accountStats?: (id: string) => Promise<unknown>): GamesBinding => ({
+  forgetAccount: async () => {},
+  mergeAccount: async () => {},
+  exportAccount: async () => [],
+  ...(accountStats ? { accountStats } : {}),
+});
+const open = (path: string, cookie: string, BINGO?: GamesBinding, statsTimeout?: number) =>
+  call(path, { cookie, env: { BINGO } }, { statsTimeout });
+const bingoTab = (ret = `${GAME}/play`) => `/account?return=${encodeURIComponent(ret)}`;
+const UNAVAILABLE = 'Your Bingo numbers are not available just now. Your games are safe.';
+const current = (html: string) => [
+  ...html.matchAll(/<a href="([^"]*)" aria-current="page">([^<]*)</g),
+];
+const tabs = (html: string) => html.match(/<nav class="tabs"[\s\S]*?<\/nav>/)![0];
+
+it('arriving from Bingo puts the Bingo tab first and selected, with a way back to the exact address', async () => {
+  const { cookie } = await signedIn();
+  const html = await (
+    await open(
+      bingoTab(`${GAME}/play?game=7`),
+      cookie,
+      bingoWith(async () => good)
+    )
+  ).text();
+  expect(html).toContain(`<a class="btn ghost" href="${GAME}/play?game=7">Back to Bingo</a>`);
+  expect(tabs(html).indexOf('>Bingo<')).toBeLessThan(tabs(html).indexOf('>Overview<'));
+  expect(current(html).map((m) => m[2])).toEqual(['Bingo']);
+  expect(html).toContain('Against people');
+  expect(html).toContain('56%');
+  expect(html).toContain('11.4');
+  expect(html).toContain('9 / 5 / 2');
+  expect(html).toContain('Abandoned, last 30 days');
+  expect(html).toContain('A game counts as abandoned when you stop responding.');
+  expect(html).toContain('See every game in Bingo');
+  expect(html).not.toContain('/account/data');
+  expect(html).not.toContain('Save name');
+});
+it('keeps the return address on every tab link', async () => {
+  const { cookie } = await signedIn();
+  const ret = `${GAME}/play?game=7&x=1`;
+  const html = await (
+    await open(
+      bingoTab(ret),
+      cookie,
+      bingoWith(async () => good)
+    )
+  ).text();
+  const encoded = encodeURIComponent(ret);
+  expect(tabs(html)).toContain(`href="/account?tab=bingo&#38;return=${encoded}"`);
+  expect(tabs(html)).toContain(`href="/account?tab=overview&#38;return=${encoded}"`);
+  const overview = await (
+    await open(
+      `/account?tab=overview&return=${encoded}`,
+      cookie,
+      bingoWith(async () => good)
+    )
+  ).text();
+  expect(current(overview).map((m) => m[2])).toEqual(['Overview']);
+  expect(overview).toContain(`href="${ret.replace('&', '&#38;')}">Back to Bingo`);
+});
+it('shows a guest arriving from Bingo their own numbers, asked for by their own id', async () => {
+  const { id, cookie } = await guestIn();
+  const asked: string[] = [];
+  const BINGO = bingoWith(async (who) => (asked.push(who), good));
+  const html = await (await open(bingoTab(), cookie, BINGO)).text();
+  expect(asked).toEqual([id]);
+  expect(current(html).map((m) => m[2])).toEqual(['Bingo']);
+  expect(html).toContain('Back to Bingo');
+  expect(html).toContain('Against the computer');
+});
+it('arriving from codeoni.com shows the overview, the summary and a quiet way back', async () => {
+  const { cookie } = await signedIn(['email', 'google']);
+  const html = await (
+    await open(
+      `/account?return=${encodeURIComponent(`${SITE}/blog/a`)}`,
+      cookie,
+      bingoWith(async () => good)
+    )
+  ).text();
+  expect(html).toContain(`<a class="back" href="${SITE}/blog/a">Back to codeoni.com</a>`);
+  expect(html).not.toContain('Back to Bingo');
+  expect(current(html).map((m) => m[2])).toEqual(['Overview']);
+  expect(tabs(html).indexOf('>Overview<')).toBeLessThan(tabs(html).indexOf('>Bingo<'));
+  expect(html).toContain('<dt>Member since</dt><dd>January 2027</dd>');
+  expect(html).toContain('<dt>Signs in with</dt><dd>Google, Email link</dd>');
+  expect(html).toContain('Bingo: 24 games, 13 wins');
+  for (const kept of ['/account/name', '/account/data', 'action="/sign-out"', '/account/delete'])
+    expect(html).toContain(kept);
+});
+it('the overview opens the Bingo tab from the games line, and can be reached with no way back', async () => {
+  const { cookie } = await signedIn(['email']);
+  const html = await (
+    await open(
+      '/account',
+      cookie,
+      bingoWith(async () => good)
+    )
+  ).text();
+  expect(html).not.toContain('Back to');
+  expect(current(html).map((m) => m[2])).toEqual(['Overview']);
+  expect(html).toContain('<dd>Email link</dd>');
+  expect(html).toContain('<a href="/account?tab=bingo">Bingo: 24 games, 13 wins</a>');
+  const tab = await (
+    await open(
+      '/account?tab=bingo',
+      cookie,
+      bingoWith(async () => good)
+    )
+  ).text();
+  expect(current(tab).map((m) => m[2])).toEqual(['Bingo']);
+  expect(tab).not.toContain('Back to');
+});
+it('shows a guest the overview with the sign-in button and their own game line', async () => {
+  const { cookie } = await guestIn();
+  const html = await (
+    await open(
+      '/account',
+      cookie,
+      bingoWith(async () => good)
+    )
+  ).text();
+  expect(html).toContain('Playing as Gus, a guest on this browser.');
+  expect(html).toContain('/sign-in?return=%2Faccount');
+  expect(html).toContain('<dt>Member since</dt>');
+  expect(html).not.toContain('Signs in with');
+  expect(html).toContain('Bingo: 24 games, 13 wins');
+});
+
+it.each([
+  ['another CodeOni subdomain', 'https://dink.codeoni.com/x'],
+  ['the www address of the site', 'https://www.codeoni.com/'],
+  ['a lookalike host', 'https://bingo.codeoni.com.evil.example/'],
+  ['a host that only ends the same', 'https://notbingo.codeoni.com/'],
+  ['an insecure address', 'http://bingo.codeoni.com/'],
+  ['a port on the game', 'https://bingo.codeoni.com:8443/'],
+  ['an address with a user name', 'https://bingo.codeoni.com@evil.example/'],
+  ['a script address', 'javascript:alert(1)'],
+  ['another site', 'https://evil.example/'],
+])('shows no way back for %s, and never links to it', async (_name, ret) => {
+  const { cookie } = await signedIn();
+  const html = await (
+    await open(
+      `/account?return=${encodeURIComponent(ret)}`,
+      cookie,
+      bingoWith(async () => good)
+    )
+  ).text();
+  expect(html).not.toContain('Back to');
+  expect(html).not.toContain('class="back"');
+  expect(html).not.toMatch(/href="https?:\/\/(?!codeoni\.com|bingo\.codeoni\.com)/);
+  expect(html).not.toContain('evil.example');
+  expect(current(html).map((m) => m[2])).toEqual(['Overview']);
+});
+it('matches the way back by whole origin through the clients table, local copies only in development', () => {
+  expect(arrive(`${GAME}/x`, null, false).back).toEqual({
+    href: `${GAME}/x`,
+    label: 'Back to Bingo',
+    fromGame: true,
+  });
+  expect(arrive(`${SITE}/`, null, false).back?.label).toBe('Back to codeoni.com');
+  expect(arrive('https://bingo.codeoni.com.evil.example/', null, false).back).toBeNull();
+  expect(arrive('/account', null, false).back).toBeNull();
+  expect(arrive('http://127.0.0.1:8788/p', null, false).back).toBeNull();
+  expect(arrive('http://127.0.0.1:8788/p', null, true).back?.label).toBe('Back to Bingo');
+  expect(arrive('http://127.0.0.1:9999/p', null, true).back).toBeNull();
+});
+it.each(['nope', 'constructor', '__proto__', '<script>alert(1)</script>', 'BINGO', ''])(
+  'reads the unknown tab %j as the default and never writes it into the page',
+  async (tab) => {
+    const { cookie } = await signedIn();
+    const BINGO = bingoWith(async () => good);
+    const direct = await (
+      await open(`/account?tab=${encodeURIComponent(tab)}`, cookie, BINGO)
+    ).text();
+    expect(current(direct).map((m) => m[2])).toEqual(['Overview']);
+    const fromGame = await (
+      await open(`${bingoTab()}&tab=${encodeURIComponent(tab)}`, cookie, BINGO)
+    ).text();
+    expect(current(fromGame).map((m) => m[2])).toEqual(['Bingo']);
+    if (tab) expect(direct + fromGame).not.toContain(tab);
+  }
+);
+
+it('shows both lines of numbers, and a plain line for a side with no games', async () => {
+  const { cookie } = await signedIn();
+  const html = await (
+    await open(
+      '/account?tab=bingo',
+      cookie,
+      bingoWith(async () => ({ ...good, people: zero }))
+    )
+  ).text();
+  expect(html).toContain('No games yet.');
+  expect(html).toContain('Against the computer');
+  const none = await (
+    await open(
+      '/account?tab=bingo',
+      cookie,
+      bingoWith(async () => ({ people: zero, computer: zero, abandonedLast30Days: 0 }))
+    )
+  ).text();
+  expect(none.match(/No games yet\./g)).toHaveLength(2);
+  expect(none).toContain('<dt>Abandoned, last 30 days</dt><dd>0</dd>');
+  expect(none).not.toContain(UNAVAILABLE);
+  expect(
+    await (
+      await open(
+        '/account',
+        cookie,
+        bingoWith(async () => ({ people: zero, computer: zero, abandonedLast30Days: 0 }))
+      )
+    ).text()
+  ).toContain('Bingo: 0 games, 0 wins');
+});
+
+const slow = () => new Promise<never>(() => {});
+const odd: [string, unknown][] = [
+  ['nothing', null],
+  ['a text', 'numbers'],
+  ['an empty object', {}],
+  ['no computer line', { people: line(), abandonedLast30Days: 1 }],
+  ['a text for the count', { ...good, abandonedLast30Days: '3' }],
+  ['a negative count', { ...good, abandonedLast30Days: -1 }],
+  ['a fractional count', { ...good, abandonedLast30Days: 1.5 }],
+  ['a line with a missing field', { ...good, people: { ...line(), wins: undefined } }],
+  ['a win rate over one', { ...good, people: line({ winRate: 2 }) }],
+  ['a text in a line', { ...good, computer: line({ played: '8' as never }) }],
+  ['a line that is a list', { ...good, people: [] }],
+  ['an infinite number', { ...good, people: line({ avgCallsInWin: Infinity }) }],
+];
+const failures: [string, GamesBinding | undefined, number?][] = [
+  ['slower than the limit', bingoWith(slow), 30],
+  [
+    'an error thrown',
+    bingoWith(async () => {
+      throw new Error('boom');
+    }),
+  ],
+  [
+    'an error thrown at once',
+    bingoWith(() => {
+      throw new Error('boom');
+    }),
+  ],
+  ['a method Bingo does not have yet', bingoWith()],
+  ['no Bingo at all', undefined],
+  ...odd.map(([name, reply]): [string, GamesBinding] => [
+    `a reply of ${name}`,
+    bingoWith(async () => reply),
+  ]),
+];
+it.each(failures)(
+  'still answers 200 with the "not available" wording when Bingo gives %s',
+  async (_name, BINGO, timeout) => {
+    const { cookie } = await signedIn();
+    const tab = await open('/account?tab=bingo', cookie, BINGO, timeout);
+    expect(tab.status).toBe(200);
+    const html = await tab.text();
+    expect(html).toContain(UNAVAILABLE);
+    expect(html).toContain('<a href="https://bingo.codeoni.com/me">Go to Bingo</a>');
+    expect(html).not.toContain('Against people');
+    const overview = await (await open('/account', cookie, BINGO, timeout)).text();
+    expect(overview).toContain('Bingo: not available just now');
+    expect(overview).toContain('/account/data');
+  }
+);
+it('waits for Bingo no longer than two seconds, and does not show numbers that arrive late', async () => {
+  expect(STATS_TIMEOUT).toBe(2000);
+  const { cookie } = await signedIn();
+  const late = bingoWith(() => new Promise((resolve) => setTimeout(() => resolve(good), 80)));
+  expect(await (await open('/account?tab=bingo', cookie, late, 20)).text()).toContain(UNAVAILABLE);
+  expect(await (await open('/account?tab=bingo', cookie, late, 2000)).text()).toContain(
+    'Against people'
+  );
+});
+it('copies only the known fields from Bingo into the page', async () => {
+  const { cookie } = await signedIn();
+  const extra = { ...good, secret: 'LEAK-1', people: { ...line(), email: 'LEAK-2' } };
+  const html = await (
+    await open(
+      '/account?tab=bingo',
+      cookie,
+      bingoWith(async () => extra)
+    )
+  ).text();
+  expect(html).toContain('Against people');
+  expect(html).not.toContain('LEAK');
+});
+
+const addMerge = (from: string, to: string) =>
+  env.DB.prepare(
+    "INSERT INTO game_notices (kind, account_id, to_id, created) VALUES ('merge', ?, ?, ?)"
+  )
+    .bind(from, to, T)
+    .run();
+it('says on the Bingo tab that a merge is still waiting, without sending it', async () => {
+  const mine = await signedIn();
+  const other = await signedIn();
+  await addMerge('guest-x', other.id);
+  const log: string[] = [];
+  const BINGO: GamesBinding = {
+    ...bingoWith(async () => good),
+    mergeAccount: async (from, to) => void log.push(`merge ${from} ${to}`),
+  };
+  const notice =
+    'Games you played as a guest are still moving to this account. They will show here soon.';
+  expect(await (await open('/account?tab=bingo', mine.cookie, BINGO)).text()).not.toContain(notice);
+  await addMerge('guest-y', mine.id);
+  const html = await (await open('/account?tab=bingo', mine.cookie, BINGO)).text();
+  expect(html).toContain(notice);
+  expect(html).toContain('Against people');
+  expect(await (await open('/account?tab=bingo', mine.cookie, bingoWith())).text()).toContain(
+    notice
+  );
+  expect(log).toEqual([]);
+  const left = await env.DB.prepare('SELECT COUNT(*) AS n FROM game_notices').first<{
+    n: number;
+  }>();
+  expect(left!.n).toBe(2);
+});
+
+it('keeps the forms and their protections when a deletion fails, on the overview even from a game', async () => {
+  const { cookie } = await signedIn();
+  const response = await call('/account/delete', {
+    method: 'POST',
+    body: new URLSearchParams({ confirm: 'nope', return: `${GAME}/play` }),
+    headers: { Origin: 'https://passport.codeoni.com' },
+    cookie,
+  });
+  expect(response.status).toBe(400);
+  const html = await response.text();
+  expect(html).toContain('Type the word delete to confirm.');
+  expect(html).toContain('action="/account/delete"');
+  expect(current(html).map((m) => m[2])).toEqual(['Overview']);
+  const refused = await call('/account/delete', {
+    method: 'POST',
+    body: new URLSearchParams({ confirm: 'delete' }),
+    headers: { Origin: GAME },
+    cookie,
+  });
+  expect(refused.status).toBe(403);
+});
+it('runs no script and keeps the same policy on every state of the page', async () => {
+  const { cookie } = await signedIn();
+  const policy = pageHeaders(false)['Content-Security-Policy'];
+  for (const path of ['/account', '/account?tab=bingo', bingoTab(), `/account?return=${SITE}/`]) {
+    const response = await open(
+      path,
+      cookie,
+      bingoWith(async () => good)
+    );
+    expect(response.headers.get('Content-Security-Policy')).toBe(policy);
+    expect(response.headers.get('Cache-Control')).toBe('no-store');
+    expect(await response.text()).not.toMatch(/<script|\son[a-z]+=|javascript:/i);
+  }
+  expect(policy).toContain("default-src 'none'");
+  expect(policy).not.toContain('script-src');
+});

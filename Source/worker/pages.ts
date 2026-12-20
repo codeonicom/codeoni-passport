@@ -1,5 +1,5 @@
 // The plain CodeOni layout. Pages carry no script; every value written into them is escaped.
-import { type AccountRow, NAME_MAX_LENGTH } from './accounts';
+import type { AccountRow } from './accounts';
 import { EMAIL_MAX_LENGTH, LINK_MINUTES } from './email';
 import { pageHeaders } from './http';
 import {
@@ -88,6 +88,17 @@ button,.btn{justify-self:start;display:inline-flex;align-items:center;justify-co
 hr{width:100%;margin:0;border:0;border-top:1px solid var(--line)}
 .zone{display:grid;gap:12px;margin-top:8px;padding-top:24px;border-top:2px solid var(--line)}
 .danger-zone{border-top-color:var(--danger)}
+
+/* account tabs: plain links, the current one marked by weight and a bar, not by colour alone */
+.tabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:2px solid var(--line)}
+.tabs a{margin-bottom:-2px;padding:12px 16px;color:var(--muted);font-weight:600;text-decoration:none;border-bottom:4px solid transparent;border-radius:8px 8px 0 0}
+.tabs a:hover{color:var(--text);background:var(--surface-2)}
+.tabs a[aria-current]{color:var(--text);font-weight:800;border-bottom-color:var(--accent)}
+.stats{display:grid;gap:4px}
+.line{padding-block:12px;border-bottom:1px solid var(--line)}
+.line a{color:var(--text);font-weight:600;text-decoration:none}
+.line a::after{content:" ->";content:" ->" / "";color:var(--accent-text)}
+.line a:hover{text-decoration:underline}
 
 /* development only: never mistaken for a real way in */
 .dev{margin-top:8px;padding:16px;border:2px dashed var(--edge);border-radius:10px;color:var(--muted)}
@@ -187,45 +198,8 @@ ${guest ? '<p class="notice">The games you have played as a guest on this device
 }
 
 // A form button that posts; the return address rides along so every hop is checked again.
-function postForm(action: string, returnTo: string, button: string, cls = ''): string {
+export function postForm(action: string, returnTo: string, button: string, cls = ''): string {
   return `<form method="post" action="${action}">\n<input type="hidden" name="return" value="${escapeHtml(returnTo)}">\n<button${cls ? ` class="${cls}"` : ''} type="submit">${button}</button>\n</form>`;
-}
-
-// backTo is set only when the player came from a game, so the link never points anywhere else.
-export function accountPage(opts: {
-  account: AccountRow;
-  returnTo: string;
-  backTo: string | null;
-  dev: boolean;
-  problem?: string;
-}): Response {
-  const { account, returnTo, backTo, dev, problem } = opts;
-  const back = backTo
-    ? `<p><a class="back" href="${escapeHtml(backTo)}">Back to the game</a></p>\n`
-    : '';
-  const alert = problem ? `<p class="problem" role="alert">${escapeHtml(problem)}</p>\n` : '';
-  const signOut = postForm('/sign-out', returnTo, 'Sign out', 'ghost');
-  const guest = `<h2>Your account</h2>
-${alert}${back}<p>You are playing as ${escapeHtml(account.display_name)}, a guest on this browser. Sign in to keep your games on any device. A guest not used for 3 months is removed.</p>
-<p><a class="btn" href="/sign-in?return=${encodeURIComponent(returnTo)}">Sign in</a></p>
-${signOut}`;
-  const full = `<h2>Your account</h2>
-${alert}${back}<dl class="rows"><div><dt>Username</dt><dd>${account.handle ? `@${escapeHtml(account.handle)}` : 'not chosen yet'} <a href="/choose-username?return=${encodeURIComponent(returnTo)}">${account.handle ? 'Change' : 'Choose one'}</a></dd></div></dl>
-<form method="post" action="/account/name">
-<input type="hidden" name="return" value="${escapeHtml(returnTo)}">
-<label>Display name<input name="name" value="${escapeHtml(account.display_name)}" maxlength="${NAME_MAX_LENGTH}" autocomplete="off"></label>
-<button type="submit">Save name</button>
-</form>
-<div class="actions"><a href="/account/data">Download my data</a>${signOut}</div>
-<section class="zone danger-zone">
-<h3>Delete my account</h3>
-<p class="hint">This removes your account and cannot be undone. Type delete to confirm.</p>
-<form method="post" action="/account/delete">
-<label>Type delete<input name="confirm" autocomplete="off" required></label>
-<button class="danger" type="submit">Delete my account</button>
-</form>
-</section>`;
-  return page('Your account', account.kind === 'full' ? full : guest, dev, problem ? 400 : 200);
 }
 
 export function signOutPage(returnTo: string, dev: boolean): Response {

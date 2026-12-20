@@ -15,7 +15,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const site = process.argv[2] ?? 'http://127.0.0.1:8789';
-// A game's page address. In development mode any local http address counts as a game.
+// A game's page address. In development mode this local address counts as Bingo on the account page.
 const game = 'http://127.0.0.1:8788';
 const cookieName = new URL(site).protocol === 'https:' ? '__Host-session' : 'dev-session';
 const publicKey = JSON.parse(
@@ -188,6 +188,18 @@ let guestB;
   step(
     'a second browser signing in as the same email joins the account, and its ticket names the guest it was'
   );
+}
+
+// --- the account page, opened from a game ---
+{
+  const response = await fetch(`${site}/account?return=${encodeURIComponent(`${game}/play`)}`, {
+    headers: cookieHeader(a),
+  });
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  assert.match(html, /Back to Bingo/);
+  assert.match(html, /aria-current="page">Bingo</);
+  step('the account page opened from a game has a way back and the game tab first');
 }
 
 // --- the data download ---
