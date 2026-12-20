@@ -100,6 +100,7 @@ function fullOverview(view: AccountView): string {
 <h3>Delete my account</h3>
 <p class="hint">This removes your account and cannot be undone. Type delete to confirm.</p>
 <form method="post" action="/account/delete">
+<input type="hidden" name="return" value="${escapeHtml(returnTo)}">
 <label>Type delete<input name="confirm" autocomplete="off" required></label>
 <button class="danger" type="submit">Delete my account</button>
 </form>

@@ -1,8 +1,13 @@
 // The account page's tabs, the way back, and Bingo's numbers: what a person sees for each way of arriving.
 import { env } from 'cloudflare:workers';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { arrive } from '../worker/account-arrival';
-import { STATS_TIMEOUT, type BingoStats, type StatsLine } from '../worker/account-stats';
+import {
+  STATS_TIMEOUT,
+  readBingoStats,
+  type BingoStats,
+  type StatsLine,
+} from '../worker/account-stats';
 import { createGuest } from '../worker/accounts';
 import type { GamesBinding } from '../worker/env';
 import { pageHeaders } from '../worker/http';
@@ -218,8 +223,14 @@ it('matches the way back by whole origin through the clients table, local copies
   expect(arrive(`${SITE}/`, null, false).back?.label).toBe('Back to codeoni.com');
   expect(arrive('https://bingo.codeoni.com.evil.example/', null, false).back).toBeNull();
   expect(arrive('/account', null, false).back).toBeNull();
-  expect(arrive('http://127.0.0.1:8788/p', null, false).back).toBeNull();
-  expect(arrive('http://127.0.0.1:8788/p', null, true).back?.label).toBe('Back to Bingo');
+  for (const port of ['8787', '8788', '5173'])
+    for (const host of ['127.0.0.1', 'localhost']) {
+      expect(arrive(`http://${host}:${port}/p`, null, false).back).toBeNull();
+      expect(arrive(`http://${host}:${port}/p`, null, true).back?.label).toBe('Back to Bingo');
+    }
+  expect(arrive('http://localhost:4173/p', null, true).back?.label).toBe('Back to codeoni.com');
+  expect(arrive('http://localhost:4173/p', null, false).back).toBeNull();
+  expect(arrive('http://127.0.0.1:8789/p', null, true).back).toBeNull();
   expect(arrive('http://127.0.0.1:9999/p', null, true).back).toBeNull();
 });
 it.each(['nope', 'constructor', '__proto__', '<script>alert(1)</script>', 'BINGO', ''])(
@@ -284,6 +295,10 @@ const odd: [string, unknown][] = [
   ['a win rate over one', { ...good, people: line({ winRate: 2 }) }],
   ['a text in a line', { ...good, computer: line({ played: '8' as never }) }],
   ['a line that is a list', { ...good, people: [] }],
+  ['a count of 1e21', { ...good, abandonedLast30Days: 1e21 }],
+  ['a count past the safe integers', { ...good, abandonedLast30Days: Number.MAX_SAFE_INTEGER + 1 }],
+  ['an infinite count', { ...good, abandonedLast30Days: Infinity }],
+  ['an average of 1e21', { ...good, people: line({ avgCallsInWin: 1e21 }) }],
   ['an infinite number', { ...good, people: line({ avgCallsInWin: Infinity }) }],
 ];
 const failures: [string, GamesBinding | undefined, number?][] = [
@@ -379,9 +394,22 @@ it('says on the Bingo tab that a merge is still waiting, without sending it', as
 
 it('keeps the forms and their protections when a deletion fails, on the overview even from a game', async () => {
   const { cookie } = await signedIn();
+  const page = await (
+    await open(
+      `/account?tab=overview&return=${encodeURIComponent(`${GAME}/play`)}`,
+      cookie,
+      bingoWith(async () => good)
+    )
+  ).text();
+  // Post exactly what the rendered delete form carries, plus what the person types.
+  const form = page.match(/<form method="post" action="\/account\/delete">[\s\S]*?<\/form>/)![0];
+  const fields = new URLSearchParams({ confirm: 'nope' });
+  for (const m of form.matchAll(/<input type="hidden" name="(\w+)" value="([^"]*)"/g))
+    fields.set(m[1], m[2]);
+  expect(fields.get('return')).toBe(`${GAME}/play`);
   const response = await call('/account/delete', {
     method: 'POST',
-    body: new URLSearchParams({ confirm: 'nope', return: `${GAME}/play` }),
+    body: fields,
     headers: { Origin: 'https://passport.codeoni.com' },
     cookie,
   });
@@ -389,6 +417,7 @@ it('keeps the forms and their protections when a deletion fails, on the overview
   const html = await response.text();
   expect(html).toContain('Type the word delete to confirm.');
   expect(html).toContain('action="/account/delete"');
+  expect(html).toContain(`<a class="btn ghost" href="${GAME}/play">Back to Bingo</a>`);
   expect(current(html).map((m) => m[2])).toEqual(['Overview']);
   const refused = await call('/account/delete', {
     method: 'POST',
@@ -413,4 +442,26 @@ it('runs no script and keeps the same policy on every state of the page', async 
   }
   expect(policy).toContain("default-src 'none'");
   expect(policy).not.toContain('script-src');
+});
+it('leaves no timer behind, and no unhandled rejection from a call that fails after the limit', async () => {
+  vi.useFakeTimers();
+  try {
+    let rejectLate!: (error: Error) => void;
+    const late = bingoWith(() => new Promise((_, reject) => (rejectLate = reject)));
+    const asked = readBingoStats(late, 'id', 2000);
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(await asked).toBeNull();
+    expect(vi.getTimerCount()).toBe(0);
+    rejectLate(new Error('too late'));
+    await vi.advanceTimersByTimeAsync(10);
+    const quick = readBingoStats(
+      bingoWith(async () => good),
+      'id',
+      2000
+    );
+    expect(await quick).toEqual(good);
+    expect(vi.getTimerCount()).toBe(0);
+  } finally {
+    vi.useRealTimers();
+  }
 });

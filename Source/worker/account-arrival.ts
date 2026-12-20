@@ -16,10 +16,12 @@ export const GAMES: readonly Game[] = [
   { key: 'bingo', name: 'Bingo', home: `${CLIENTS.bingo.origins[0]}/me` },
 ];
 
-// A local copy of a game or of the site counts only in development mode (the ports are the usual local ones).
+const local = (port: string) => [`http://127.0.0.1:${port}`, `http://localhost:${port}`];
+
+// A local copy of a game or of the site counts only in development mode (Bingo's Worker on 8787 or 8788 and its dev page on 5173; the site's dev server on 4173).
 const DEV_ORIGINS: Readonly<Record<string, readonly string[]>> = {
-  bingo: ['http://127.0.0.1:8788', 'http://localhost:8788'],
-  site: ['http://127.0.0.1:8787', 'http://localhost:8787'],
+  bingo: ['8787', '8788', '5173'].flatMap(local),
+  site: ['4173'].flatMap(local),
 };
 
 export interface Tab {

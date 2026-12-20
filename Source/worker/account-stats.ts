@@ -26,9 +26,12 @@ export interface BingoStats {
 export const STATS_TIMEOUT = 2000;
 
 const isCount = (value: unknown): value is number =>
-  typeof value === 'number' && Number.isInteger(value) && value >= 0;
+  typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
 const isNumber = (value: unknown): value is number =>
-  typeof value === 'number' && Number.isFinite(value) && value >= 0;
+  typeof value === 'number' &&
+  Number.isFinite(value) &&
+  value >= 0 &&
+  value <= Number.MAX_SAFE_INTEGER;
 
 function toLine(value: unknown): StatsLine | null {
   if (typeof value !== 'object' || value === null) return null;
