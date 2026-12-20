@@ -36,7 +36,7 @@ npm run dev
 Then open http://127.0.0.1:8789/sign-in. In development mode the page has a "sign in without email" form, and an emailed link is printed in the terminal instead of sent.
 
 - `.dev.vars` is not committed. The copy holds a development signing key that is public on purpose. Outside development mode the service refuses to sign with it, and games can refuse a public key whose `x` is `DEV_TICKET_KEY_X` (in `Source/shared/ticket-verify.ts`).
-- Passport also calls the Bingo Worker (merges, deletions, and the games in the data download). To try those, run Bingo too, from its own repository: `npx wrangler dev --port 8788 --local-upstream 127.0.0.1:8788`, and open both on `127.0.0.1`. Without Bingo, everything else works, but the data download is refused (it would be missing the games) and notices to Bingo wait.
+- Passport also calls the Bingo Worker (merges, deletions, the games in the data download, and the numbers on the account page's Bingo tab; until Bingo has `accountStats` that tab says its numbers are not available). To try those, run Bingo too, from its own repository: `npx wrangler dev --port 8788 --local-upstream 127.0.0.1:8788`, and open both on `127.0.0.1`. Without Bingo, everything else works, but the data download is refused (it would be missing the games) and notices to Bingo wait.
 - `npm run dev` passes `--local-upstream`, which is needed. Without it Wrangler tells the Worker its host is `passport.codeoni.com` (from the route in `wrangler.jsonc`), and development mode, which needs a local host, stays off.
 - The `--local` migration command and `wrangler dev` use a local database in `.wrangler/`, never the live one. Never add `--remote` to either.
 
