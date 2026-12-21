@@ -298,11 +298,11 @@ it('changes the display name through the form', async () => {
   const { id, cookie } = await signedIn();
   const response = await post('/account/name', { name: '  Ann  ' }, cookie);
   expect(response.status).toBe(303);
-  expect(response.headers.get('Location')).toBe('/account?tab=overview');
+  expect(response.headers.get('Location')).toBe('/account?tab=overview&saved=name');
   expect((await getAccount(env.DB, id))!.display_name).toBe('Ann');
   const fromGame = await post('/account/name', { name: 'Ann', return: `${GAME}/play` }, cookie);
   expect(fromGame.headers.get('Location')).toBe(
-    `/account?tab=overview&return=${encodeURIComponent(`${GAME}/play`)}`
+    `/account?tab=overview&saved=name&return=${encodeURIComponent(`${GAME}/play`)}`
   );
 });
 it('lets a banned account see its page, sign out, download and delete, but not rename', async () => {

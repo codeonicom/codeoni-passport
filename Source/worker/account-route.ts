@@ -1,4 +1,5 @@
 // The account page and what hangs off it: rename, sign out, download, delete, and the privacy page.
+import type { OpenForm } from './account-page';
 import { accountView } from './account-view';
 import { deleteAccount, exportAccount, setDisplayName } from './accounts';
 import type { Env } from './env';
@@ -97,7 +98,10 @@ export async function accountRoute(request: Request, env: Env, deps: RouteDeps):
   if (!account && path === '/account/data') return plain('Forbidden.', 403);
   if (!account && path === '/account/delete') return deleteRefused(dev);
   if (!account) return see(`/sign-in?return=${encodeURIComponent(returnTo)}`);
-  const view = (problem?: string) =>
+  // A form is shown only when its link was followed, or when it is the one a problem is about.
+  const asked = url.searchParams.get('open');
+  const askedFor: OpenForm | undefined = asked === 'name' || asked === 'delete' ? asked : undefined;
+  const view = (problem?: string, open = askedFor) =>
     accountView({
       env,
       account,
@@ -106,6 +110,8 @@ export async function accountRoute(request: Request, env: Env, deps: RouteDeps):
       statsTimeout: deps.statsTimeout,
       dev,
       problem,
+      open,
+      saved: !post && url.searchParams.get('saved') === 'name',
     });
   // Banned accounts keep their own page, their data and the right to leave; they just cannot change what others see.
   const full = account.kind === 'full';
@@ -116,11 +122,12 @@ export async function accountRoute(request: Request, env: Env, deps: RouteDeps):
     if (!full || account.status !== 'active')
       return messagePage('Not allowed', 'This account cannot change its name.', dev, 403);
     await setDisplayName(env.DB, account.id, fields!.get('name'));
-    // The name form is on the overview, so that is where the person lands, whichever tab they came from.
+    // The name form is on the overview, so that is where the person lands, whichever tab they came from. `saved`
+    // has the page say so.
     return see(
       returnTo !== FALLBACK
-        ? `/account?tab=overview&return=${encodeURIComponent(returnTo)}`
-        : '/account?tab=overview'
+        ? `/account?tab=overview&saved=name&return=${encodeURIComponent(returnTo)}`
+        : '/account?tab=overview&saved=name'
     );
   }
 
@@ -148,7 +155,7 @@ export async function accountRoute(request: Request, env: Env, deps: RouteDeps):
 
   if (path !== '/account/delete') return plain('Not found.', 404);
   if ((fields!.get('confirm') ?? '').trim().toLowerCase() !== 'delete')
-    return view('Type the word delete to confirm.');
+    return view('Type the word delete to confirm.', 'delete');
   await deleteAccount(env.DB, account.id, deps.now());
   // After the reply: Bingo being slow or down must not hold the person up. The notice is already saved and waits for the next try.
   deps.defer(deliverNotices(env));

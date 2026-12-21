@@ -159,8 +159,51 @@ it('arriving from codeoni.com shows the overview, the summary and a quiet way ba
   expect(html).toContain('<dt>Member since</dt><dd>January 2027</dd>');
   expect(html).toContain('<dt>Signs in with</dt><dd>Google, Email link</dd>');
   expect(html).toContain('Bingo: 24 games, 13 wins');
-  for (const kept of ['/account/name', '/account/data', 'action="/sign-out"', '/account/delete'])
+  for (const kept of ['open=name', '/account/data', 'action="/sign-out"', 'open=delete'])
     expect(html).toContain(kept);
+});
+it('shows neither form until its link is followed, then that form with a way to close it', async () => {
+  const { cookie } = await signedIn();
+  const ret = `&return=${encodeURIComponent(`${GAME}/play`)}`;
+  const at = async (query: string) =>
+    (
+      await open(
+        `/account?tab=overview${query}${ret}`,
+        cookie,
+        bingoWith(async () => good)
+      )
+    ).text();
+  const cancel = `<a class="btn ghost" href="/account?tab=overview${ret.replace('&', '&#38;')}">Cancel</a>`;
+
+  const closed = await at('');
+  expect(closed).not.toContain('action="/account/name"');
+  expect(closed).not.toContain('action="/account/delete"');
+  expect(closed).not.toContain('name="confirm"');
+  expect(closed).toContain('>Change display name</a>');
+  expect(closed).toContain('>Delete my account</a>');
+  // An unknown value opens nothing.
+  expect(await at('&open=everything')).not.toContain('action="/account/');
+
+  const name = await at('&open=name');
+  expect(name).toContain('action="/account/name"');
+  expect(name).toContain('<button type="submit">Save name</button>');
+  expect(name).toContain(cancel);
+  expect(name).not.toContain('action="/account/delete"');
+  expect(name).not.toContain('Change display name');
+
+  const del = await at('&open=delete');
+  expect(del).toContain('<h3>Delete your account permanently?</h3>');
+  expect(del).toContain('action="/account/delete"');
+  expect(del).toContain('<button class="danger" type="submit">Delete</button>');
+  expect(del).toContain(cancel);
+  expect(del).not.toContain('action="/account/name"');
+  expect(current(del).map((m) => m[2])).toEqual(['Overview']);
+});
+it('says the name was saved on the page the rename lands on, and nowhere else', async () => {
+  const { cookie } = await signedIn();
+  const saved = await open('/account?tab=overview&saved=name', cookie);
+  expect(await saved.text()).toContain('<p class="notice" role="status">Name saved.</p>');
+  expect(await (await open('/account?tab=overview', cookie)).text()).not.toContain('Name saved.');
 });
 it('the overview opens the Bingo tab from the games line, and can be reached with no way back', async () => {
   const { cookie } = await signedIn(['email']);
@@ -436,7 +479,7 @@ it('keeps the forms and their protections when a deletion fails, on the overview
   const { cookie } = await signedIn();
   const page = await (
     await open(
-      `/account?tab=overview&return=${encodeURIComponent(`${GAME}/play`)}`,
+      `/account?tab=overview&open=delete&return=${encodeURIComponent(`${GAME}/play`)}`,
       cookie,
       bingoWith(async () => good)
     )
@@ -457,6 +500,7 @@ it('keeps the forms and their protections when a deletion fails, on the overview
   const html = await response.text();
   expect(html).toContain('Type the word delete to confirm.');
   expect(html).toContain('action="/account/delete"');
+  expect(html).not.toContain('action="/account/name"');
   expect(html).toContain(`<a class="btn ghost" href="${GAME}/play">Back to Bingo</a>`);
   expect(current(html).map((m) => m[2])).toEqual(['Overview']);
   const refused = await call('/account/delete', {

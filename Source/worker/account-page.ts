@@ -19,7 +19,13 @@ export interface AccountView {
   mergeWaiting: boolean;
   dev: boolean;
   problem?: string;
+  /** The form the person asked for. Neither form is shown until then. */
+  open?: OpenForm;
+  /** The display name was saved a moment ago. */
+  saved?: boolean;
 }
+
+export type OpenForm = 'name' | 'delete';
 
 const MONTHS = [
   'January',
@@ -49,9 +55,9 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 const row = (label: string, value: string) => `<div><dt>${label}</dt><dd>${value}</dd></div>`;
 
 // A link to one tab; the return address rides along so the back button survives a move between tabs.
-function tabHref(key: string, returnTo: string): string {
+function tabHref(key: string, returnTo: string, open?: OpenForm): string {
   const ret = returnTo === '/account' ? '' : `&return=${encodeURIComponent(returnTo)}`;
-  return escapeHtml(`/account?tab=${key}${ret}`);
+  return escapeHtml(`/account?tab=${key}${open ? `&open=${open}` : ''}${ret}`);
 }
 
 function backButton(view: AccountView): string {
@@ -126,31 +132,44 @@ function detailRows(view: AccountView): string {
 const gamesSection = (view: AccountView) =>
   `<section class="games">\n<h3>Your games</h3>\n${gameCards(view)}</section>\n`;
 
-// In reading order: details, games, the name form with download and sign-out, then the delete zone. A phone shows
-// them in one column; a wide screen in two, the details and forms at the side and the games and delete beside them.
+// In reading order: details, games, the actions (change name, download, sign-out), then the delete zone. A phone
+// shows them in one column; a wide screen in two, the details and actions at the side and the games and delete
+// beside them. The name form and the delete form are asked for with a link (`open`), and each has a way to close it.
 function fullOverview(view: AccountView): string {
-  const { account, returnTo } = view;
+  const { account, returnTo, open } = view;
   const signOut = postForm('/sign-out', returnTo, 'Sign out', 'ghost');
+  const back = `<input type="hidden" name="return" value="${escapeHtml(returnTo)}">`;
+  const cancel = `<a class="btn ghost" href="${tabHref(OVERVIEW, returnTo)}">Cancel</a>`;
+  const link = (cls: string, form: OpenForm, text: string) =>
+    `<a class="${cls}" href="${tabHref(OVERVIEW, returnTo, form)}">${text}</a>`;
+  const nameForm =
+    open === 'name'
+      ? `<form method="post" action="/account/name">
+${back}
+<label>Display name<input name="name" value="${escapeHtml(account.display_name)}" maxlength="${NAME_MAX_LENGTH}" autocomplete="off" autofocus></label>
+<div class="actions"><button type="submit">Save name</button>${cancel}</div>
+</form>\n`
+      : '';
+  const changeName = open === 'name' ? '' : link('btn ghost', 'name', 'Change display name');
+  const deleteZone =
+    open === 'delete'
+      ? `<h3>Delete your account permanently?</h3>
+<p class="hint">This removes your account and cannot be undone. Type delete to confirm.</p>
+<form method="post" action="/account/delete">
+${back}
+<label>Type delete<input name="confirm" autocomplete="off" required autofocus></label>
+<div class="actions"><button class="danger" type="submit">Delete</button>${cancel}</div>
+</form>`
+      : `<p>${link('btn danger', 'delete', 'Delete my account')}</p>`;
   return `<div class="overview">
 <section class="details">
 <h3>Your details</h3>
 ${detailRows(view)}</section>
 ${gamesSection(view)}<div class="settings">
-<form method="post" action="/account/name">
-<input type="hidden" name="return" value="${escapeHtml(returnTo)}">
-<label>Display name<input name="name" value="${escapeHtml(account.display_name)}" maxlength="${NAME_MAX_LENGTH}" autocomplete="off"></label>
-<button type="submit">Save name</button>
-</form>
-<div class="actions"><a href="/account/data">Download my data</a>${signOut}</div>
+${nameForm}<div class="actions">${changeName}<a href="/account/data">Download my data</a>${signOut}</div>
 </div>
 <section class="zone danger-zone">
-<h3>Delete my account</h3>
-<p class="hint">This removes your account and cannot be undone. Type delete to confirm.</p>
-<form method="post" action="/account/delete">
-<input type="hidden" name="return" value="${escapeHtml(returnTo)}">
-<label>Type delete<input name="confirm" autocomplete="off" required></label>
-<button class="danger" type="submit">Delete my account</button>
-</form>
+${deleteZone}
 </section>
 </div>`;
 }
@@ -204,7 +223,11 @@ ${statsCard('Against the computer', stats.computer)}
 
 export function accountPage(view: AccountView): Response {
   const { account, problem, arrival } = view;
-  const alert = problem ? `<p class="problem" role="alert">${escapeHtml(problem)}</p>\n` : '';
+  const alert = problem
+    ? `<p class="problem" role="alert">${escapeHtml(problem)}</p>\n`
+    : view.saved
+      ? '<p class="notice" role="status">Name saved.</p>\n'
+      : '';
   const overview = account.kind === 'full' ? fullOverview(view) : guestOverview(view);
   const content = arrival.selected === OVERVIEW ? overview : bingoTab(view);
   const body = `${backButton(view)}<h2>Your account</h2>\n${alert}${tabsNav(view)}${content}`;
