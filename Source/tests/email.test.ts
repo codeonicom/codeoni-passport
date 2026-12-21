@@ -263,7 +263,7 @@ it('answers a used, expired or unknown link with the expired page straight away'
 it('mentions moving guest games only when the browser has a guest session', async () => {
   const token = await createLoginToken(env.DB, 'guestline@example.com', T);
   const guest = await createGuest(env.DB, 'G', T);
-  const cookie = `__Host-session=${await createSession(env.DB, guest.id, T, null, true)}`;
+  const cookie = `__Host-session=${await createSession(env.DB, guest.id, T)}`;
   expect(await (await confirmGet(token, { cookie })).text()).toContain(
     'The games you have played as a guest on this device will move to this account.'
   );

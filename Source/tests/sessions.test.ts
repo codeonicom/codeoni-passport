@@ -4,7 +4,7 @@ import { cleanDisplayName, createGuest, getAccount } from '../worker/accounts';
 import { DAY, sha256Hex } from '../worker/limits';
 import { fullAccount } from './helpers';
 import {
-  GUEST_SESSION_DAYS,
+  SESSION_DAYS,
   createSession,
   endSession,
   findSession,
@@ -28,7 +28,7 @@ it('makes a guest with a cleaned display name', async () => {
 });
 it('finds a session by its token and stores only a hash', async () => {
   const guest = await createGuest(env.DB, 'Ann', T);
-  const token = await createSession(env.DB, guest.id, T, null, true);
+  const token = await createSession(env.DB, guest.id, T);
   expect(token).toMatch(/^[0-9a-f]{64}$/);
   expect((await findSession(env.DB, token, T + 1))!.account.id).toBe(guest.id);
   const stored = await env.DB.prepare('SELECT token_hash FROM sessions WHERE account_id = ?')
@@ -38,10 +38,10 @@ it('finds a session by its token and stores only a hash', async () => {
 });
 it('finds nothing for no token, a wrong token, an expired session or an ended one', async () => {
   const guest = await createGuest(env.DB, 'Ann', T);
-  const token = await createSession(env.DB, guest.id, T, null, true);
+  const token = await createSession(env.DB, guest.id, T);
   expect(await findSession(env.DB, null, T)).toBeNull();
   expect(await findSession(env.DB, newSecret(), T)).toBeNull();
-  expect(await findSession(env.DB, token, T + GUEST_SESSION_DAYS * DAY)).toBeNull();
+  expect(await findSession(env.DB, token, T + SESSION_DAYS * DAY)).toBeNull();
   await endSession(env.DB, token);
   expect(await findSession(env.DB, token, T)).toBeNull();
 });
@@ -52,7 +52,7 @@ it('carries the guest a session replaced', async () => {
 });
 it('writes last_seen at most once a day', async () => {
   const guest = await createGuest(env.DB, 'Ann', T);
-  const token = await createSession(env.DB, guest.id, T, null, true);
+  const token = await createSession(env.DB, guest.id, T);
   await findSession(env.DB, token, T + DAY - 1);
   expect((await getAccount(env.DB, guest.id))!.last_seen).toBe(T);
   await findSession(env.DB, token, T + DAY);
@@ -60,7 +60,7 @@ it('writes last_seen at most once a day', async () => {
 });
 it('writes the session row last_seen at most once a day', async () => {
   const guest = await createGuest(env.DB, 'Ann', T);
-  const token = await createSession(env.DB, guest.id, T, null, true);
+  const token = await createSession(env.DB, guest.id, T);
   const stored = () =>
     env.DB.prepare('SELECT last_seen FROM sessions WHERE account_id = ?')
       .bind(guest.id)
@@ -148,13 +148,19 @@ it('refuses an old 400-day session last seen 31 days ago and re-dates one last s
   expect(slid).toEqual([30 * 86_400]);
   expect(await row(recent.id)).toEqual({ expires: T + 40 * DAY, last_seen: T + 10 * DAY });
 });
-it('keeps a guest session on the long lifetime and slides it too', async () => {
+it('gives a guest the same 30-day sliding session as a full account', async () => {
   const guest = await createGuest(env.DB, 'Ann', T);
-  const token = await createSession(env.DB, guest.id, T, null, true);
-  expect((await row(guest.id))!.expires).toBe(T + GUEST_SESSION_DAYS * DAY);
+  const token = await createSession(env.DB, guest.id, T);
+  expect((await row(guest.id))!.expires).toBe(T + 30 * DAY);
   const slid: number[] = [];
-  expect(await findSession(env.DB, token, T + 100 * DAY, (age) => slid.push(age))).not.toBeNull();
-  expect(slid).toEqual([GUEST_SESSION_DAYS * 86_400]);
-  expect((await row(guest.id))!.expires).toBe(T + (100 + GUEST_SESSION_DAYS) * DAY);
-  expect(await findSession(env.DB, token, T + (100 + GUEST_SESSION_DAYS) * DAY)).toBeNull();
+  expect(await findSession(env.DB, token, T + 20 * DAY, (age) => slid.push(age))).not.toBeNull();
+  expect(slid).toEqual([30 * 86_400]);
+  expect((await row(guest.id))!.expires).toBe(T + 50 * DAY);
+  expect(await findSession(env.DB, token, T + 50 * DAY)).toBeNull();
+});
+it('refuses an old 400-day guest session last seen 31 days ago', async () => {
+  const guest = await createGuest(env.DB, 'Ann', T);
+  expect(await findSession(env.DB, await oldRow(guest.id, T), T + 31 * DAY)).toBeNull();
+  const recent = await createGuest(env.DB, 'Bo', T);
+  expect(await findSession(env.DB, await oldRow(recent.id, T), T + 10 * DAY)).not.toBeNull();
 });

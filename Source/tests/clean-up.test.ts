@@ -9,7 +9,7 @@ import { T, fakeBingo, fullAccount } from './helpers';
 
 const guest = async (lastSeen: number) => {
   const g = await createGuest(env.DB, 'G', lastSeen);
-  await createSession(env.DB, g.id, lastSeen, null, true);
+  await createSession(env.DB, g.id, lastSeen);
   return g;
 };
 const count = (table: string) =>
@@ -27,6 +27,10 @@ it('removes guests unused for 90 days with their sessions, keeps the rest, and t
   const lapsedA = await guest(cutoff - 9);
   const old = await guest(cutoff - 1);
   const recent = await guest(cutoff);
+  // The account was last used 90 days ago but its session was used today, so the session is not stale.
+  await env.DB.prepare('UPDATE sessions SET last_seen = ?, expires = ? WHERE account_id = ?')
+    .bind(T, T + 30 * DAY, recent.id)
+    .run();
   const full = await fullAccount();
   await env.DB.prepare('UPDATE accounts SET last_seen = 0 WHERE id = ?').bind(full.id).run();
   await createSession(env.DB, full.id, T);
@@ -227,7 +231,7 @@ it('runs from the daily trigger and does the clean-up', async () => {
   expect(await getAccount(env.DB, old.id)).toBeNull();
   expect(log).toEqual(['forget ' + old.id]);
 });
-it('removes a full account session unused for 30 days even if its stored end date is far off', async () => {
+it('removes any session unused for 30 days, a guest one included, even if its stored end date is far off', async () => {
   await reset();
   const owner = await fullAccount();
   await env.DB.prepare(
@@ -250,4 +254,16 @@ it('removes a full account session unused for 30 days even if its stored end dat
   expect((await env.DB.prepare('SELECT token_hash FROM sessions').all()).results).toEqual([
     { token_hash: 'new' },
   ]);
+});
+it('removes an old 400-day guest session last seen 31 days ago and keeps the guest account', async () => {
+  await reset();
+  const g = await createGuest(env.DB, 'G', T - 31 * DAY);
+  await env.DB.prepare(
+    'INSERT INTO sessions (token_hash, account_id, created, expires, last_seen) VALUES (?, ?, ?, ?, ?)'
+  )
+    .bind('old', g.id, T - 31 * DAY, T + 369 * DAY, T - 31 * DAY)
+    .run();
+  expect((await dailyCleanUp({ DB: env.DB, BINGO: fakeBingo([]) }, T)).sessions).toBe(1);
+  expect(await count('sessions')).toBe(0);
+  expect(await getAccount(env.DB, g.id)).not.toBeNull();
 });

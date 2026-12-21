@@ -18,7 +18,7 @@ import {
 import type { RouteDeps } from './index';
 import { sha256Hex } from './hash';
 import { LIMITS, hit } from './limits';
-import { GUEST_SESSION_DAYS, createSession, findSession } from './sessions';
+import { SESSION_DAYS, createSession, findSession } from './sessions';
 import { checkSigningKey, signTicket, ticketClaims } from './ticket-sign';
 
 interface TicketReply {
@@ -140,8 +140,8 @@ async function issue(
     cookie = setCookie(
       url,
       'session',
-      await createSession(env.DB, account.id, now, null, true),
-      GUEST_SESSION_DAYS * 86_400
+      await createSession(env.DB, account.id, now),
+      SESSION_DAYS * 86_400
     );
   } else {
     return json({ ticket: null, expires: null, account: null } satisfies TicketReply, 200, cors);

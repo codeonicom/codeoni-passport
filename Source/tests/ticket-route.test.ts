@@ -33,7 +33,7 @@ it('makes a guest and a session when a game starts, and the ticket checks out', 
   const reply = await response.json<TicketReply>();
   expect(reply.account).toMatchObject({ kind: 'guest', name: 'Ann', handle: null });
   expect(response.headers.get('Set-Cookie')).toMatch(
-    /^__Host-session=[0-9a-f]{64}; Path=\/; Max-Age=34560000; HttpOnly; Secure; SameSite=Lax$/
+    /^__Host-session=[0-9a-f]{64}; Path=\/; Max-Age=2592000; HttpOnly; Secure; SameSite=Lax$/
   );
   const claims = await verifyTicket(
     reply.ticket,
@@ -372,11 +372,11 @@ it('re-sends the cookie with the same attributes when a ticket slides the sessio
     .first('expires');
   expect(stored).toBe(T + 59 * DAYS);
 });
-it('gives a guest the long Max-Age when its session slides', async () => {
+it('gives a guest the 30-day Max-Age when its session slides', async () => {
   const first = await ask({ aud: 'bingo', create: true });
   const cookie = sessionCookie(first);
   const later = await askAt(T + 2 * DAYS, cookie);
   expect(later.headers.get('Set-Cookie')).toBe(
-    `${cookie}; Path=/; Max-Age=34560000; HttpOnly; Secure; SameSite=Lax`
+    `${cookie}; Path=/; Max-Age=2592000; HttpOnly; Secure; SameSite=Lax`
   );
 });
