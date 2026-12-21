@@ -73,8 +73,8 @@ button,.btn{justify-self:start;display:inline-flex;align-items:center;justify-co
 .danger:hover,.danger:focus-visible{background:var(--danger);color:var(--on-danger)}
 @media (prefers-reduced-motion:no-preference){
   button,.btn{transition:transform .12s,box-shadow .12s,background-color .12s}
-  button:not(.ghost):not(.danger):hover,.btn:not(.ghost):hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--text)}
-  button:not(.ghost):not(.danger):active,.btn:not(.ghost):active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--text)}}
+  button:not(.ghost):not(.danger):hover,.btn:not(.ghost):not(.danger):hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--text)}
+  button:not(.ghost):not(.danger):active,.btn:not(.ghost):not(.danger):active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--text)}}
 .actions{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
 .actions form{display:contents}
 

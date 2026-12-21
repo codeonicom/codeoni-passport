@@ -1,7 +1,7 @@
 // Gathers what the account page shows and renders it. Bingo's numbers are asked for alongside the account's own
 // reads, with a short limit, so a slow or absent Bingo never stops the page from loading.
 import { arrive, OVERVIEW } from './account-arrival';
-import { accountPage } from './account-page';
+import { type OpenForm, accountPage } from './account-page';
 import { readBingoStats, STATS_TIMEOUT } from './account-stats';
 import type { AccountRow } from './accounts';
 import type { Env } from './env';
@@ -32,8 +32,10 @@ export async function accountView(opts: {
   statsTimeout?: number;
   dev: boolean;
   problem?: string;
+  open?: OpenForm;
+  saved?: boolean;
 }): Promise<Response> {
-  const { env, account, returnTo, tab, dev, problem } = opts;
+  const { env, account, returnTo, tab, dev, problem, open, saved } = opts;
   const [stats, providers, waiting] = await Promise.all([
     readBingoStats(env.BINGO, account.id, opts.statsTimeout ?? STATS_TIMEOUT),
     account.kind === 'full' ? providersOf(env.DB, account.id) : [],
@@ -49,5 +51,7 @@ export async function accountView(opts: {
     mergeWaiting: waiting,
     dev,
     problem,
+    open,
+    saved,
   });
 }
