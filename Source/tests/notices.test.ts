@@ -112,7 +112,7 @@ it('answers a sign-in merge without waiting for Bingo, and hands delivery to wai
   const { finishSignIn } = await import('../worker/sign-in');
   const response = await finishSignIn(
     new Request('https://passport.codeoni.com/x', {
-      headers: { Cookie: `__Host-session=${await createSession(env.DB, guest.id, T, null, true)}` },
+      headers: { Cookie: `__Host-session=${await createSession(env.DB, guest.id, T)}` },
     }),
     { ...env, BINGO: never() },
     email('defer@example.com'),

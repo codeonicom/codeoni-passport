@@ -80,7 +80,7 @@ it('sends someone who is not signed in to the sign-in page', async () => {
     '/sign-in?return=https%3A%2F%2Fbingo.codeoni.com%2F'
   );
   const guest = await createGuest(env.DB, 'G', T);
-  const guestCookie = `__Host-session=${await createSession(env.DB, guest.id, T, null, true)}`;
+  const guestCookie = `__Host-session=${await createSession(env.DB, guest.id, T)}`;
   expect((await call('/choose-username', { cookie: guestCookie })).status).toBe(303);
 });
 it('shows the page to a full account, with page headers', async () => {
