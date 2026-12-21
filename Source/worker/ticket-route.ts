@@ -15,10 +15,10 @@ import {
   readCookie,
   setCookie,
 } from './http';
-import type { Deps } from './index';
+import type { RouteDeps } from './index';
 import { sha256Hex } from './hash';
 import { LIMITS, hit } from './limits';
-import { SESSION_SECONDS, createSession, findSession } from './sessions';
+import { GUEST_SESSION_DAYS, createSession, findSession } from './sessions';
 import { checkSigningKey, signTicket, ticketClaims } from './ticket-sign';
 
 interface TicketReply {
@@ -43,7 +43,7 @@ const json = (
 
 const MAX_BODY = 4096;
 
-export async function ticketRoute(request: Request, env: Env, deps: Deps): Promise<Response> {
+export async function ticketRoute(request: Request, env: Env, deps: RouteDeps): Promise<Response> {
   const url = new URL(request.url);
   const dev = isDevMode(env, url);
   const origin = request.headers.get('Origin');
@@ -95,7 +95,7 @@ export async function ticketRoute(request: Request, env: Env, deps: Deps): Promi
 async function issue(
   request: Request,
   env: Env,
-  deps: Deps,
+  deps: RouteDeps,
   url: URL,
   body: { create?: unknown; name?: unknown },
   audience: string,
@@ -109,7 +109,12 @@ async function issue(
   // A bad or missing key fails here, before a guest or session is made that no ticket could ever go with.
   if (create || readCookie(request, cookieName(url, 'session')))
     await checkSigningKey(env.TICKET_PRIVATE_KEY, isDevMode(env, url));
-  const existing = await findSession(env.DB, readCookie(request, cookieName(url, 'session')), now);
+  const existing = await findSession(
+    env.DB,
+    readCookie(request, cookieName(url, 'session')),
+    now,
+    deps.onSlide
+  );
   let account: AccountRow;
   let mergedFrom: string | null;
   let cookie: string | undefined;
@@ -135,8 +140,8 @@ async function issue(
     cookie = setCookie(
       url,
       'session',
-      await createSession(env.DB, account.id, now),
-      SESSION_SECONDS
+      await createSession(env.DB, account.id, now, null, true),
+      GUEST_SESSION_DAYS * 86_400
     );
   } else {
     return json({ ticket: null, expires: null, account: null } satisfies TicketReply, 200, cors);

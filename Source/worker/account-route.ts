@@ -91,7 +91,7 @@ export async function accountRoute(request: Request, env: Env, deps: RouteDeps):
     return leave();
   }
 
-  const session = await findSession(env.DB, token, deps.now());
+  const session = await findSession(env.DB, token, deps.now(), deps.onSlide);
   const account = session?.account;
   // The download is a file, not a page: nobody signed in gets a refusal, not a redirect to a form.
   if (!account && path === '/account/data') return plain('Forbidden.', 403);

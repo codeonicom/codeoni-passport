@@ -2,7 +2,8 @@ import { env } from 'cloudflare:workers';
 import { expect, it } from 'vitest';
 import { DEV_TICKET_KEY_X, verifyTicket } from '../shared/ticket-verify';
 import devKey from './dev-ticket-key.json' with { type: 'json' };
-import { T, call, sessionCookie } from './helpers';
+import { createSession } from '../worker/sessions';
+import { T, call, fullAccount, sessionCookie } from './helpers';
 
 interface TicketReply {
   ticket: string | null;
@@ -341,4 +342,41 @@ it('accepts the main site running locally in development mode, still making no g
   expect(response.status).toBe(200);
   expect(await response.json()).toEqual({ ticket: null, expires: null, account: null });
   expect(response.headers.get('Set-Cookie')).toBeNull();
+});
+
+const DAYS = 86_400_000;
+const askAt = (now: number, cookie: string) =>
+  call(
+    '/api/ticket',
+    {
+      method: 'POST',
+      headers: { Origin: BINGO, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ aud: 'bingo' }),
+      cookie,
+    },
+    { now: () => now }
+  );
+it('re-sends the cookie with the same attributes when a ticket slides the session', async () => {
+  const account = await fullAccount();
+  const token = await createSession(env.DB, account.id, T);
+  const cookie = `__Host-session=${token}`;
+  const early = await askAt(T + 1000, cookie);
+  expect(early.status).toBe(200);
+  expect(early.headers.get('Set-Cookie')).toBeNull();
+  const later = await askAt(T + 29 * DAYS, cookie);
+  expect(later.headers.get('Set-Cookie')).toBe(
+    `__Host-session=${token}; Path=/; Max-Age=2592000; HttpOnly; Secure; SameSite=Lax`
+  );
+  const stored = await env.DB.prepare('SELECT expires FROM sessions WHERE account_id = ?')
+    .bind(account.id)
+    .first('expires');
+  expect(stored).toBe(T + 59 * DAYS);
+});
+it('gives a guest the long Max-Age when its session slides', async () => {
+  const first = await ask({ aud: 'bingo', create: true });
+  const cookie = sessionCookie(first);
+  const later = await askAt(T + 2 * DAYS, cookie);
+  expect(later.headers.get('Set-Cookie')).toBe(
+    `${cookie}; Path=/; Max-Age=34560000; HttpOnly; Secure; SameSite=Lax`
+  );
 });

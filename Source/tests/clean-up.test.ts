@@ -9,7 +9,7 @@ import { T, fakeBingo, fullAccount } from './helpers';
 
 const guest = async (lastSeen: number) => {
   const g = await createGuest(env.DB, 'G', lastSeen);
-  await createSession(env.DB, g.id, lastSeen);
+  await createSession(env.DB, g.id, lastSeen, null, true);
   return g;
 };
 const count = (table: string) =>
@@ -226,4 +226,28 @@ it('runs from the daily trigger and does the clean-up', async () => {
   expect(waits).toHaveLength(1);
   expect(await getAccount(env.DB, old.id)).toBeNull();
   expect(log).toEqual(['forget ' + old.id]);
+});
+it('removes a full account session unused for 30 days even if its stored end date is far off', async () => {
+  await reset();
+  const owner = await fullAccount();
+  await env.DB.prepare(
+    'INSERT INTO sessions (token_hash, account_id, created, expires, last_seen) VALUES (?, ?, ?, ?, ?), (?, ?, ?, ?, ?)'
+  )
+    .bind(
+      'old',
+      owner.id,
+      T - 40 * DAY,
+      T + 360 * DAY,
+      T - 30 * DAY,
+      'new',
+      owner.id,
+      T,
+      T + 360 * DAY,
+      T - 29 * DAY
+    )
+    .run();
+  expect((await dailyCleanUp({ DB: env.DB, BINGO: fakeBingo([]) }, T)).sessions).toBe(1);
+  expect((await env.DB.prepare('SELECT token_hash FROM sessions').all()).results).toEqual([
+    { token_hash: 'new' },
+  ]);
 });

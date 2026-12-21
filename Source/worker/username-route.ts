@@ -1,12 +1,16 @@
 // The choose-a-username page and its form.
 import type { Env } from './env';
 import { cookieName, formPostAllowed, isDevMode, plain, readCookie, readForm } from './http';
-import type { Deps } from './index';
+import type { RouteDeps } from './index';
 import { chooseUsernamePage, messagePage } from './pages';
 import { findSession } from './sessions';
 import { setHandle } from './usernames';
 
-export async function usernameRoute(request: Request, env: Env, deps: Deps): Promise<Response> {
+export async function usernameRoute(
+  request: Request,
+  env: Env,
+  deps: RouteDeps
+): Promise<Response> {
   const url = new URL(request.url);
   const dev = isDevMode(env, url);
   if (url.pathname !== '/choose-username') return plain('Not found.', 404);
@@ -20,7 +24,8 @@ export async function usernameRoute(request: Request, env: Env, deps: Deps): Pro
   const session = await findSession(
     env.DB,
     readCookie(request, cookieName(url, 'session')),
-    deps.now()
+    deps.now(),
+    deps.onSlide
   );
   const account = session?.account;
   if (!account || account.kind !== 'full' || account.status !== 'active') {
