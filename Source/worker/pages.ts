@@ -28,7 +28,16 @@ const STYLE = `:root{--bg:#14121E;--surface:#211E2E;--surface-2:#2C2839;--line:#
   --prose:#241E2B;--edge:#241E2B;--accent-text:#87420D;--danger:#B3261E;--on-danger:#FFFFFF;color-scheme:light}}
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0 auto;max-width:30rem;padding:24px 16px 32px;background:var(--bg);color:var(--text);font:400 1.0625rem/1.55 var(--font)}
+body{margin:0 auto;max-width:var(--page);padding:24px 16px 32px;background:var(--bg);color:var(--text);font:400 1.0625rem/1.55 var(--font)}
+
+/* widths, in the steps codeoni.com uses: a form stays a phone's width, reading text a little wider, and the account
+   page takes the site's page width, which grows from 2000 and 3000 pixels as the text grows with it */
+:root{--page:30rem}
+.reading{--page:45rem}
+.wide{--page:1180px}
+@media (min-width:861px){body{padding:40px 24px 48px}.wide .panel{padding:36px}}
+@media (min-width:2000px){:root{font-size:112.5%}.wide{--page:1560px}}
+@media (min-width:3000px){:root{font-size:125%}.wide{--page:1880px}}
 h1,h2,h3,p,dl,dd,form{margin:0}
 h2{font-size:1.6rem;font-weight:800;line-height:1.1;letter-spacing:-.02em;overflow-wrap:anywhere}
 h3{font-size:1.15rem;font-weight:700}
@@ -94,25 +103,64 @@ hr{width:100%;margin:0;border:0;border-top:1px solid var(--line)}
 .tabs a{margin-bottom:-2px;padding:12px 16px;color:var(--muted);font-weight:600;text-decoration:none;border-bottom:4px solid transparent;border-radius:8px 8px 0 0}
 .tabs a:hover{color:var(--text);background:var(--surface-2)}
 .tabs a[aria-current]{color:var(--text);font-weight:800;border-bottom-color:var(--accent)}
-.stats{display:grid;gap:4px}
-.line{padding-block:12px;border-bottom:1px solid var(--line)}
-.line a{color:var(--text);font-weight:600;text-decoration:none}
+
+/* account dashboard: one column on a phone; from 861 two columns, the details and forms at the side, and on the
+   Bingo tab the two records side by side */
+.overview,.sides{display:grid;gap:24px;align-items:start}
+.details,.games,.settings{display:grid;gap:16px;align-content:start}
+.overview .zone{margin-top:0}
+.zone form{max-width:30rem}
+.card{display:grid;gap:14px;align-content:start;min-width:0;container-type:inline-size;padding:20px;background:var(--bg);border:2px solid var(--line);border-radius:12px}
+.line a{color:var(--text);font-size:1.15rem;font-weight:700;text-decoration:none}
 .line a::after{content:" ->";content:" ->" / "";color:var(--accent-text)}
 .line a:hover{text-decoration:underline}
+.verdict{color:var(--text);font-size:1.45rem;font-weight:800;line-height:1.15;letter-spacing:-.01em}
+.bar{display:flex;height:18px;background:var(--surface);border:2px solid var(--text);border-radius:999px;overflow:hidden}
+.bar span{flex-basis:0}
+.bar span+span{border-left:2px solid var(--text)}
+.won{background:var(--accent)}
+.drawn{background:repeating-linear-gradient(135deg,var(--text) 0 2px,transparent 2px 6px)}
+.lost{background:var(--surface)}
+.key{display:flex;flex-wrap:wrap;gap:6px 20px;margin:0;padding:0;list-style:none;color:var(--muted);font-size:.92rem}
+.key li{display:flex;align-items:center;gap:8px}
+.key span{flex:none;width:16px;height:16px;border:2px solid var(--text);border-radius:4px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tiles div:last-child:nth-child(odd){grid-column:1 / -1}
+@container (min-width:26rem){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.tiles div:last-child:nth-child(odd){grid-column:auto}
+  .games .tiles{grid-template-columns:repeat(auto-fit,minmax(7rem,1fr))}}
+.tiles div{display:grid;gap:6px;align-content:space-between;padding:12px 14px;background:var(--surface-2);border-radius:10px}
+.tiles dt{color:var(--muted);font-size:.86rem;line-height:1.3}
+.tiles dd{font-size:1.6rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.abandoned,.abandoned .tiles{grid-template-columns:minmax(0,1fr)}
+@media (min-width:861px){
+  .overview{grid-template-columns:minmax(16rem,21rem) minmax(0,1fr);gap:32px 40px}
+  .sides{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .card{padding:24px}
+  .verdict{font-size:1.7rem}
+  .abandoned{grid-template-columns:minmax(9rem,12rem) minmax(0,1fr);align-items:center;column-gap:24px}}
 
 /* development only: never mistaken for a real way in */
 .dev{margin-top:8px;padding:16px;border:2px dashed var(--edge);border-radius:10px;color:var(--muted)}
 .dev::before{content:"Development only";font:600 .72rem/1.3 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--danger)}
 
-@media (max-width:420px){.panel{padding:20px;box-shadow:4px 4px 0 var(--accent)}h2{font-size:1.4rem}button,.btn{width:100%}.actions form{display:block;width:100%}}`;
+@media (max-width:420px){.panel,.card{padding:20px 16px;}.panel{box-shadow:4px 4px 0 var(--accent)}h2{font-size:1.4rem}button,.btn{width:100%}.actions form{display:block;width:100%}}`;
 
-export function page(title: string, body: string, dev: boolean, status = 200): Response {
+// How wide the page may grow: a form, reading text, or the account page. See the widths in STYLE.
+export type Width = 'form' | 'reading' | 'wide';
+
+export function page(
+  title: string,
+  body: string,
+  dev: boolean,
+  status = 200,
+  width: Width = 'form'
+): Response {
   const html = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <title>${escapeHtml(title)} - CodeOni Passport</title>
 <style>${STYLE}</style>
-</head><body>
+</head><body${width === 'form' ? '' : ` class="${width}"`}>
 <header class="top"><h1 class="word">code<span class="oni">oni</span> <span class="sub">passport</span></h1></header>
 <main class="panel">
 ${body}
@@ -231,5 +279,5 @@ export function privacyPage(dev: boolean): Response {
 <p>The games keep one record linking your old account id to a new id that belongs to nobody, so that repeating the removal is safe. That id has no name or email address attached.</p>
 <p>A guest account that has not been used for 3 months is removed, with its sessions. Its games stay, and your opponents see "Former guest". This check runs every day.</p>
 <p>To stop abuse we keep short-lived counts tied to a scrambled form of your network address or email address. They are removed within two days. Sign-in links are removed once they expire.</p>`;
-  return page('Privacy', body, dev);
+  return page('Privacy', body, dev, 200, 'reading');
 }

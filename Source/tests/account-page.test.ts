@@ -91,7 +91,16 @@ it('arriving from Bingo puts the Bingo tab first and selected, with a way back t
   expect(html).toContain('Against people');
   expect(html).toContain('56%');
   expect(html).toContain('11.4');
-  expect(html).toContain('9 / 5 / 2');
+  expect(html).toContain('Won more than half');
+  expect(html).toContain('9 won</li>');
+  expect(html).toContain('2 drawn</li>');
+  expect(html).toContain('5 lost</li>');
+  expect(html).toContain(
+    '<div class="bar" aria-hidden="true"><span class="won" style="flex-grow:9"></span><span class="drawn" style="flex-grow:2"></span><span class="lost" style="flex-grow:5"></span></div>'
+  );
+  expect(html).toContain('<dt>Win rate</dt><dd>56%</dd>');
+  expect(html).toContain('<dt>Win rate</dt><dd>50%</dd>');
+  expect(html).toContain('Won half');
   expect(html).toContain('Abandoned, last 30 days');
   expect(html).toContain('A game counts as abandoned when you stop responding.');
   expect(html).toContain('See every game in Bingo');
@@ -282,6 +291,33 @@ it('shows both lines of numbers, and a plain line for a side with no games', asy
   ).toContain('Bingo: 0 games, 0 wins');
 });
 
+it('sums both sides on the overview card, and leaves out the average when there is no win', async () => {
+  const { cookie } = await signedIn();
+  const overview = await (
+    await open(
+      '/account',
+      cookie,
+      bingoWith(async () => good)
+    )
+  ).text();
+  expect(overview).toContain('Won more than half');
+  expect(overview).toContain('13 won</li>');
+  expect(overview).toContain('9 lost</li>');
+  const lost = line({ played: 3, wins: 0, losses: 3, draws: 0, winRate: 0, avgCallsInWin: null });
+  const tab = await (
+    await open(
+      '/account?tab=bingo',
+      cookie,
+      bingoWith(async () => ({ ...good, people: lost, computer: zero }))
+    )
+  ).text();
+  expect(tab).toContain('No wins yet');
+  expect(tab).toContain('<dt>Win rate</dt><dd>0%</dd>');
+  expect(tab).toContain('<span class="lost" style="flex-grow:3">');
+  expect(tab).not.toContain('class="won" style');
+  expect(tab).not.toContain('Numbers called in an average win');
+});
+
 const slow = () => new Promise<never>(() => {});
 const odd: [string, unknown][] = [
   ['nothing', null],
@@ -293,6 +329,7 @@ const odd: [string, unknown][] = [
   ['a fractional count', { ...good, abandonedLast30Days: 1.5 }],
   ['a line with a missing field', { ...good, people: { ...line(), wins: undefined } }],
   ['a win rate over one', { ...good, people: line({ winRate: 2 }) }],
+  ['ends that do not add up to played', { ...good, people: line({ played: 17 }) }],
   ['a text in a line', { ...good, computer: line({ played: '8' as never }) }],
   ['a line that is a list', { ...good, people: [] }],
   ['a count of 1e21', { ...good, abandonedLast30Days: 1e21 }],

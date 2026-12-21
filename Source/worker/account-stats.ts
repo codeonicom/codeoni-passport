@@ -41,6 +41,8 @@ function toLine(value: unknown): StatsLine | null {
   if (!rate || !calls) return null;
   if (![v.played, v.wins, v.losses, v.draws].every(isCount)) return null;
   if (![v.currentStreak, v.bestStreak, v.lostOnClock].every(isCount)) return null;
+  // The page draws won, drawn and lost as shares of played, so they must add up to it.
+  if ((v.wins as number) + (v.losses as number) + (v.draws as number) !== v.played) return null;
   // Only the known fields are copied, so nothing else Bingo might add can reach the page.
   return {
     played: v.played as number,
