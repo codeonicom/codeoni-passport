@@ -46,7 +46,7 @@ export async function emailRoute(request: Request, env: Env, deps: RouteDeps): P
   const { fields, returnTo } = form;
 
   const session = () =>
-    findSession(env.DB, readCookie(request, cookieName(url, 'session')), deps.now());
+    findSession(env.DB, readCookie(request, cookieName(url, 'session')), deps.now(), deps.onSlide);
   if (!post && path === '/sign-in')
     return signInPage({
       returnTo,

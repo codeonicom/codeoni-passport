@@ -5,7 +5,7 @@ import type { Env } from './env';
 import { cookieName, isDevMode, readCookie, setCookie } from './http';
 import { deliverNotices, mergeNotice } from './notices';
 import { messagePage } from './pages';
-import { SESSION_SECONDS, endSession, findSession, sessionInsert } from './sessions';
+import { SESSION_DAYS, endSession, findSession, sessionInsert } from './sessions';
 
 /**
  * A proven way into an account. `email` MUST already be proven to belong to the person (a magic link they
@@ -280,7 +280,7 @@ export async function finishSignIn(
     status: 303,
     headers: {
       Location: location,
-      'Set-Cookie': setCookie(url, 'session', result.token, SESSION_SECONDS),
+      'Set-Cookie': setCookie(url, 'session', result.token, SESSION_DAYS * 86_400),
       'Cache-Control': 'no-store',
     },
   });

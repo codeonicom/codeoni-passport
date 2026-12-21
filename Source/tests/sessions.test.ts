@@ -2,8 +2,9 @@ import { env } from 'cloudflare:workers';
 import { expect, it } from 'vitest';
 import { cleanDisplayName, createGuest, getAccount } from '../worker/accounts';
 import { DAY, sha256Hex } from '../worker/limits';
+import { fullAccount } from './helpers';
 import {
-  SESSION_DAYS,
+  GUEST_SESSION_DAYS,
   createSession,
   endSession,
   findSession,
@@ -27,7 +28,7 @@ it('makes a guest with a cleaned display name', async () => {
 });
 it('finds a session by its token and stores only a hash', async () => {
   const guest = await createGuest(env.DB, 'Ann', T);
-  const token = await createSession(env.DB, guest.id, T);
+  const token = await createSession(env.DB, guest.id, T, null, true);
   expect(token).toMatch(/^[0-9a-f]{64}$/);
   expect((await findSession(env.DB, token, T + 1))!.account.id).toBe(guest.id);
   const stored = await env.DB.prepare('SELECT token_hash FROM sessions WHERE account_id = ?')
@@ -37,10 +38,10 @@ it('finds a session by its token and stores only a hash', async () => {
 });
 it('finds nothing for no token, a wrong token, an expired session or an ended one', async () => {
   const guest = await createGuest(env.DB, 'Ann', T);
-  const token = await createSession(env.DB, guest.id, T);
+  const token = await createSession(env.DB, guest.id, T, null, true);
   expect(await findSession(env.DB, null, T)).toBeNull();
   expect(await findSession(env.DB, newSecret(), T)).toBeNull();
-  expect(await findSession(env.DB, token, T + SESSION_DAYS * DAY)).toBeNull();
+  expect(await findSession(env.DB, token, T + GUEST_SESSION_DAYS * DAY)).toBeNull();
   await endSession(env.DB, token);
   expect(await findSession(env.DB, token, T)).toBeNull();
 });
@@ -51,7 +52,7 @@ it('carries the guest a session replaced', async () => {
 });
 it('writes last_seen at most once a day', async () => {
   const guest = await createGuest(env.DB, 'Ann', T);
-  const token = await createSession(env.DB, guest.id, T);
+  const token = await createSession(env.DB, guest.id, T, null, true);
   await findSession(env.DB, token, T + DAY - 1);
   expect((await getAccount(env.DB, guest.id))!.last_seen).toBe(T);
   await findSession(env.DB, token, T + DAY);
@@ -59,7 +60,7 @@ it('writes last_seen at most once a day', async () => {
 });
 it('writes the session row last_seen at most once a day', async () => {
   const guest = await createGuest(env.DB, 'Ann', T);
-  const token = await createSession(env.DB, guest.id, T);
+  const token = await createSession(env.DB, guest.id, T, null, true);
   const stored = () =>
     env.DB.prepare('SELECT last_seen FROM sessions WHERE account_id = ?')
       .bind(guest.id)
@@ -93,4 +94,67 @@ it('removes characters that can spoof or reorder a name, but keeps an emoji join
   expect(cleanDisplayName('\u202E\u200B')).toBe('Player');
   const family = '\u{1F468}\u200D\u{1F469}\u200D\u{1F467}';
   expect(cleanDisplayName(family)).toBe(family);
+});
+
+const row = (account: string) =>
+  env.DB.prepare('SELECT expires, last_seen FROM sessions WHERE account_id = ?')
+    .bind(account)
+    .first<{ expires: number; last_seen: number }>();
+const oldRow = async (accountId: string, lastSeen: number) => {
+  const token = newSecret();
+  await env.DB.prepare(
+    'INSERT INTO sessions (token_hash, account_id, created, expires, last_seen) VALUES (?, ?, ?, ?, ?)'
+  )
+    .bind(await sha256Hex(token), accountId, T, T + 400 * DAY, lastSeen)
+    .run();
+  return token;
+};
+
+it('ends a full account session 30 days after sign-in if unused', async () => {
+  const account = await fullAccount();
+  const token = await createSession(env.DB, account.id, T);
+  expect((await row(account.id))!.expires).toBe(T + 30 * DAY);
+  expect(await findSession(env.DB, token, T + 30 * DAY)).toBeNull();
+});
+it('slides a full account session on day 29 to day 59', async () => {
+  const account = await fullAccount();
+  const token = await createSession(env.DB, account.id, T);
+  const slid: number[] = [];
+  expect(await findSession(env.DB, token, T + 29 * DAY, (age) => slid.push(age))).not.toBeNull();
+  expect(slid).toEqual([30 * 86_400]);
+  expect(await row(account.id)).toEqual({ expires: T + 59 * DAY, last_seen: T + 29 * DAY });
+  expect(await findSession(env.DB, token, T + 58 * DAY)).not.toBeNull();
+});
+it('slides at most once a day: no write and no cookie inside the window', async () => {
+  const account = await fullAccount();
+  const token = await createSession(env.DB, account.id, T);
+  const slid: number[] = [];
+  await findSession(env.DB, token, T + DAY - 1, (age) => slid.push(age));
+  expect(slid).toEqual([]);
+  expect(await row(account.id)).toEqual({ expires: T + 30 * DAY, last_seen: T });
+  await findSession(env.DB, token, T + DAY, (age) => slid.push(age));
+  expect(slid).toHaveLength(1);
+  await findSession(env.DB, token, T + DAY + 1000, (age) => slid.push(age));
+  expect(slid).toHaveLength(1);
+  expect(await row(account.id)).toEqual({ expires: T + 31 * DAY, last_seen: T + DAY });
+});
+it('refuses an old 400-day session last seen 31 days ago and re-dates one last seen 10 days ago', async () => {
+  const stale = await fullAccount();
+  expect(await findSession(env.DB, await oldRow(stale.id, T), T + 31 * DAY)).toBeNull();
+  const recent = await fullAccount();
+  const token = await oldRow(recent.id, T);
+  const slid: number[] = [];
+  expect(await findSession(env.DB, token, T + 10 * DAY, (age) => slid.push(age))).not.toBeNull();
+  expect(slid).toEqual([30 * 86_400]);
+  expect(await row(recent.id)).toEqual({ expires: T + 40 * DAY, last_seen: T + 10 * DAY });
+});
+it('keeps a guest session on the long lifetime and slides it too', async () => {
+  const guest = await createGuest(env.DB, 'Ann', T);
+  const token = await createSession(env.DB, guest.id, T, null, true);
+  expect((await row(guest.id))!.expires).toBe(T + GUEST_SESSION_DAYS * DAY);
+  const slid: number[] = [];
+  expect(await findSession(env.DB, token, T + 100 * DAY, (age) => slid.push(age))).not.toBeNull();
+  expect(slid).toEqual([GUEST_SESSION_DAYS * 86_400]);
+  expect((await row(guest.id))!.expires).toBe(T + (100 + GUEST_SESSION_DAYS) * DAY);
+  expect(await findSession(env.DB, token, T + (100 + GUEST_SESSION_DAYS) * DAY)).toBeNull();
 });

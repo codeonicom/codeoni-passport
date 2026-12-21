@@ -5,7 +5,7 @@ import type { MailMessage } from './email';
 import { sendWithCloudflare } from './email';
 import type { Env } from './env';
 import { googleRoute } from './google-route';
-import { isDevMode, plain } from './http';
+import { cookieName, isDevMode, plain, readCookie, setCookie } from './http';
 import { messagePage } from './pages';
 import { ticketRoute } from './ticket-route';
 import { usernameRoute } from './username-route';
@@ -24,6 +24,8 @@ export interface Deps {
 // What a route gets: the shared deps, plus a way to let work finish after the response has gone.
 export interface RouteDeps extends Deps {
   defer: (work: Promise<unknown>) => void;
+  /** Called when a session was slid, with the cookie's new Max-Age; the handler then re-sends the cookie. */
+  onSlide: (maxAgeSeconds: number) => void;
 }
 
 type Route = (request: Request, env: Env, deps: RouteDeps) => Promise<Response>;
@@ -51,6 +53,17 @@ const ROUTES: Record<string, Route> = {
   'GET /privacy': accountRoute,
 };
 
+// A slid session gets its cookie re-sent so the browser's copy lasts as long as the row. A response that
+// already sets a cookie (sign-in, sign-out, deleting the account) is left as it is.
+function withSlidCookie(request: Request, response: Response, maxAge: number): Response {
+  const url = new URL(request.url);
+  const token = readCookie(request, cookieName(url, 'session'));
+  if (!token || response.headers.has('Set-Cookie')) return response;
+  const out = new Response(response.body, response);
+  out.headers.append('Set-Cookie', setCookie(url, 'session', token, maxAge));
+  return out;
+}
+
 export function makeHandler(deps: Deps): ExportedHandler<Env> {
   return {
     async fetch(request, env, ctx) {
@@ -58,7 +71,13 @@ export function makeHandler(deps: Deps): ExportedHandler<Env> {
       const route = ROUTES[`${request.method} ${path}`];
       if (!route) return plain('Not found.', 404);
       try {
-        return await route(request, env, { ...deps, defer: (work) => ctx.waitUntil(work) });
+        let slidTo: number | null = null;
+        const response = await route(request, env, {
+          ...deps,
+          defer: (work) => ctx.waitUntil(work),
+          onSlide: (maxAge) => (slidTo = maxAge),
+        });
+        return slidTo === null ? response : withSlidCookie(request, response, slidTo);
       } catch (error) {
         // The name only: a message or stack could hold an address or a token. Routes with their own handling never get here.
         console.error('request failed:', error instanceof Error ? error.name : 'unknown error');

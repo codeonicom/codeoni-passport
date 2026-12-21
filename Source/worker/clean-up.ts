@@ -1,5 +1,6 @@
 // The daily tidy-up: guests nobody has used for three months lapse, finished rows go, waiting notices are retried.
 import type { Env } from './env';
+import { SESSION_DAYS } from './sessions';
 import { DAY } from './time';
 import { deliverNotices } from './notices';
 
@@ -71,7 +72,17 @@ export async function dailyCleanUp(
     limits: await step(() => remove(DB, 'DELETE FROM limits WHERE window_start <= ?', now - DAY)),
     // These rows hold email addresses.
     loginTokens: await step(() => remove(DB, 'DELETE FROM login_tokens WHERE expires <= ?', now)),
-    sessions: await step(() => remove(DB, 'DELETE FROM sessions WHERE expires <= ?', now)),
+    // A full account's session also ends 30 days after its last use, so rows made with the old 400-day end date go too.
+    sessions: await step(
+      async () =>
+        (
+          await DB.prepare(
+            "DELETE FROM sessions WHERE expires <= ? OR (last_seen <= ? AND account_id IN (SELECT id FROM accounts WHERE kind = 'full'))"
+          )
+            .bind(now, now - SESSION_DAYS * DAY)
+            .run()
+        ).meta.changes
+    ),
     heldHandles: await step(() => remove(DB, 'DELETE FROM held_handles WHERE until <= ?', now)),
     noticesSent: await step(() => deliverNotices(env, DELIVERY_CAP)),
     noticesWaiting: 0,

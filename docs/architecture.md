@@ -28,9 +28,9 @@ Guests are rate limited per IP address (20 an hour; an IPv6 /64 counts as one), 
 
 ## The cookie, and what D1 keeps
 
-The cookie holds 32 random bytes as 64 hex characters. It is `HttpOnly`, `SameSite=Lax`, lasts 400 days, and on the live site is named `__Host-session` (and so is `Secure` and tied to the one host). On local `http://` it is named `dev-session`.
+The cookie holds 32 random bytes as 64 hex characters. It is `HttpOnly`, `SameSite=Lax`, lasts 30 days from its last use for a full account (400 days for a guest, who cannot sign back in), and on the live site is named `__Host-session` (and so is `Secure` and tied to the one host). On local `http://` it is named `dev-session`.
 
-D1 never keeps the cookie's value. It keeps the SHA-256 fingerprint of it (`sessions.ts`), so a copy of the database cannot be turned back into logged-in browsers. A session row is looked up on each request and its last-seen time is only written about once a day.
+D1 never keeps the cookie's value. It keeps the SHA-256 fingerprint of it (`sessions.ts`), so a copy of the database cannot be turned back into logged-in browsers. A session row is looked up on each request. The session slides: when a valid use comes a day or more after the last one, one write moves `expires` to a full lifetime from now (30 days, or 400 for a guest) and `last_seen` to now, and the response re-sends the cookie with that Max-Age (`withSlidCookie` in `index.ts`), so an active person is never signed out and an idle full account is signed out after 30 days. A full account's session also ends 30 days after `last_seen` whatever `expires` says, so rows made with the old 400-day end date obey the new rule without a migration.
 
 ## A ticket
 

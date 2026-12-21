@@ -64,7 +64,7 @@ it('turns a guest signing in for the first time into the full account, keeping i
 it('merges a guest into the existing account it signs into, and names the guest', async () => {
   const existing = await accountOf(email('ann2@example.com'));
   const guest = await createGuest(env.DB, 'Ann', T);
-  await createSession(env.DB, guest.id, T);
+  await createSession(env.DB, guest.id, T, null, true);
   const result = await completeSignIn(env.DB, email('ann2@example.com'), guest, T);
   expect(result).toEqual({
     account: expect.objectContaining({ id: existing.id }),
@@ -278,7 +278,7 @@ it('refuses an empty email or one with no @', async () => {
 it('merges, ends the guest and starts the target session naming the guest, all from one call', async () => {
   const existing = await accountOf(email('tx1@example.com'));
   const guest = await createGuest(env.DB, 'Ann', T);
-  await createSession(env.DB, guest.id, T);
+  await createSession(env.DB, guest.id, T, null, true);
   const result = (await completeSignIn(env.DB, email('tx1@example.com'), guest, T)) as {
     token: string;
     mergedFrom: string;

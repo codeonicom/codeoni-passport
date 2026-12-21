@@ -27,7 +27,10 @@ async function signedIn(handle?: string, email?: string) {
 }
 async function guestIn() {
   const guest = await createGuest(env.DB, 'Gus', T);
-  return { id: guest.id, cookie: `__Host-session=${await createSession(env.DB, guest.id, T)}` };
+  return {
+    id: guest.id,
+    cookie: `__Host-session=${await createSession(env.DB, guest.id, T, null, true)}`,
+  };
 }
 const bingoWith = (
   exportGames: GamesBinding['exportAccount'],
