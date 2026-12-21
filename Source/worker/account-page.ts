@@ -2,6 +2,7 @@
 // Every value written in goes through escapeHtml, and the tab names come from a fixed list (account-arrival.ts).
 import { type AccountRow, NAME_MAX_LENGTH } from './accounts';
 import { type Arrival, GAMES, OVERVIEW } from './account-arrival';
+import { type Tally, winShare } from './account-numbers';
 import type { BingoStats, StatsLine } from './account-stats';
 import { escapeHtml, page, postForm } from './pages';
 
@@ -68,18 +69,53 @@ function tabsNav(view: AccountView): string {
   return `<nav class="tabs" aria-label="Account sections">${links.join('')}</nav>\n`;
 }
 
-// One short line per game on the overview, such as "Bingo: 24 games, 13 wins".
-function gameLines(view: AccountView): string {
+// Won, drawn and lost as one bar, each part as wide as its count. The words under it carry the numbers, so the
+// bar is hidden from screen readers; the parts differ by fill and pattern as well as colour.
+function tallyBar(t: Tally): string {
+  const parts = (
+    [
+      ['won', t.wins],
+      ['drawn', t.draws],
+      ['lost', t.losses],
+    ] as const
+  )
+    .filter(([, n]) => n > 0)
+    .map(([cls, n]) => `<span class="${cls}" style="flex-grow:${n}"></span>`);
+  return `<div class="bar" aria-hidden="true">${parts.join('')}</div>`;
+}
+
+// The record in words, then the bar and its key. Nothing when nothing has been played.
+function record(t: Tally): string {
+  const share = winShare(t);
+  if (!share) return '';
+  const key = `<li><span class="won"></span>${t.wins} won</li><li><span class="drawn"></span>${t.draws} drawn</li><li><span class="lost"></span>${t.losses} lost</li>`;
+  return `<p class="verdict">${share.words}</p>
+${tallyBar(t)}
+<ul class="key">${key}</ul>\n`;
+}
+
+// One card per game on the overview: a line such as "Bingo: 24 games, 13 wins" that opens its tab, and the record.
+function gameCards(view: AccountView): string {
   return GAMES.map((game) => {
     const { stats } = view;
-    const text = stats
-      ? `${plural(stats.people.played + stats.computer.played, 'game', 'games')}, ${plural(stats.people.wins + stats.computer.wins, 'win', 'wins')}`
+    const total: Tally | null = stats && {
+      played: stats.people.played + stats.computer.played,
+      wins: stats.people.wins + stats.computer.wins,
+      losses: stats.people.losses + stats.computer.losses,
+      draws: stats.people.draws + stats.computer.draws,
+    };
+    const text = total
+      ? `${plural(total.played, 'game', 'games')}, ${plural(total.wins, 'win', 'wins')}`
       : 'not available just now';
-    return `<p class="line"><a href="${tabHref(game.key, view.returnTo)}">${escapeHtml(game.name)}: ${text}</a></p>\n`;
+    const line = `<p class="line"><a href="${tabHref(game.key, view.returnTo)}">${escapeHtml(game.name)}: ${text}</a></p>`;
+    if (!stats || !total) return `<div class="card">${line}</div>\n`;
+    const share = winShare(total);
+    const tiles = `${row('Games', String(total.played))}${share ? row('Win rate', `${share.percent}%`) : ''}${row('Abandoned, last 30 days', String(stats.abandonedLast30Days))}`;
+    return `<div class="card">${line}\n${record(total)}<dl class="tiles">${tiles}</dl></div>\n`;
   }).join('');
 }
 
-function overviewRows(view: AccountView): string {
+function detailRows(view: AccountView): string {
   const { account, providers, returnTo } = view;
   const handle = account.handle ? `@${escapeHtml(account.handle)}` : 'not chosen yet';
   const change = `<a href="/choose-username?return=${encodeURIComponent(returnTo)}">${account.handle ? 'Change' : 'Choose one'}</a>`;
@@ -87,15 +123,26 @@ function overviewRows(view: AccountView): string {
   return `<dl class="rows">${row('Name', escapeHtml(account.display_name))}${row('Username', `${handle} ${change}`)}${row('Member since', memberSince(account.created))}${methods.length ? row('Signs in with', methods.join(', ')) : ''}</dl>\n`;
 }
 
+const gamesSection = (view: AccountView) =>
+  `<section class="games">\n<h3>Your games</h3>\n${gameCards(view)}</section>\n`;
+
+// In reading order: details, games, the name form with download and sign-out, then the delete zone. A phone shows
+// them in one column; a wide screen in two, the details and forms at the side and the games and delete beside them.
 function fullOverview(view: AccountView): string {
   const { account, returnTo } = view;
   const signOut = postForm('/sign-out', returnTo, 'Sign out', 'ghost');
-  return `${overviewRows(view)}${gameLines(view)}<form method="post" action="/account/name">
+  return `<div class="overview">
+<section class="details">
+<h3>Your details</h3>
+${detailRows(view)}</section>
+${gamesSection(view)}<div class="settings">
+<form method="post" action="/account/name">
 <input type="hidden" name="return" value="${escapeHtml(returnTo)}">
 <label>Display name<input name="name" value="${escapeHtml(account.display_name)}" maxlength="${NAME_MAX_LENGTH}" autocomplete="off"></label>
 <button type="submit">Save name</button>
 </form>
 <div class="actions"><a href="/account/data">Download my data</a>${signOut}</div>
+</div>
 <section class="zone danger-zone">
 <h3>Delete my account</h3>
 <p class="hint">This removes your account and cannot be undone. Type delete to confirm.</p>
@@ -104,22 +151,36 @@ function fullOverview(view: AccountView): string {
 <label>Type delete<input name="confirm" autocomplete="off" required></label>
 <button class="danger" type="submit">Delete my account</button>
 </form>
-</section>`;
+</section>
+</div>`;
 }
 
 function guestOverview(view: AccountView): string {
   const { account, returnTo } = view;
-  return `<p>Playing as ${escapeHtml(account.display_name)}, a guest on this browser. Sign in to keep your games on any device. A guest not used for 3 months is removed.</p>
+  return `<div class="overview">
+<section class="details">
+<h3>Your details</h3>
+<p>Playing as ${escapeHtml(account.display_name)}, a guest on this browser. Sign in to keep your games on any device. A guest not used for 3 months is removed.</p>
 <dl class="rows">${row('Member since', memberSince(account.created))}</dl>
-${gameLines(view)}<p><a class="btn" href="/sign-in?return=${encodeURIComponent(returnTo)}">Sign in</a></p>
-${postForm('/sign-out', returnTo, 'Sign out', 'ghost')}`;
+<p><a class="btn" href="/sign-in?return=${encodeURIComponent(returnTo)}">Sign in</a></p>
+${postForm('/sign-out', returnTo, 'Sign out', 'ghost')}
+</section>
+${gamesSection(view)}</div>`;
 }
 
-function statsRows(line: StatsLine): string {
-  if (line.played === 0) return '<p class="hint">No games yet.</p>';
-  const rate = line.winRate === null ? '-' : `${Math.round(line.winRate * 100)}%`;
-  const calls = line.avgCallsInWin === null ? '-' : line.avgCallsInWin.toFixed(1);
-  return `<dl class="rows">${row('Played', String(line.played))}${row('Won / lost / drawn', `${line.wins} / ${line.losses} / ${line.draws}`)}${row('Win rate', rate)}${row('Streak now / best', `${line.currentStreak} / ${line.bestStreak}`)}${row('Calls in a win', calls)}${row('Lost on the clock', String(line.lostOnClock))}</dl>`;
+// One side of a record: the words and bar, then the rest as tiles. The average is left out when there is no win to
+// average, rather than shown as a dash.
+function statsCard(title: string, line: StatsLine): string {
+  const share = winShare(line);
+  if (!share)
+    return `<section class="card"><h3>${title}</h3><p class="hint">No games yet.</p></section>`;
+  const calls =
+    line.avgCallsInWin === null
+      ? ''
+      : row('Numbers called in an average win', line.avgCallsInWin.toFixed(1));
+  const tiles = `${row('Games', String(line.played))}${row('Win rate', `${share.percent}%`)}${row('Wins in a row now', String(line.currentStreak))}${row('Most wins in a row', String(line.bestStreak))}${calls}${row('Lost on the clock', String(line.lostOnClock))}`;
+  return `<section class="card"><h3>${title}</h3>
+${record(line)}<dl class="tiles">${tiles}</dl></section>`;
 }
 
 function bingoTab(view: AccountView): string {
@@ -132,9 +193,11 @@ function bingoTab(view: AccountView): string {
     return `${notice}<p class="notice">Your Bingo numbers are not available just now. Your games are safe.</p>
 <p><a href="${escapeHtml(home)}">Go to Bingo</a></p>`;
   }
-  return `${notice}<section class="stats"><h3>Against people</h3>${statsRows(stats.people)}</section>
-<section class="stats"><h3>Against the computer</h3>${statsRows(stats.computer)}</section>
-<section class="stats"><dl class="rows">${row('Abandoned, last 30 days', String(stats.abandonedLast30Days))}</dl>
+  return `${notice}<div class="sides">
+${statsCard('Against people', stats.people)}
+${statsCard('Against the computer', stats.computer)}
+</div>
+<section class="card abandoned"><dl class="tiles">${row('Abandoned, last 30 days', String(stats.abandonedLast30Days))}</dl>
 <p class="hint">A game counts as abandoned when you stop responding. Abandoned games are not counted above.</p></section>
 <p><a href="${escapeHtml(home)}">See every game in Bingo</a></p>`;
 }
@@ -145,5 +208,5 @@ export function accountPage(view: AccountView): Response {
   const overview = account.kind === 'full' ? fullOverview(view) : guestOverview(view);
   const content = arrival.selected === OVERVIEW ? overview : bingoTab(view);
   const body = `${backButton(view)}<h2>Your account</h2>\n${alert}${tabsNav(view)}${content}`;
-  return page('Your account', body, view.dev, problem ? 400 : 200);
+  return page('Your account', body, view.dev, problem ? 400 : 200, 'wide');
 }
