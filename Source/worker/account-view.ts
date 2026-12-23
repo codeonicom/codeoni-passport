@@ -6,12 +6,21 @@ import { readBingoStats, STATS_TIMEOUT } from './account-stats';
 import type { AccountRow } from './accounts';
 import type { Env } from './env';
 
-async function providersOf(db: D1Database, id: string): Promise<string[]> {
+// The ways into a full account and the addresses they carry, each once, oldest first.
+async function identitiesOf(
+  db: D1Database,
+  id: string
+): Promise<{ providers: string[]; emails: string[] }> {
   const { results } = await db
-    .prepare('SELECT DISTINCT provider FROM identities WHERE account_id = ? ORDER BY provider')
+    .prepare(
+      'SELECT provider, email FROM identities WHERE account_id = ? ORDER BY created, provider'
+    )
     .bind(id)
-    .all<{ provider: string }>();
-  return results.map((r) => r.provider);
+    .all<{ provider: string; email: string }>();
+  return {
+    providers: [...new Set(results.map((r) => r.provider))],
+    emails: [...new Set(results.map((r) => r.email.toLowerCase()))],
+  };
 }
 
 // One read. The page never delivers notices itself; it only says one is still waiting.
@@ -36,9 +45,9 @@ export async function accountView(opts: {
   saved?: boolean;
 }): Promise<Response> {
   const { env, account, returnTo, tab, dev, problem, open, saved } = opts;
-  const [stats, providers, waiting] = await Promise.all([
+  const [stats, identities, waiting] = await Promise.all([
     readBingoStats(env.BINGO, account.id, opts.statsTimeout ?? STATS_TIMEOUT),
-    account.kind === 'full' ? providersOf(env.DB, account.id) : [],
+    account.kind === 'full' ? identitiesOf(env.DB, account.id) : { providers: [], emails: [] },
     mergeWaiting(env.DB, account.id),
   ]);
   const arrival = arrive(returnTo, problem ? OVERVIEW : tab, dev);
@@ -47,7 +56,7 @@ export async function accountView(opts: {
     returnTo,
     arrival,
     stats,
-    providers,
+    ...identities,
     mergeWaiting: waiting,
     dev,
     problem,
