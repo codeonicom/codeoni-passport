@@ -1,6 +1,6 @@
 // The plain CodeOni layout. Pages carry no script; every value written into them is escaped.
 import type { AccountRow } from './accounts';
-import { EMAIL_MAX_LENGTH, LINK_MINUTES } from './email';
+import { EMAIL_MAX_LENGTH, EMAIL_UNDO_DAYS, LINK_MINUTES } from './email';
 import { pageHeaders } from './http';
 import {
   HANDLE_CHANGE_DAYS,
@@ -254,6 +254,28 @@ ${guest ? '<p class="notice">The games you have played as a guest on this device
   return page('Sign in', body, dev);
 }
 
+// The two pages of an email change. Like the sign-in link's, each only shows a button, so a scanner that opens
+// the link uses nothing up.
+export function confirmEmailChangePage(token: string, newEmail: string, dev: boolean): Response {
+  const body = `<h2>Change your email to ${escapeHtml(newEmail)}?</h2>
+<p class="hint">From then on, sign-in links go to this address only. Other browsers signed in to this account are signed out.</p>
+<form method="post" action="/account/email/confirm">
+<input type="hidden" name="token" value="${escapeHtml(token)}">
+<button type="submit">Change email</button>
+</form>`;
+  return page('Change email', body, dev);
+}
+
+export function undoEmailChangePage(token: string, oldEmail: string, dev: boolean): Response {
+  const body = `<h2>Undo the email change?</h2>
+<p>This puts the account's email back to ${escapeHtml(oldEmail)} and signs out every browser.</p>
+<form method="post" action="/account/email/undo">
+<input type="hidden" name="token" value="${escapeHtml(token)}">
+<button type="submit">Undo the change</button>
+</form>`;
+  return page('Undo the email change', body, dev);
+}
+
 // A form button that posts; the return address rides along so every hop is checked again.
 export function postForm(action: string, returnTo: string, button: string, cls = ''): string {
   return `<form method="post" action="${action}">\n<input type="hidden" name="return" value="${escapeHtml(returnTo)}">\n<button${cls ? ` class="${cls}"` : ''} type="submit">${button}</button>\n</form>`;
@@ -279,6 +301,7 @@ export function privacyPage(dev: boolean): Response {
   const body = `<h2>Privacy</h2>
 <p>We keep your email address (for accounts you sign in to), your username, your display name, and which browsers are signed in.</p>
 <p>We use no outside analytics.</p>
+<p>If you change your email address, we keep the old and the new address until the change is confirmed or its link runs out (${LINK_MINUTES} minutes). After it is confirmed we keep them for ${EMAIL_UNDO_DAYS} days so that it can be undone, and a daily check then removes them.</p>
 <p>Games keep a record of each game played with an account: when it was played, the type of game and its settings, how it ended, the numbers called, who called each and how long each turn took, both boards, the boards each player tried before settling, and the name you played under. Your stats are worked out from those records.</p>
 <p>Bingo also keeps a public, anonymous index of the boards it deals or accepts: the board's number, the day, and how it was made. It is not linked to any account, name or game. It counts boards from games against another person whether or not anyone in the game has an account. Boards from a game against the computer are made in your browser. They are added to Bingo's public, anonymous index only when that game is recorded, and are kept apart from the boards the server deals.</p>
 <p>A game that is abandoned before it ends is not recorded as a game. The player who stopped responding has it counted, for 30 days, as an abandoned game, and the count is shown on their Bingo numbers and, for a signed-in account, on their public profile.</p>

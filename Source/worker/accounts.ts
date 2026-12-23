@@ -67,6 +67,7 @@ export interface AccountExport {
   account: Omit<AccountRow, 'status'>;
   identities: { provider: string; email: string; created: number }[];
   sessions: { created: number; last_seen: number; expires: number }[];
+  emailChanges: { old_email: string; new_email: string; created: number; confirmed: number }[];
   games: unknown[];
 }
 
@@ -77,7 +78,7 @@ export async function exportAccount(
   id: string,
   now: number
 ): Promise<Omit<AccountExport, 'games'>> {
-  const [account, identities, sessions] = await db.batch([
+  const [account, identities, sessions, emailChanges] = await db.batch([
     db
       .prepare(
         'SELECT id, kind, handle, display_name, created, upgraded, last_seen, handle_changed FROM accounts WHERE id = ?'
@@ -93,17 +94,26 @@ export async function exportAccount(
         'SELECT created, last_seen, expires FROM sessions WHERE account_id = ? ORDER BY created'
       )
       .bind(id),
+    // Confirmed changes only. A waiting one is there or not according to whether the new address was free, so
+    // listing it would tell which addresses have an account.
+    db
+      .prepare(
+        'SELECT old_email, new_email, created, confirmed FROM email_changes WHERE account_id = ? AND confirmed IS NOT NULL ORDER BY created'
+      )
+      .bind(id),
   ]);
   return {
     exported: new Date(now).toISOString(),
     account: account.results[0] as AccountExport['account'],
     identities: identities.results as AccountExport['identities'],
     sessions: sessions.results as AccountExport['sessions'],
+    emailChanges: emailChanges.results as AccountExport['emailChanges'],
   };
 }
 
 // One batch, so a failure leaves the account whole. The username is held first, from the row about to go,
-// so nobody can take it and pose as the person who left. Sign-in links for the account's addresses go too.
+// so nobody can take it and pose as the person who left. Sign-in links for the account's addresses go too,
+// and any changes of email.
 // The notice for the game rides in the same batch, so the games are told in time whatever happens next.
 // Callers must only pass a signed-in full account.
 export async function deleteAccount(db: D1Database, id: string, now: number): Promise<void> {
@@ -119,6 +129,7 @@ export async function deleteAccount(db: D1Database, id: string, now: number): Pr
         'DELETE FROM login_tokens WHERE lower(email) IN (SELECT lower(email) FROM identities WHERE account_id = ?)'
       )
       .bind(id),
+    db.prepare('DELETE FROM email_changes WHERE account_id = ?').bind(id),
     db.prepare('DELETE FROM identities WHERE account_id = ?').bind(id),
     db.prepare('DELETE FROM accounts WHERE id = ?').bind(id),
     forgetNotice(db, id, now),

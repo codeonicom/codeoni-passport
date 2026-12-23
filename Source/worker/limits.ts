@@ -9,6 +9,7 @@ export const LIMITS = {
   magicPerEmail: { max: 3, window: HOUR },
   magicPerIp: { max: 10, window: HOUR },
   magicPerDay: { max: 300, window: DAY },
+  emailChangePerAccount: { max: 3, window: HOUR },
   ticketsPerAccount: { max: 120, window: HOUR },
   guestsPerIp: { max: 20, window: HOUR },
 } as const;

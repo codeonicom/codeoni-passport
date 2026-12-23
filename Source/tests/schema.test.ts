@@ -7,6 +7,7 @@ it('has the account tables and no others of ours', async () => {
   ).all();
   expect(results.map((row) => row.name)).toEqual([
     'accounts',
+    'email_changes',
     'game_notices',
     'held_handles',
     'identities',

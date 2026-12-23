@@ -159,7 +159,7 @@ it('arriving from codeoni.com shows the overview, the summary and a quiet way ba
   expect(html).toContain('<dt>Member since</dt><dd>January 2027</dd>');
   expect(html).toContain('<dt>Signs in with</dt><dd>Google, Email link</dd>');
   // One address signs in both ways, so it is shown once.
-  expect(html).toContain(`<dt>Email</dt><dd>${id}@example.com</dd>`);
+  expect(html).toContain(`<dt>Email</dt><dd><span>${id}@example.com</span><a class="edit"`);
   expect(html).toContain('Bingo: 24 games, 13 wins');
   for (const kept of ['open=name', '/account/data', 'action="/sign-out"', 'open=delete'])
     expect(html).toContain(kept);
