@@ -144,7 +144,7 @@ it('shows a guest arriving from Bingo their own numbers, asked for by their own 
   expect(html).toContain('Against the computer');
 });
 it('arriving from codeoni.com shows the overview, the summary and a quiet way back', async () => {
-  const { cookie } = await signedIn(['email', 'google']);
+  const { id, cookie } = await signedIn(['email', 'google']);
   const html = await (
     await open(
       `/account?return=${encodeURIComponent(`${SITE}/blog/a`)}`,
@@ -158,6 +158,8 @@ it('arriving from codeoni.com shows the overview, the summary and a quiet way ba
   expect(tabs(html).indexOf('>Overview<')).toBeLessThan(tabs(html).indexOf('>Bingo<'));
   expect(html).toContain('<dt>Member since</dt><dd>January 2027</dd>');
   expect(html).toContain('<dt>Signs in with</dt><dd>Google, Email link</dd>');
+  // One address signs in both ways, so it is shown once.
+  expect(html).toContain(`<dt>Email</dt><dd>${id}@example.com</dd>`);
   expect(html).toContain('Bingo: 24 games, 13 wins');
   for (const kept of ['open=name', '/account/data', 'action="/sign-out"', 'open=delete'])
     expect(html).toContain(kept);
@@ -179,7 +181,12 @@ it('shows neither form until its link is followed, then that form with a way to 
   expect(closed).not.toContain('action="/account/name"');
   expect(closed).not.toContain('action="/account/delete"');
   expect(closed).not.toContain('name="confirm"');
-  expect(closed).toContain('>Change display name</a>');
+  // Each pencil is named for what it changes, as the picture itself says nothing.
+  expect(closed).toMatch(
+    /<a class="edit" href="[^"]*open=name[^"]*" aria-label="Change display name"/
+  );
+  // With no username yet there is nothing to edit, so that row asks in words.
+  expect(closed).toMatch(/<a href="\/choose-username[^"]*">Choose one<\/a>/);
   expect(closed).toContain('>Delete my account</a>');
   // An unknown value opens nothing.
   expect(await at('&open=everything')).not.toContain('action="/account/');
@@ -357,7 +364,7 @@ it('sums both sides on the overview card, and leaves out the average when there 
       bingoWith(async () => ({ ...good, people: lost, computer: zero }))
     )
   ).text();
-  expect(tab).toContain('No wins yet');
+  expect(tab).toContain('Playing for a first win');
   expect(tab).toContain('<dt>Win rate</dt><dd>0%</dd>');
   expect(tab).toContain('<span class="lost" style="flex-grow:3">');
   expect(tab).not.toContain('class="won" style');

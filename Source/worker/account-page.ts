@@ -15,6 +15,8 @@ export interface AccountView {
   stats: BingoStats | null;
   /** The sign-in methods of a full account, such as "google". */
   providers: string[];
+  /** The addresses a full account signs in with, each once. */
+  emails: string[];
   /** A merge of a guest into this account is still waiting to be told to Bingo. */
   mergeWaiting: boolean;
   dev: boolean;
@@ -53,6 +55,13 @@ const memberSince = (created: number) => {
 };
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 const row = (label: string, value: string) => `<div><dt>${label}</dt><dd>${value}</dd></div>`;
+
+// A pencil, drawn in the page because the content policy allows no image from anywhere else.
+const PENCIL =
+  '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+// A small button beside a value that opens the way to change it. The picture says nothing; the label names it.
+const editLink = (href: string, label: string) =>
+  `<a class="edit" href="${href}" aria-label="${label}" title="${label}">${PENCIL}</a>`;
 
 // A link to one tab; the return address rides along so the back button survives a move between tabs.
 function tabHref(key: string, returnTo: string, open?: OpenForm): string {
@@ -121,23 +130,27 @@ function gameCards(view: AccountView): string {
   }).join('');
 }
 
+// Each value that can be changed has its pencil beside it. The name's pencil goes while its form is open.
 function detailRows(view: AccountView): string {
-  const { account, providers, returnTo } = view;
-  const handle = account.handle ? `@${escapeHtml(account.handle)}` : 'not chosen yet';
-  const change = `<a href="/choose-username?return=${encodeURIComponent(returnTo)}">${account.handle ? 'Change' : 'Choose one'}</a>`;
+  const { account, providers, emails, returnTo, open } = view;
+  const editName =
+    open === 'name' ? '' : editLink(tabHref(OVERVIEW, returnTo, 'name'), 'Change display name');
+  const choose = `/choose-username?return=${encodeURIComponent(returnTo)}`;
+  const username = account.handle
+    ? `<span>@${escapeHtml(account.handle)}</span>${editLink(choose, 'Change username')}`
+    : `<span>not chosen yet</span><a href="${choose}">Choose one</a>`;
   const methods = PROVIDER_NAMES.filter(([key]) => providers.includes(key)).map(([, name]) => name);
-  return `<dl class="rows">${row('Name', escapeHtml(account.display_name))}${row('Username', `${handle} ${change}`)}${row('Member since', memberSince(account.created))}${methods.length ? row('Signs in with', methods.join(', ')) : ''}</dl>\n`;
+  return `<dl class="rows">${row('Name', `<span>${escapeHtml(account.display_name)}</span>${editName}`)}${row('Username', username)}${emails.length ? row('Email', escapeHtml(emails.join(', '))) : ''}${row('Member since', memberSince(account.created))}${methods.length ? row('Signs in with', methods.join(', ')) : ''}</dl>\n`;
 }
 
 const gamesSection = (view: AccountView) =>
   `<section class="games">\n<h3>Your games</h3>\n${gameCards(view)}</section>\n`;
 
-// In reading order: details, games, the actions (change name, download, sign-out), then the delete zone. A phone
-// shows them in one column; a wide screen in two, the details and actions at the side and the games and delete
-// beside them. The name form and the delete form are asked for with a link (`open`), and each has a way to close it.
+// In reading order: details (with the download link beside their heading), games, then the delete zone. A phone
+// shows them in one column; a wide screen in two, the details and the delete zone at the side and the games beside
+// them. The name form and the delete form are asked for with a link (`open`), and each has a way to close it.
 function fullOverview(view: AccountView): string {
   const { account, returnTo, open } = view;
-  const signOut = postForm('/sign-out', returnTo, 'Sign out', 'ghost');
   const back = `<input type="hidden" name="return" value="${escapeHtml(returnTo)}">`;
   const cancel = `<a class="btn ghost" href="${tabHref(OVERVIEW, returnTo)}">Cancel</a>`;
   const link = (cls: string, form: OpenForm, text: string) =>
@@ -150,7 +163,6 @@ ${back}
 <div class="actions"><button type="submit">Save name</button>${cancel}</div>
 </form>\n`
       : '';
-  const changeName = open === 'name' ? '' : link('btn ghost', 'name', 'Change display name');
   const deleteZone =
     open === 'delete'
       ? `<h3>Delete your account permanently?</h3>
@@ -163,12 +175,9 @@ ${back}
       : `<p>${link('btn danger', 'delete', 'Delete my account')}</p>`;
   return `<div class="overview">
 <section class="details">
-<h3>Your details</h3>
-${detailRows(view)}</section>
-${gamesSection(view)}<div class="settings">
-${nameForm}<div class="actions">${changeName}<a href="/account/data">Download my data</a>${signOut}</div>
-</div>
-<section class="zone danger-zone">
+<div class="head"><h3>Your details</h3><a class="aside" href="/account/data">Download my data</a></div>
+${detailRows(view)}${nameForm}</section>
+${gamesSection(view)}<section class="zone danger-zone">
 ${deleteZone}
 </section>
 </div>`;
@@ -182,7 +191,6 @@ function guestOverview(view: AccountView): string {
 <p>Playing as ${escapeHtml(account.display_name)}, a guest on this browser. Sign in to keep your games on any device. A guest not used for 3 months is removed.</p>
 <dl class="rows">${row('Member since', memberSince(account.created))}</dl>
 <p><a class="btn" href="/sign-in?return=${encodeURIComponent(returnTo)}">Sign in</a></p>
-${postForm('/sign-out', returnTo, 'Sign out', 'ghost')}
 </section>
 ${gamesSection(view)}</div>`;
 }
@@ -230,6 +238,7 @@ export function accountPage(view: AccountView): Response {
       : '';
   const overview = account.kind === 'full' ? fullOverview(view) : guestOverview(view);
   const content = arrival.selected === OVERVIEW ? overview : bingoTab(view);
-  const body = `${backButton(view)}<h2>Your account</h2>\n${alert}${tabsNav(view)}${content}`;
+  const signOut = postForm('/sign-out', view.returnTo, 'Sign out', 'ghost');
+  const body = `${backButton(view)}<div class="head"><h2>Your account</h2>${signOut}</div>\n${alert}${tabsNav(view)}${content}`;
   return page('Your account', body, view.dev, problem ? 400 : 200, 'wide');
 }

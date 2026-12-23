@@ -90,10 +90,17 @@ button,.btn{justify-self:start;display:inline-flex;align-items:center;justify-co
 .back:hover{color:var(--text)}
 
 /* account */
-.rows div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding-block:10px;border-bottom:1px solid var(--line)}
-.rows dt{color:var(--muted);font-size:.92rem}
-.rows dd{font-weight:600;text-align:right;overflow-wrap:anywhere}
-.rows dd a{font-weight:400;margin-left:8px}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px}
+.head button{min-height:2.5rem;padding:10px 16px}
+.aside{font-size:.86rem}
+.rows div{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:3.25rem;padding-block:8px;border-bottom:1px solid var(--line)}
+.rows dt{flex:none;color:var(--muted);font-size:.92rem}
+.rows dd{display:flex;justify-content:flex-end;align-items:center;gap:10px;min-width:0;font-weight:600;text-align:right;overflow-wrap:anywhere}
+.rows dd span{min-width:0}
+.rows dd a{flex:none;font-weight:400}
+.edit{display:grid;place-items:center;width:2.25rem;height:2.25rem;color:var(--text);border:2px solid var(--edge);border-radius:8px}
+.edit:hover{background:var(--surface-2);border-color:var(--text)}
+.edit svg{width:1.1rem;height:1.1rem}
 hr{width:100%;margin:0;border:0;border-top:1px solid var(--line)}
 .zone{display:grid;gap:12px;margin-top:8px;padding-top:24px;border-top:2px solid var(--line)}
 .danger-zone{border-top-color:var(--danger)}
@@ -104,10 +111,10 @@ hr{width:100%;margin:0;border:0;border-top:1px solid var(--line)}
 .tabs a:hover{color:var(--text);background:var(--surface-2)}
 .tabs a[aria-current]{color:var(--text);font-weight:800;border-bottom-color:var(--accent)}
 
-/* account dashboard: one column on a phone; from 861 two columns, the details and forms at the side, and on the
-   Bingo tab the two records side by side */
+/* account dashboard: one column on a phone; from 861 two columns, the details and the delete zone at the side and
+   the games beside them, and on the Bingo tab the two records side by side */
 .overview,.sides{display:grid;gap:24px;align-items:start}
-.details,.games,.settings{display:grid;gap:16px;align-content:start}
+.details,.games{display:grid;gap:16px;align-content:start}
 .overview .zone{margin-top:0}
 .zone form{max-width:30rem}
 .card{display:grid;gap:14px;align-content:start;min-width:0;container-type:inline-size;padding:20px;background:var(--bg);border:2px solid var(--line);border-radius:12px}
@@ -133,7 +140,9 @@ hr{width:100%;margin:0;border:0;border-top:1px solid var(--line)}
 .tiles dd{font-size:1.6rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
 .abandoned,.abandoned .tiles{grid-template-columns:minmax(0,1fr)}
 @media (min-width:861px){
-  .overview{grid-template-columns:minmax(16rem,21rem) minmax(0,1fr);gap:32px 40px}
+  .overview{grid-template-columns:minmax(16rem,21rem) minmax(0,1fr);grid-template-rows:auto 1fr;gap:32px 40px}
+  .games{grid-column:2;grid-row:1 / span 2}
+  .overview .zone{grid-column:1}
   .sides{grid-template-columns:repeat(2,minmax(0,1fr))}
   .card{padding:24px}
   .verdict{font-size:1.7rem}
@@ -143,7 +152,7 @@ hr{width:100%;margin:0;border:0;border-top:1px solid var(--line)}
 .dev{margin-top:8px;padding:16px;border:2px dashed var(--edge);border-radius:10px;color:var(--muted)}
 .dev::before{content:"Development only";font:600 .72rem/1.3 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--danger)}
 
-@media (max-width:420px){.panel,.card{padding:20px 16px;}.panel{box-shadow:4px 4px 0 var(--accent)}h2{font-size:1.4rem}button,.btn{width:100%}.actions form{display:block;width:100%}}`;
+@media (max-width:420px){.panel,.card{padding:20px 16px;}.panel{box-shadow:4px 4px 0 var(--accent)}h2{font-size:1.4rem}button,.btn{width:100%}.head button{width:auto}.actions form{display:block;width:100%}}`;
 
 // How wide the page may grow: a form, reading text, or the account page. See the widths in STYLE.
 export type Width = 'form' | 'reading' | 'wide';
