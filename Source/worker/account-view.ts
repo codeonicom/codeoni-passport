@@ -1,13 +1,13 @@
 // Gathers what the account page shows and renders it. Bingo's numbers are asked for alongside the account's own
 // reads, with a short limit, so a slow or absent Bingo never stops the page from loading.
 import { arrive, OVERVIEW } from './account-arrival';
-import { type OpenForm, accountPage } from './account-page';
+import { type AccountView, type OpenForm, accountPage } from './account-page';
 import { readBingoStats, STATS_TIMEOUT } from './account-stats';
 import type { AccountRow } from './accounts';
 import type { Env } from './env';
 
 // The ways into a full account and the addresses they carry, each once, oldest first.
-async function identitiesOf(
+export async function identitiesOf(
   db: D1Database,
   id: string
 ): Promise<{ providers: string[]; emails: string[] }> {
@@ -41,10 +41,11 @@ export async function accountView(opts: {
   statsTimeout?: number;
   dev: boolean;
   problem?: string;
+  status?: number;
   open?: OpenForm;
-  saved?: boolean;
+  saved?: AccountView['saved'];
 }): Promise<Response> {
-  const { env, account, returnTo, tab, dev, problem, open, saved } = opts;
+  const { env, account, returnTo, tab, dev, problem, status, open, saved } = opts;
   const [stats, identities, waiting] = await Promise.all([
     readBingoStats(env.BINGO, account.id, opts.statsTimeout ?? STATS_TIMEOUT),
     account.kind === 'full' ? identitiesOf(env.DB, account.id) : { providers: [], emails: [] },
@@ -60,6 +61,7 @@ export async function accountView(opts: {
     mergeWaiting: waiting,
     dev,
     problem,
+    status,
     open,
     saved,
   });

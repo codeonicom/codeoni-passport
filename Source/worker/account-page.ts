@@ -4,6 +4,8 @@ import { type AccountRow, NAME_MAX_LENGTH } from './accounts';
 import { type Arrival, GAMES, OVERVIEW } from './account-arrival';
 import { type Tally, winShare } from './account-numbers';
 import type { BingoStats, StatsLine } from './account-stats';
+import { EMAIL_MAX_LENGTH, EMAIL_UNDO_DAYS } from './email';
+import { canChangeEmail } from './email-change';
 import { escapeHtml, page, postForm } from './pages';
 
 export interface AccountView {
@@ -21,13 +23,15 @@ export interface AccountView {
   mergeWaiting: boolean;
   dev: boolean;
   problem?: string;
-  /** The form the person asked for. Neither form is shown until then. */
+  /** The status of a page with a problem, when it is not 400. */
+  status?: number;
+  /** The form the person asked for. No form is shown until then. */
   open?: OpenForm;
-  /** The display name was saved a moment ago. */
-  saved?: boolean;
+  /** What was changed a moment ago. */
+  saved?: 'name' | 'email';
 }
 
-export type OpenForm = 'name' | 'delete';
+export type OpenForm = 'name' | 'email' | 'delete';
 
 const MONTHS = [
   'January',
@@ -130,9 +134,21 @@ function gameCards(view: AccountView): string {
   }).join('');
 }
 
+const SAVED = { name: 'Name saved.', email: 'Email changed. Other browsers were signed out.' };
+
+// The pencil goes while its form is open. An address that cannot be changed here is words alone.
+function emailRow(view: AccountView): string {
+  const { providers, emails, returnTo, open } = view;
+  if (!emails.length) return '';
+  const address = escapeHtml(emails.join(', '));
+  if (open === 'email' || !canChangeEmail(providers, emails)) return row('Email', address);
+  const edit = editLink(tabHref(OVERVIEW, returnTo, 'email'), 'Change email');
+  return row('Email', `<span>${address}</span>${edit}`);
+}
+
 // Each value that can be changed has its pencil beside it. The name's pencil goes while its form is open.
 function detailRows(view: AccountView): string {
-  const { account, providers, emails, returnTo, open } = view;
+  const { account, providers, returnTo, open } = view;
   const editName =
     open === 'name' ? '' : editLink(tabHref(OVERVIEW, returnTo, 'name'), 'Change display name');
   const choose = `/choose-username?return=${encodeURIComponent(returnTo)}`;
@@ -140,7 +156,7 @@ function detailRows(view: AccountView): string {
     ? `<span>@${escapeHtml(account.handle)}</span>${editLink(choose, 'Change username')}`
     : `<span>not chosen yet</span><a href="${choose}">Choose one</a>`;
   const methods = PROVIDER_NAMES.filter(([key]) => providers.includes(key)).map(([, name]) => name);
-  return `<dl class="rows">${row('Name', `<span>${escapeHtml(account.display_name)}</span>${editName}`)}${row('Username', username)}${emails.length ? row('Email', escapeHtml(emails.join(', '))) : ''}${row('Member since', memberSince(account.created))}${methods.length ? row('Signs in with', methods.join(', ')) : ''}</dl>\n`;
+  return `<dl class="rows">${row('Name', `<span>${escapeHtml(account.display_name)}</span>${editName}`)}${row('Username', username)}${emailRow(view)}${row('Member since', memberSince(account.created))}${methods.length ? row('Signs in with', methods.join(', ')) : ''}</dl>\n`;
 }
 
 const gamesSection = (view: AccountView) =>
@@ -148,7 +164,7 @@ const gamesSection = (view: AccountView) =>
 
 // In reading order: details (with the download link beside their heading), games, then the delete zone. A phone
 // shows them in one column; a wide screen in two, the details and the delete zone at the side and the games beside
-// them. The name form and the delete form are asked for with a link (`open`), and each has a way to close it.
+// them. The name, email and delete forms are asked for with a link (`open`), and each has a way to close it.
 function fullOverview(view: AccountView): string {
   const { account, returnTo, open } = view;
   const back = `<input type="hidden" name="return" value="${escapeHtml(returnTo)}">`;
@@ -161,6 +177,15 @@ function fullOverview(view: AccountView): string {
 ${back}
 <label>Display name<input name="name" value="${escapeHtml(account.display_name)}" maxlength="${NAME_MAX_LENGTH}" autocomplete="off" autofocus></label>
 <div class="actions"><button type="submit">Save name</button>${cancel}</div>
+</form>\n`
+      : '';
+  const emailForm =
+    open === 'email' && canChangeEmail(view.providers, view.emails)
+      ? `<form method="post" action="/account/email">
+${back}
+<label>New email address<input name="email" type="email" required maxlength="${EMAIL_MAX_LENGTH}" autocomplete="email" autofocus></label>
+<p class="hint">We send a link to the new address. Nothing changes until you open it and confirm. Your current address is told, and can undo the change for ${EMAIL_UNDO_DAYS} days.</p>
+<div class="actions"><button type="submit">Send confirmation link</button>${cancel}</div>
 </form>\n`
       : '';
   const deleteZone =
@@ -176,7 +201,7 @@ ${back}
   return `<div class="overview">
 <section class="details">
 <div class="head"><h3>Your details</h3><a class="aside" href="/account/data">Download my data</a></div>
-${detailRows(view)}${nameForm}</section>
+${detailRows(view)}${nameForm}${emailForm}</section>
 ${gamesSection(view)}<section class="zone danger-zone">
 ${deleteZone}
 </section>
@@ -234,11 +259,11 @@ export function accountPage(view: AccountView): Response {
   const alert = problem
     ? `<p class="problem" role="alert">${escapeHtml(problem)}</p>\n`
     : view.saved
-      ? '<p class="notice" role="status">Name saved.</p>\n'
+      ? `<p class="notice" role="status">${SAVED[view.saved]}</p>\n`
       : '';
   const overview = account.kind === 'full' ? fullOverview(view) : guestOverview(view);
   const content = arrival.selected === OVERVIEW ? overview : bingoTab(view);
   const signOut = postForm('/sign-out', view.returnTo, 'Sign out', 'ghost');
   const body = `${backButton(view)}<div class="head"><h2>Your account</h2>${signOut}</div>\n${alert}${tabsNav(view)}${content}`;
-  return page('Your account', body, view.dev, problem ? 400 : 200, 'wide');
+  return page('Your account', body, view.dev, problem ? (view.status ?? 400) : 200, 'wide');
 }

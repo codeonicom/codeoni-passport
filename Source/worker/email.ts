@@ -1,4 +1,5 @@
-// Magic-link emails: the token, the message, and the call to Cloudflare's email sending.
+// The emails this service sends (sign-in links and email changes), the sign-in token, and the call to
+// Cloudflare's email sending.
 import type { Env } from './env';
 import type { Deps } from './index';
 import { sha256Hex } from './hash';
@@ -7,6 +8,8 @@ import { newSecret } from './sessions';
 
 export const LINK_MINUTES = 15;
 export const EMAIL_MAX_LENGTH = 254;
+/** How long the old address can undo a change of email. */
+export const EMAIL_UNDO_DAYS = 7;
 
 export interface MailMessage {
   to: string;
@@ -77,32 +80,92 @@ export function magicLinkMessage(to: string, link: string): MailMessage {
   };
 }
 
+export function emailConfirmMessage(to: string, link: string): MailMessage {
+  const lead = `Press the link to make this the email address of your CodeOni account. It works once, within ${LINK_MINUTES} minutes.`;
+  const ignore = 'If you did not ask for this, you can ignore this email.';
+  return {
+    to,
+    subject: 'Confirm your new CodeOni email address',
+    text: `${lead}\n\n${link}\n\n${ignore}`,
+    html: `<p>${lead}</p><p><a href="${escapeHtml(link)}">Confirm this address</a></p><p>${ignore}</p>`,
+  };
+}
+
+// Goes to the address the account had, which is the one that can take the change back.
+export function emailChangedMessage(to: string, newEmail: string, link: string): MailMessage {
+  const lead = `The email address of your CodeOni account was changed to ${newEmail}. If you did this, you need do nothing. If you did not, press the link within ${EMAIL_UNDO_DAYS} days to put it back and sign out every browser.`;
+  return {
+    to,
+    subject: 'Your CodeOni email address was changed',
+    text: `${lead}\n\n${link}`,
+    html: `<p>${escapeHtml(lead)}</p><p><a href="${escapeHtml(link)}">Undo the change</a></p>`,
+  };
+}
+
 export async function sendWithCloudflare(env: Env, message: MailMessage): Promise<void> {
   if (!env.EMAIL) throw new Error('email is not set up here');
   await env.EMAIL.send({ from: { email: env.MAIL_FROM, name: 'CodeOni' }, ...message });
 }
 
 // In development the link is printed, never sent. A failure is logged by its code (or the error's name) only: a message could hold the address.
-export async function sendMagicLink(
+async function sendLink(
   env: Env,
-  to: string,
+  message: MailMessage,
   link: string,
   dev: boolean,
-  send: Deps['sendEmail']
+  send: Deps['sendEmail'],
+  names: { printed: string; failed: string }
 ): Promise<boolean> {
   if (dev) {
-    console.log(`Sign-in link for ${to}: ${link}`);
+    console.log(`${names.printed} for ${message.to}: ${link}`);
     return true;
   }
   try {
-    await send(env, magicLinkMessage(to, link));
+    await send(env, message);
     return true;
   } catch (error) {
     const code = (error as { code?: unknown } | null)?.code;
     console.error(
-      'sign-in email failed:',
+      `${names.failed} failed:`,
       typeof code === 'string' ? code : error instanceof Error ? error.name : 'unknown'
     );
     return false;
   }
 }
+
+export const sendMagicLink = (
+  env: Env,
+  to: string,
+  link: string,
+  dev: boolean,
+  send: Deps['sendEmail']
+) =>
+  sendLink(env, magicLinkMessage(to, link), link, dev, send, {
+    printed: 'Sign-in link',
+    failed: 'sign-in email',
+  });
+
+export const sendEmailConfirm = (
+  env: Env,
+  to: string,
+  link: string,
+  dev: boolean,
+  send: Deps['sendEmail']
+) =>
+  sendLink(env, emailConfirmMessage(to, link), link, dev, send, {
+    printed: 'Email confirm link',
+    failed: 'email confirm email',
+  });
+
+export const sendEmailChangeNotice = (
+  env: Env,
+  to: string,
+  newEmail: string,
+  link: string,
+  dev: boolean,
+  send: Deps['sendEmail']
+) =>
+  sendLink(env, emailChangedMessage(to, newEmail, link), link, dev, send, {
+    printed: 'Email undo link',
+    failed: 'email changed email',
+  });

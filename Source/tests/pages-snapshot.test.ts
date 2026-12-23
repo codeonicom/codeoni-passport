@@ -7,6 +7,7 @@ import { type AccountView, accountPage } from '../worker/account-page';
 import type { BingoStats, StatsLine } from '../worker/account-stats';
 import {
   checkEmailPage,
+  confirmEmailChangePage,
   chooseUsernamePage,
   confirmEmailPage,
   deletedPage,
@@ -14,6 +15,7 @@ import {
   privacyPage,
   signInPage,
   signOutPage,
+  undoEmailChangePage,
 } from '../worker/pages';
 
 const base: AccountRow = {
@@ -120,7 +122,17 @@ const pages: Record<string, () => Response> = {
   }),
   accountNameForm: account(site, null, { open: 'name' }),
   accountDeleteForm: account(back, 'overview', { open: 'delete' }),
-  accountNameSaved: account(site, null, { saved: true }),
+  accountNameSaved: account(site, null, { saved: 'name' }),
+  accountEmailForm: account(site, null, { open: 'email' }),
+  accountEmailProblem: account(site, null, {
+    open: 'email',
+    problem: 'Too many <x>',
+    status: 429,
+  }),
+  accountEmailSaved: account(site, null, { saved: 'email' }),
+  accountGoogleOnly: account(site, null, { providers: ['google'] }),
+  confirmEmailChange: () => confirmEmailChangePage('tok<1>', 'a&b@example.com', false),
+  undoEmailChange: () => undoEmailChangePage('tok<1>', 'a&b@example.com', false),
   accountFromBingo: account(back, null),
   accountFromBingoGuest: account(back, null, { account: guest, providers: [], emails: [] }),
   accountBingoTabFromSite: account(site, 'bingo'),

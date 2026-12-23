@@ -16,7 +16,7 @@ const count = (table: string) =>
   env.DB.prepare(`SELECT COUNT(*) AS n FROM ${table}`).first<number>('n');
 const reset = () =>
   env.DB.exec(
-    'DELETE FROM game_notices; DELETE FROM limits; DELETE FROM login_tokens; DELETE FROM sessions; DELETE FROM held_handles; DELETE FROM accounts;'
+    'DELETE FROM email_changes; DELETE FROM game_notices; DELETE FROM limits; DELETE FROM login_tokens; DELETE FROM sessions; DELETE FROM held_handles; DELETE FROM accounts;'
   );
 
 it('removes guests unused for 90 days with their sessions, keeps the rest, and tells Bingo', async () => {
@@ -162,6 +162,7 @@ it('clears finished limit windows, used-up sign-in links, ended sessions and exp
     lapsedGuests: 0,
     limits: 1,
     loginTokens: 1,
+    emailChanges: 0,
     sessions: 1,
     heldHandles: 1,
     noticesSent: 0,

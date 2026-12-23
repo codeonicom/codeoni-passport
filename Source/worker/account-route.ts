@@ -100,7 +100,9 @@ export async function accountRoute(request: Request, env: Env, deps: RouteDeps):
   if (!account) return see(`/sign-in?return=${encodeURIComponent(returnTo)}`);
   // A form is shown only when its link was followed, or when it is the one a problem is about.
   const asked = url.searchParams.get('open');
-  const askedFor: OpenForm | undefined = asked === 'name' || asked === 'delete' ? asked : undefined;
+  const askedFor: OpenForm | undefined =
+    asked === 'name' || asked === 'email' || asked === 'delete' ? asked : undefined;
+  const done = post ? null : url.searchParams.get('saved');
   const view = (problem?: string, open = askedFor) =>
     accountView({
       env,
@@ -111,7 +113,7 @@ export async function accountRoute(request: Request, env: Env, deps: RouteDeps):
       dev,
       problem,
       open,
-      saved: !post && url.searchParams.get('saved') === 'name',
+      saved: done === 'name' || done === 'email' ? done : undefined,
     });
   // Banned accounts keep their own page, their data and the right to leave; they just cannot change what others see.
   const full = account.kind === 'full';

@@ -13,8 +13,8 @@ game server: checks a ticket with the public key. It never calls us.
 ```
 
 - **The Worker** (`index.ts`) is a table of method-and-path to route file. Anything not in the table is a 404. It has no state of its own.
-- **D1** is Cloudflare's SQLite database. The tables are in `Source/migrations/`. `0001_accounts.sql` has `accounts`, `identities` (the ways into a full account), `sessions`, `login_tokens` (email links), `held_handles` (usernames kept after a delete) and `limits` (request counters). `0002_game_notices.sql` adds `game_notices` (merges and deletions waiting to be told to Bingo).
-- **The routes** are `ticket-route.ts` (tickets), `email-route.ts` (email links and the development form), `google-route.ts`, `username-route.ts` and `account-route.ts` (the account page, sign-out, download, delete and the privacy page).
+- **D1** is Cloudflare's SQLite database. The tables are in `Source/migrations/`. `0001_accounts.sql` has `accounts`, `identities` (the ways into a full account), `sessions`, `login_tokens` (email links), `held_handles` (usernames kept after a delete) and `limits` (request counters). `0002_game_notices.sql` adds `game_notices` (merges and deletions waiting to be told to Bingo). `0003_email_changes.sql` adds `email_changes` (changes of email address: waiting to be confirmed, or still open to undo).
+- **The routes** are `ticket-route.ts` (tickets), `email-route.ts` (email links and the development form), `google-route.ts`, `username-route.ts`, `account-route.ts` (the account page, sign-out, download, delete and the privacy page) and `email-change-route.ts` (changing the email address, with its storage in `email-change.ts`).
 - **The account page** is four small files: `account-arrival.ts` (where the visitor came from, so the tabs and the back button), `account-stats.ts` (Bingo's numbers, checked), `account-view.ts` (gathers what the page shows) and `account-page.ts` (draws it).
 - **The pages** (`pages.ts`) are plain HTML with no script. Every page is sent with `Cache-Control: no-store`, because each one is for one person (it names their address, or the account they are signed in as).
 - **A ticket** is made by `ticket-sign.ts` and checked by `Source/shared/ticket-verify.ts`. The checking file is copied word for word into each game.
@@ -88,9 +88,35 @@ Opening the link does **not** sign anyone in. It shows a page: "Sign in to CodeO
 
 Mail goes out through Cloudflare Email Service's `EMAIL` binding (`email.ts`), from `no-reply@mail.codeoni.com`. That service needs the Workers Paid plan, and the sending domain has to be set up by the owner. The sender is on an allow list in `wrangler.jsonc`, so a bug cannot send as any other address. The address is not given to the log: a failure logs only its code.
 
-In development mode the link is printed to the console instead of sent.
+In development mode the link is printed to the console instead of sent. The two mails of an email change go out the same way, and their links are printed too.
 
-**A ceiling of 300 emails a day** across everyone, as well as 3 an hour per address and 10 an hour per IP address (an IPv6 /64 counts as one client, since one person can use any address in it). Workers Paid includes 3,000 emails a month and then charges $0.35 per 1,000. At 300 a day a month is at most about 9,300, so the worst case, if someone flooded the form, costs about $2.20 a month extra and cannot run away. Cloudflare has its own daily quota on top of this, which starts low and is not published. Past the ceiling the sign-in page says so and offers Google.
+**A ceiling of 300 emails a day** across everyone (sign-in links and requests to change an address together), as well as 3 an hour per address and 10 an hour per IP address (an IPv6 /64 counts as one client, since one person can use any address in it). Workers Paid includes 3,000 emails a month and then charges $0.35 per 1,000. At 300 a day a month is at most about 9,300, so the worst case, if someone flooded the form, costs about $2.20 a month extra and cannot run away. Cloudflare has its own daily quota on top of this, which starts low and is not published. Past the ceiling the sign-in page says so and offers Google.
+
+## Changing the email address
+
+An account can change its address when it shows exactly one address and has an email-link identity (an `identities` row with provider `email`). A Google-only account cannot: its address comes from Google. It has no pencil, `open=email` shows no form, and `POST /account/email` answers 403. Guests and banned accounts are refused too.
+
+**Asking.** The pencil on the Email row opens a form on the account page. `POST /account/email` checks the address, refuses the one the account already has, and counts the request (see "Limits"). It then replaces any change still waiting with a new row in `email_changes` and mails a confirm link to the **new** address. The link works once, within 15 minutes, and only its hash is kept. If the mail cannot be sent, the row is removed and the page says so (503).
+
+**The reply never says whether an address has an account.** For an address that another account signs in with, the answer is the same page, no mail is sent and no row is made. The change that was waiting is removed all the same, and the data download lists confirmed changes only, so neither an older link nor the download gives it away.
+
+**Confirming.** Like a sign-in link, `GET /account/email/confirm` only shows a button, so a mail scanner uses nothing up. Both the page and the button need the session of the account that asked, so a link that reaches the wrong mailbox changes nothing. The button's `POST` does everything in one batch, and writes nothing unless the new address is still free:
+
+- the address is replaced on **every identity of the account** that carries the old one (for the `email` identity the `subject` too). A Google identity keeps its subject, so **that Google account still signs in**, whatever address it has at Google. A sign-in link to the new address finds the account, and one to the old address does not;
+- sign-in links for both addresses are removed;
+- every other session of the account is ended;
+- the row is marked confirmed and given an undo token.
+
+A second press finds the link used. An address taken since the request answers 409 and nothing changes. The person then lands on the Overview with `saved=email`, which says "Email changed. Other browsers were signed out." The **old** address is mailed an undo link. A failure to send it is logged and does not take the change back.
+
+**Undoing** needs no session, because the owner of the old address may be locked out. It works once, for 7 days. `GET /account/email/undo` shows a button, and the `POST`, in one batch:
+
+- removes identities added to the account after the change was confirmed, which would otherwise still let in whoever added them;
+- puts the old address back on the identities that remain;
+- ends every session and removes sign-in links for every address involved;
+- removes all the account's `email_changes` rows, so a change made after this one cannot be undone back, and a waiting one dies.
+
+If another account signs in with the old address by then, the answer is 409, nothing changes and the link stays usable: delete that account from its account page, then open the link again.
 
 ## Google
 
@@ -124,8 +150,11 @@ Counters are rows in `limits`, in fixed windows (a UTC hour or day), updated wit
 | Magic links per email address | 3 an hour |
 | Magic links per IP address (an IPv6 /64 counts as one) | 10 an hour |
 | Magic links in total | 300 a day |
+| Requests to change an address, per account | 3 an hour |
 | Tickets per account, for each audience | 120 an hour |
 | New guests per IP address | 20 an hour |
+
+A request to change an address also counts in the three magic-link rows above (IP address, the new address, and the total), since it sends mail to an address someone typed. The account's own count is taken first. The notice to the old address is not counted.
 
 Forms are accepted only from the service's own pages, because a sibling subdomain is the same site to the browser and `SameSite=Lax` alone would let it post here. The `Origin` must be this site; an absent or `null` `Origin` is accepted only when the browser itself sends `Sec-Fetch-Site: same-origin` (a page cannot set that header), and any other `Origin` is refused whatever `Sec-Fetch-Site` says. Pages send `Referrer-Policy: same-origin`, so no other site ever sees a sign-in link's address; `no-referrer` must not be used, because browsers then send `Origin: null` on the service's own form posts. Bodies are capped at 4 KB while being read.
 
@@ -141,7 +170,7 @@ Forms are accepted only from the service's own pages, because a sibling subdomai
 
 The back button is matched by whole origin against `CLIENTS` (`account-arrival.ts`); local copies of Bingo and the site count only in development mode. The return address still carries sign-in, username and sign-out redirects as before; only the visible button is narrow, and an address that is not a known origin is never written into the page as a link (it appears only URL-encoded in the page's own links and in the forms' hidden `return` field).
 
-"Sign out" sits at the top right of the page, beside the "Your account" heading, for a full account and a guest alike. The Overview shows the name, username, the email address the account signs in with (each address once), member since (month and year, UTC), how the person signs in (Google, Email link, or both; a guest's page says it is a guest on this browser), and one line per game. The name and the username each have a small pencil button beside the value, named "Change display name" and "Change username" for screen readers; an account with no username yet has a "Choose one" link in words instead. "Download my data" is a small link beside the "Your details" heading. "Delete my account" sits under the details, in the danger colour: at the side on a wide screen, and after the games on a phone. Neither form is on the page until it is asked for: the name's pencil and "Delete my account" are links to the same page with `open=name` or `open=delete`, which then shows that one form with a "Cancel" link back. The delete form asks "Delete your account permanently?" and takes the word `delete`. After a rename the person lands on the Overview with `saved=name`, and the page says "Name saved." A guest can sign in or sign out, but cannot rename, download or delete. A page that answers a failed delete always shows the Overview with the delete form open. Each game on the Overview is a card: its line, the record in words, a bar of won, drawn and lost, and tiles for games, win rate and games abandoned in the last 30 days. The Bingo tab shows the same for each side, against people and against the computer, with tiles for the streaks, the numbers called in an average win and the games lost on the clock, then the games abandoned in the last 30 days with one line on what that means.
+"Sign out" sits at the top right of the page, beside the "Your account" heading, for a full account and a guest alike. The Overview shows the name, username, the email address the account signs in with (each address once), member since (month and year, UTC), how the person signs in (Google, Email link, or both; a guest's page says it is a guest on this browser), and one line per game. The name and the username each have a small pencil button beside the value, named "Change display name" and "Change username" for screen readers; an account with no username yet has a "Choose one" link in words instead. The email address has a pencil too, "Change email", when it can be changed (see "Changing the email address"). "Download my data" is a small link beside the "Your details" heading. "Delete my account" sits under the details, in the danger colour: at the side on a wide screen, and after the games on a phone. No form is on the page until it is asked for: the pencils for the name and the email address, and "Delete my account", are links to the same page with `open=name`, `open=email` or `open=delete`, which then shows that one form with a "Cancel" link back. The delete form asks "Delete your account permanently?" and takes the word `delete`. After a rename the person lands on the Overview with `saved=name`, and the page says "Name saved." (An email change lands the same way, with `saved=email`.) A guest can sign in or sign out, but cannot rename, download or delete. A page that answers a failed delete or email change always shows the Overview with that form open. Each game on the Overview is a card: its line, the record in words, a bar of won, drawn and lost, and tiles for games, win rate and games abandoned in the last 30 days. The Bingo tab shows the same for each side, against people and against the computer, with tiles for the streaks, the numbers called in an average win and the games lost on the clock, then the games abandoned in the last 30 days with one line on what that means.
 
 The words and the win rate are worked out in `account-numbers.ts` from the whole counts, never from Bingo's own rate. The words are exact comparisons, and each says what was achieved, never what was missed: "Won every game", "Won more than three in four", "Won three in four", "Won more than half", "Won half", "Won nearly half" (at least two in five), "Won more than one in three", "Won one in three", "Won more than one in four", "Won one in four", then the count itself, such as "3 wins so far"; with no win yet it is "Unbeaten so far" when nothing was lost and "Playing for a first win" otherwise; the rate is a whole percent that never rounds to 0% when something was won or to 100% when something was not; with no games there is neither, only "No games yet." The bar's parts are sized by the counts themselves and hidden from screen readers, as the words under it carry the same numbers. Bingo's reply is refused if won, lost and drawn do not add up to played, so the bar never shows a share the counts do not support.
 
@@ -149,13 +178,15 @@ Every page shares one stylesheet in `pages.ts` and takes the width steps of code
 
 Bingo's numbers come from `accountStats(id)` on the `BINGO` binding, asked once per page load whichever tab is shown, in parallel with the account's own reads, and waited for at most 2 seconds. Its reply (`{ people, computer, abandonedLast30Days }`, described once in `account-stats.ts`) is checked field by field before anything is shown, and only the known fields are copied. If there is no binding, the method does not exist yet, it throws, is slow, or answers in another shape, the page still answers 200 and says "Your Bingo numbers are not available just now. Your games are safe." The Bingo tab also says when a merge of a guest into this account is still waiting in `game_notices` (one read; the page never sends notices itself).
 
-Deleting needs the word `delete` typed. It removes the account, its identities, its sessions and any sign-in links for its addresses, in one batch, and holds the username for 90 days. `/privacy` says what is kept. Deleting also writes a `forget` notice, so Bingo removes the person's name from its game records (opponents then see "Deleted player", or "Former guest" for games played as a guest; Bingo keeps one record linking the old id to a replacement id that belongs to nobody, so repeating is safe, and no name stays).
+Deleting needs the word `delete` typed. It removes the account, its identities, its sessions, its changes of email and any sign-in links for its addresses, in one batch, and holds the username for 90 days. `/privacy` says what is kept. Deleting also writes a `forget` notice, so Bingo removes the person's name from its game records (opponents then see "Deleted player", or "Former guest" for games played as a guest; Bingo keeps one record linking the old id to a replacement id that belongs to nobody, so repeating is safe, and no name stays).
 
 ## Telling games
 
 Games keep their own records of games played. Passport tells Bingo (the `BINGO` service binding, entrypoint `Games`) about two changes: `mergeAccount(from, to)` when a guest joins an account, and `forgetAccount(id)` when an account is deleted or a guest lapses. The data download asks it `exportAccount(id)`, and the account page asks it `accountStats(id)`.
 
 A change and its notice are written in **one D1 batch** (`game_notices`, `notices.ts`), so neither can happen without the other. The notice is sent after the reply (`ctx.waitUntil`), so a request never waits on Bingo. `deliverNotices` sends the oldest first and stops at the first failure, so a merge always goes before a later forget of the same account. A notice is removed only once Bingo has it; a failed one stays and is retried by the daily clean-up (and, for merges into a person's own account, by that person's next data download). Bingo's calls are safe to repeat. A person's own action succeeds whether or not Bingo answers.
+
+The download holds the account, its identities, its sessions, its confirmed changes of email (old and new address, when asked and when confirmed; no tokens or hashes) and its games.
 
 The data download (`/account/data`) is the exception: it needs the games, so it first delivers only that account's own waiting merge notices (oldest first), then asks Bingo for the games, all inside one 8 second limit. Other accounts' notices are not touched. If Bingo is absent, fails or is slow, or any of the account's merges is still waiting afterwards, the download is **refused** with a "try again in a minute" page (503) rather than given without the games.
 
@@ -165,6 +196,7 @@ A cron trigger (`30 3 * * *`, in `wrangler.jsonc`) runs `dailyCleanUp` in `clean
 
 - **Lapse guests.** A guest whose `accounts.last_seen` is older than 90 days is deleted with its sessions, and a `forget` notice is written in the same batch. Last use is that `last_seen`, which a session lookup refreshes about once a day. Full accounts never lapse. At most 500 a run; the next day continues.
 - **Limit counters** whose window started at least a day ago.
+- **Changes of email** never confirmed whose link has expired, and confirmed ones whose 7 days to undo have passed. These rows hold addresses.
 - **Sign-in links** past their expiry, **sessions** past theirs, and **username holds** that have ended.
 - **Waiting notices**, up to 400, are sent to Bingo.
 

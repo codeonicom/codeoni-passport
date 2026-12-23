@@ -14,6 +14,7 @@ export interface CleanUpCounts {
   lapsedGuests: number;
   limits: number;
   loginTokens: number;
+  emailChanges: number;
   sessions: number;
   heldHandles: number;
   noticesSent: number;
@@ -72,6 +73,14 @@ export async function dailyCleanUp(
     limits: await step(() => remove(DB, 'DELETE FROM limits WHERE window_start <= ?', now - DAY)),
     // These rows hold email addresses.
     loginTokens: await step(() => remove(DB, 'DELETE FROM login_tokens WHERE expires <= ?', now)),
+    // These rows hold old and new addresses: a change never confirmed, or one past undoing.
+    emailChanges: await step(() =>
+      remove(
+        DB,
+        'DELETE FROM email_changes WHERE (confirmed IS NULL AND expires <= ?1) OR undo_expires <= ?1',
+        now
+      )
+    ),
     // A session also ends 30 days after its last use, so rows made with the old 400-day guest end date go too.
     sessions: await step(
       async () =>

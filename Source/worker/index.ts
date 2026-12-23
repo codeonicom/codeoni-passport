@@ -1,5 +1,6 @@
 import { accountRoute } from './account-route';
 import { dailyCleanUp } from './clean-up';
+import { emailChangeRoute } from './email-change-route';
 import { emailRoute } from './email-route';
 import type { MailMessage } from './email';
 import { sendWithCloudflare } from './email';
@@ -46,6 +47,11 @@ const ROUTES: Record<string, Route> = {
   'GET /': accountRoute,
   'GET /account': accountRoute,
   'POST /account/name': accountRoute,
+  'POST /account/email': emailChangeRoute,
+  'GET /account/email/confirm': emailChangeRoute,
+  'POST /account/email/confirm': emailChangeRoute,
+  'GET /account/email/undo': emailChangeRoute,
+  'POST /account/email/undo': emailChangeRoute,
   'GET /account/data': accountRoute,
   'POST /account/delete': accountRoute,
   'GET /sign-out': accountRoute,
