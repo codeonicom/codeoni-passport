@@ -10,6 +10,7 @@ import { googleRoute } from './google-route';
 import { cookieName, isDevMode, isPageRequest, plain, readCookie, setCookie } from './http';
 import { TO_ACCOUNT, messagePage, notFoundPage } from './pages';
 import { ticketRoute } from './ticket-route';
+import { touchIcon } from './touch-icon';
 import { usernameRoute } from './username-route';
 
 // What routes may use from outside; tests swap these for fakes.
@@ -59,6 +60,8 @@ const ROUTES: Record<string, Route> = {
   'POST /sign-out': accountRoute,
   'GET /privacy': accountRoute,
   'GET /favicon.ico': async () => favicon(),
+  'GET /apple-touch-icon.png': async () => touchIcon(),
+  'GET /apple-touch-icon-precomposed.png': async () => touchIcon(),
 };
 
 // A slid session gets its cookie re-sent so the browser's copy lasts as long as the row. A response that

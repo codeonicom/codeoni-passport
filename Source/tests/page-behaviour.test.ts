@@ -201,3 +201,40 @@ it('serves the mark as the icon', async () => {
   expect(response.status).toBe(200);
   expect(response.headers.get('Content-Type')).toBe('image/svg+xml');
 });
+
+it.each(['/apple-touch-icon.png', '/apple-touch-icon-precomposed.png'])(
+  'serves a 180 by 180 opaque PNG at %s',
+  async (path) => {
+    const response = await call(path);
+    expect(response.status).toBe(200);
+    expect(Object.fromEntries(response.headers)).toEqual({
+      'content-type': 'image/png',
+      'cache-control': 'public, max-age=86400',
+      'content-security-policy': "default-src 'none'",
+      'x-content-type-options': 'nosniff',
+    });
+    const bytes = await response.arrayBuffer();
+    expect([...new Uint8Array(bytes, 0, 8)]).toEqual([137, 80, 78, 71, 13, 10, 26, 10]);
+    // The header chunk: width, height, then bit depth and colour type (2 and 3 have no alpha channel).
+    const png = new DataView(bytes);
+    expect([png.getUint32(16), png.getUint32(20)]).toEqual([180, 180]);
+    expect([2, 3]).toContain(png.getUint8(25));
+    expect((await call(path, { method: 'POST' })).status).toBe(404);
+  }
+);
+
+it('tells a blocked account who to write to, once, and gives it no session', async () => {
+  const account = await fullAccount();
+  await addIdentity(account.id, 'email', 'blocked@example.com');
+  await env.DB.prepare("UPDATE accounts SET status = 'banned' WHERE id = ?").bind(account.id).run();
+  const token = await createLoginToken(env.DB, 'blocked@example.com', T);
+  const response = await post('/auth/email/confirm', { token });
+  expect(response.status).toBe(403);
+  expect(response.headers.get('Set-Cookie')).toBeNull();
+  const html = await response.text();
+  expect(html).toContain(
+    '<p>This account cannot sign in. If you think this is a mistake, write to <a href="mailto:pasan@dev.codeoni.com">pasan@dev.codeoni.com</a>.</p>'
+  );
+  expect(html.match(/mailto:/g)).toHaveLength(1);
+  expect(html).not.toContain('Need help?');
+});

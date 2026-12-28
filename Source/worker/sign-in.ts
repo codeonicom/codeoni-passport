@@ -4,7 +4,7 @@ import { type AccountRow, getAccount } from './accounts';
 import type { Env } from './env';
 import { cookieName, isDevMode, readCookie, setCookie } from './http';
 import { deliverNotices, mergeNotice } from './notices';
-import { messagePage, signInHref } from './pages';
+import { CONTACT_EMAIL, messagePage, signInHref } from './pages';
 import { SESSION_DAYS, endSession, findSession, sessionInsert } from './sessions';
 
 /**
@@ -23,7 +23,7 @@ export interface Identity {
 export type SignInResult =
   { account: AccountRow; mergedFrom: string | null; token: string } | { problem: string };
 
-const CANNOT = 'This account cannot sign in.';
+const CANNOT = `This account cannot sign in. If you think this is a mistake, write to ${CONTACT_EMAIL}.`;
 
 // Which statements to run for one outcome, and what to tell the caller if they all run.
 interface Plan {

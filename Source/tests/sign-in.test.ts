@@ -7,6 +7,9 @@ import { type Identity, completeSignIn, finishSignIn } from '../worker/sign-in';
 import { verifyTicket } from '../shared/ticket-verify';
 import { T, call, sessionCookie } from './helpers';
 
+const CANNOT =
+  'This account cannot sign in. If you think this is a mistake, write to pasan@dev.codeoni.com.';
+
 const email = (address: string): Identity => ({
   provider: 'email',
   subject: address.toLowerCase(),
@@ -117,7 +120,7 @@ it('refuses a banned account', async () => {
   const a = await accountOf(email('ban@example.com'));
   await env.DB.prepare("UPDATE accounts SET status = 'banned' WHERE id = ?").bind(a.id).run();
   expect(await completeSignIn(env.DB, email('ban@example.com'), null, T)).toEqual({
-    problem: 'This account cannot sign in.',
+    problem: CANNOT,
   });
 });
 it('refuses a banned account found by email, and leaves the guest alone', async () => {
@@ -125,7 +128,7 @@ it('refuses a banned account found by email, and leaves the guest alone', async 
   await env.DB.prepare("UPDATE accounts SET status = 'banned' WHERE id = ?").bind(a.id).run();
   const guest = await createGuest(env.DB, 'Ann', T);
   expect(await completeSignIn(env.DB, google('g-ban2', 'ban2@example.com'), guest, T)).toEqual({
-    problem: 'This account cannot sign in.',
+    problem: CANNOT,
   });
   expect(await getAccount(env.DB, guest.id)).toMatchObject({ kind: 'guest' });
   expect(
@@ -158,7 +161,7 @@ it('will not upgrade a banned guest into a clean full account', async () => {
       { ...guest, status: 'banned' },
       T
     )
-  ).toEqual({ problem: 'This account cannot sign in.' });
+  ).toEqual({ problem: CANNOT });
   expect(await getAccount(env.DB, guest.id)).toMatchObject({ kind: 'guest' });
 });
 it('goes by the exact provider identity when its email now belongs to another account', async () => {
