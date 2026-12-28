@@ -202,7 +202,7 @@ it('lets a form send the player back to a game subdomain', () =>
   ));
 it('adds local form targets only in development', () => {
   expect(pageHeaders(true)['Content-Security-Policy']).toContain(
-    'https://*.codeoni.com http://localhost:* http://127.0.0.1:* http://[::1]:*;'
+    'https://*.codeoni.com http://localhost:* http://127.0.0.1:*;'
   );
   expect(pageHeaders(false)['Content-Security-Policy']).not.toContain('localhost');
   const h = pageHeaders(false);
@@ -290,7 +290,7 @@ it('answers an unexpected throw with a plain page, logging only the error name',
       env: { DB: db },
     });
     expect(response.status).toBe(500);
-    expect(await response.text()).toContain('Something went wrong. Please try again.');
+    expect(await response.text()).toContain('<p>Try again in a moment.</p>');
     expect(logged).toEqual([['request failed:', 'TypeError']]);
   } finally {
     console.error = original;

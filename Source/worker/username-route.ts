@@ -2,9 +2,15 @@
 import type { Env } from './env';
 import { cookieName, formPostAllowed, isDevMode, plain, readCookie, readForm } from './http';
 import type { RouteDeps } from './index';
-import { chooseUsernamePage, messagePage } from './pages';
+import {
+  TO_ACCOUNT,
+  chooseUsernamePage,
+  messagePage,
+  savedHref,
+  usernameLockedPage,
+} from './pages';
 import { findSession } from './sessions';
-import { setHandle } from './usernames';
+import { handleLockedUntil, setHandle } from './usernames';
 
 export async function usernameRoute(
   request: Request,
@@ -18,7 +24,8 @@ export async function usernameRoute(
   if (post && !formPostAllowed(request)) return plain('Forbidden.', 403);
 
   const form = await readForm(request, url, dev);
-  if (!form) return messagePage('Bad request', 'That form could not be read.', dev, 400);
+  if (!form)
+    return messagePage('Bad request', 'That form could not be read.', dev, 400, TO_ACCOUNT);
   const { fields, returnTo } = form;
 
   const session = await findSession(
@@ -34,11 +41,18 @@ export async function usernameRoute(
       headers: { Location: `/sign-in?return=${encodeURIComponent(returnTo)}` },
     });
   }
-  if (request.method === 'GET') return chooseUsernamePage(returnTo, dev);
+  const current = account.handle;
+  const lockedUntil = handleLockedUntil(account, deps.now());
+  if (current && lockedUntil !== null)
+    return usernameLockedPage(current, lockedUntil, returnTo, dev, post ? 400 : 200);
+  if (request.method === 'GET') return chooseUsernamePage({ returnTo, dev, current });
   if (!post) return plain('Not found.', 404);
 
-  const problem = await setHandle(env.DB, account, fields!.get('handle'), deps.now());
-  return problem
-    ? chooseUsernamePage(returnTo, dev, problem)
-    : new Response(null, { status: 303, headers: { Location: returnTo } });
+  const typed = fields!.get('handle');
+  const problem = await setHandle(env.DB, account, typed, deps.now());
+  if (problem)
+    return chooseUsernamePage({ returnTo, dev, current, problem, typed: typed ?? undefined });
+  // A first choice goes on to where the person was headed; a change lands on the account page, which says so.
+  const location = current ? savedHref('username', returnTo) : returnTo;
+  return new Response(null, { status: 303, headers: { Location: location } });
 }

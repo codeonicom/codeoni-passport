@@ -4,7 +4,7 @@ import { type AccountRow, getAccount } from './accounts';
 import type { Env } from './env';
 import { cookieName, isDevMode, readCookie, setCookie } from './http';
 import { deliverNotices, mergeNotice } from './notices';
-import { messagePage } from './pages';
+import { messagePage, signInHref } from './pages';
 import { SESSION_DAYS, endSession, findSession, sessionInsert } from './sessions';
 
 /**
@@ -266,7 +266,10 @@ export async function finishSignIn(
   const old = await findSession(env.DB, oldToken, now);
   const result = await completeSignIn(env.DB, identity, old?.account ?? null, now);
   if ('problem' in result)
-    return messagePage('Could not sign in', result.problem, isDevMode(env, url), 403);
+    return messagePage('Could not sign in', result.problem, isDevMode(env, url), 403, {
+      href: signInHref(returnTo),
+      label: 'Back to sign in',
+    });
 
   // Separate from the transaction on purpose: if this write is lost the old session just expires on its own.
   await endSession(env.DB, oldToken);

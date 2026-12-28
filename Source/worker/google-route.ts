@@ -5,9 +5,10 @@ import { toHex } from './hash';
 import { clearCookie, cookieName, isDevMode, readCookie, safeReturn, setCookie } from './http';
 import { exchangeGoogleCode, googleAuthUrl, pkceChallenge } from './google';
 import type { RouteDeps } from './index';
-import { messagePage } from './pages';
-import { newSecret } from './sessions';
+import { messagePage, signInHref } from './pages';
+import { findSession, newSecret } from './sessions';
 import { finishSignIn } from './sign-in';
+import { signInPage } from './sign-in-pages';
 
 const HEX64 = /^[0-9a-f]{64}$/;
 const OAUTH_SECONDS = 600;
@@ -45,6 +46,75 @@ function readOauthCookie(
   };
 }
 
+interface Callback {
+  request: Request;
+  env: Env;
+  deps: RouteDeps;
+  url: URL;
+  dev: boolean;
+}
+
+// The sign-in page again, saying so: pressing Cancel at Google is not a fault.
+async function cancelled({ request, env, deps, url, dev }: Callback, returnTo: string) {
+  const token = readCookie(request, cookieName(url, 'session'));
+  const session = await findSession(env.DB, token, deps.now(), deps.onSlide);
+  return signInPage({
+    returnTo,
+    dev,
+    googleEnabled: true,
+    current: session?.account ?? null,
+    notice: 'Google sign-in was cancelled.',
+  });
+}
+
+// What becomes of a profile Google has sent back: signed in, or a page saying why not.
+async function signInWith(
+  { request, env, deps, dev }: Callback,
+  profile: Awaited<ReturnType<typeof exchangeGoogleCode>>,
+  returnTo: string
+): Promise<Response> {
+  const again = { href: signInHref(returnTo), label: 'Try again' };
+  const signIn = { href: signInHref(returnTo), label: 'Sign in' };
+  if (!profile)
+    return messagePage(
+      'Google sign-in failed',
+      'Google did not confirm the sign-in. Please try again.',
+      dev,
+      502,
+      again
+    );
+  if (!profile.emailVerified)
+    return messagePage(
+      'Google sign-in failed',
+      'Google has not confirmed this email address.',
+      dev,
+      403,
+      signIn
+    );
+  if (!profile.emailTrusted)
+    return messagePage(
+      'Use the email link instead',
+      'Google cannot confirm that this address still belongs to you. Sign in with a link sent to your email instead.',
+      dev,
+      403,
+      signIn
+    );
+  try {
+    return await finishSignIn(
+      request,
+      env,
+      { provider: 'google', subject: profile.subject, email: profile.email, name: profile.name },
+      returnTo,
+      deps.now(),
+      deps.defer
+    );
+  } catch (error) {
+    // Name only: the error text could carry account details.
+    console.error('google sign-in failed', error instanceof Error ? error.name : 'unknown');
+    return messagePage('Something went wrong', 'Try again in a moment.', dev, 500, again);
+  }
+}
+
 export async function googleRoute(request: Request, env: Env, deps: RouteDeps): Promise<Response> {
   const url = new URL(request.url);
   const dev = isDevMode(env, url);
@@ -53,7 +123,8 @@ export async function googleRoute(request: Request, env: Env, deps: RouteDeps): 
       'Google sign-in is not set up here',
       'Please use an email link instead.',
       dev,
-      404
+      404,
+      { href: '/sign-in', label: 'Sign in' }
     );
   const redirectUri = `${dev ? url.origin : TICKET_ISSUER}/auth/google/callback`;
 
@@ -86,9 +157,14 @@ export async function googleRoute(request: Request, env: Env, deps: RouteDeps): 
   const saved = readOauthCookie(readCookie(request, cookieName(url, 'oauth')), dev);
   const state = url.searchParams.get('state') ?? '';
   const code = url.searchParams.get('code') ?? '';
-  // `error` means the person pressed Cancel at Google.
-  if (!saved || !sameSecret(saved.state, state) || url.searchParams.has('error') || code === '')
-    return done(messagePage('Please try again', TOO_SLOW, dev, 400));
+  const ours = saved !== null && sameSecret(saved.state, state);
+  // `access_denied` means the person pressed Cancel at Google.
+  if (ours && url.searchParams.get('error') === 'access_denied')
+    return done(await cancelled({ request, env, deps, url, dev }, saved.returnTo));
+  if (!ours || url.searchParams.has('error') || code === '') {
+    const again = { href: saved ? signInHref(saved.returnTo) : '/sign-in', label: 'Try again' };
+    return done(messagePage('Please try again', TOO_SLOW, dev, 400, again));
+  }
 
   const profile = await exchangeGoogleCode(
     {
@@ -101,45 +177,5 @@ export async function googleRoute(request: Request, env: Env, deps: RouteDeps): 
     deps.fetch,
     deps.now()
   );
-  if (!profile)
-    return done(
-      messagePage(
-        'Google sign-in failed',
-        'Google did not confirm the sign-in. Please try again.',
-        dev,
-        502
-      )
-    );
-  if (!profile.emailVerified)
-    return done(
-      messagePage('Google sign-in failed', 'Google has not confirmed this email address.', dev, 403)
-    );
-  if (!profile.emailTrusted) {
-    return done(
-      messagePage(
-        'Use the email link instead',
-        'Google cannot confirm that this address still belongs to you. Sign in with a link sent to your email instead.',
-        dev,
-        403
-      )
-    );
-  }
-  try {
-    return done(
-      await finishSignIn(
-        request,
-        env,
-        { provider: 'google', subject: profile.subject, email: profile.email, name: profile.name },
-        saved.returnTo,
-        deps.now(),
-        deps.defer
-      )
-    );
-  } catch (error) {
-    // Name only: the error text could carry account details.
-    console.error('google sign-in failed', error instanceof Error ? error.name : 'unknown');
-    return done(
-      messagePage('Something went wrong', 'Something went wrong. Please try again.', dev, 500)
-    );
-  }
+  return done(await signInWith({ request, env, deps, url, dev }, profile, saved.returnTo));
 }

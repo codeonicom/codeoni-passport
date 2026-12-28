@@ -71,34 +71,44 @@ export function peekLoginToken(db: D1Database, token: string, now: number): Prom
   );
 }
 
+const IGNORE = 'If you did not ask for this, you can ignore this email.';
+
+// The emails are plain: words and a link. Each paragraph is escaped, as it may hold an address.
+const paragraph = (text: string) => `<p>${escapeHtml(text)}</p>`;
+const linked = (label: string, link: string) => `<p><a href="${escapeHtml(link)}">${label}</a></p>`;
+
 export function magicLinkMessage(to: string, link: string): MailMessage {
+  const lead = `Press the link to sign in to CodeOni. It works once, within ${LINK_MINUTES} minutes.`;
+  const where = 'Open the link in the same browser you played in, so your games come with you.';
   return {
     to,
     subject: 'Sign in to CodeOni',
-    text: `Press the link to sign in to CodeOni. It works once, within ${LINK_MINUTES} minutes.\n\n${link}\n\nIf you did not ask for this, you can ignore this email.`,
-    html: `<p>Press the link to sign in to CodeOni. It works once, within ${LINK_MINUTES} minutes.</p><p><a href="${escapeHtml(link)}">Sign in to CodeOni</a></p><p>If you did not ask for this, you can ignore this email.</p>`,
+    text: `${lead}\n\n${where}\n\n${link}\n\n${IGNORE}`,
+    html: `${paragraph(lead)}${paragraph(where)}${linked('Sign in to CodeOni', link)}${paragraph(IGNORE)}`,
   };
 }
 
 export function emailConfirmMessage(to: string, link: string): MailMessage {
-  const lead = `Press the link to make this the email address of your CodeOni account. It works once, within ${LINK_MINUTES} minutes.`;
-  const ignore = 'If you did not ask for this, you can ignore this email.';
+  const lead = `Press the link to confirm this address as the email address of your CodeOni account. It works once, within ${LINK_MINUTES} minutes.`;
+  const where = 'Open it in the browser where you asked for this change.';
   return {
     to,
     subject: 'Confirm your new CodeOni email address',
-    text: `${lead}\n\n${link}\n\n${ignore}`,
-    html: `<p>${lead}</p><p><a href="${escapeHtml(link)}">Confirm this address</a></p><p>${ignore}</p>`,
+    text: `${lead}\n\n${where}\n\n${link}\n\n${IGNORE}`,
+    html: `${paragraph(lead)}${paragraph(where)}${linked('Confirm this address', link)}${paragraph(IGNORE)}`,
   };
 }
 
 // Goes to the address the account had, which is the one that can take the change back.
 export function emailChangedMessage(to: string, newEmail: string, link: string): MailMessage {
-  const lead = `The email address of your CodeOni account was changed to ${newEmail}. If you did this, you need do nothing. If you did not, press the link within ${EMAIL_UNDO_DAYS} days to put it back and sign out every browser.`;
+  const lead = `The email address of your CodeOni account was changed from ${to} to ${newEmail}.`;
+  const fine = 'If this was you, there is nothing to do.';
+  const undo = `Was this not you? Undo the change within ${EMAIL_UNDO_DAYS} days to put ${to} back and sign out every browser.`;
   return {
     to,
     subject: 'Your CodeOni email address was changed',
-    text: `${lead}\n\n${link}`,
-    html: `<p>${escapeHtml(lead)}</p><p><a href="${escapeHtml(link)}">Undo the change</a></p>`,
+    text: `${lead}\n\n${fine}\n\n${undo}\n\n${link}`,
+    html: `${paragraph(lead)}${paragraph(fine)}${paragraph(undo)}${linked('Undo the change', link)}`,
   };
 }
 

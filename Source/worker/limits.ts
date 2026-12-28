@@ -14,6 +14,10 @@ export const LIMITS = {
   guestsPerIp: { max: 20, window: HOUR },
 } as const;
 
+/** When to try again, in words, once this limit is full. */
+export const retryIn = (limit: { window: number }) =>
+  limit.window === HOUR ? 'in about an hour' : 'tomorrow';
+
 // Counts this request against a fixed window aligned to the window size.
 // One statement, so concurrent requests cannot both read the same count.
 // A row from an earlier window is restarted at 1 instead of added to.

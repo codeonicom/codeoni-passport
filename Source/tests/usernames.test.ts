@@ -139,7 +139,13 @@ it('turns back an unreadable form with a 400 page', async () => {
 });
 it('escapes every dynamic field of the username page', () => {
   const evil = '"><script>alert(1)</script>';
-  return chooseUsernamePage(evil, false, evil)
+  return chooseUsernamePage({
+    returnTo: evil,
+    dev: false,
+    current: evil,
+    problem: evil,
+    typed: evil,
+  })
     .text()
     .then((html) => {
       expect(html).not.toContain('<script');
