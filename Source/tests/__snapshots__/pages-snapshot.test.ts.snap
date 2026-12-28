@@ -7,23 +7,24 @@ exports[`renders the accountBingoTabFromSite page unchanged 1`] = `
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <title>Your account - CodeOni Passport</title>
+<link rel="icon" href="/favicon.ico" type="image/svg+xml">
 <style>…</style>
 </head><body class="wide">
-<header class="top"><h1 class="word">code<span class="oni">oni</span> <span class="sub">passport</span></h1></header>
+<header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
 <main class="panel">
 <p><a class="back" href="https://codeoni.com/blog/a?b=&#34;1&#34;">Back to codeoni.com</a></p>
-<div class="head"><h2>Your account</h2><form method="post" action="/sign-out">
+<div class="head"><h1>Your account</h1><form method="post" action="/sign-out">
 <input type="hidden" name="return" value="https://codeoni.com/blog/a?b=&#34;1&#34;">
 <button class="ghost" type="submit">Sign out</button>
 </form></div>
 <nav class="tabs" aria-label="Account sections"><a href="/account?tab=overview&#38;return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22">Overview</a><a href="/account?tab=bingo&#38;return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22" aria-current="page">Bingo</a></nav>
 <div class="sides">
-<section class="card"><h3>Against people</h3>
+<section class="card"><h2>Against people</h2>
 <p class="verdict">Won more than half</p>
 <div class="bar" aria-hidden="true"><span class="won" style="flex-grow:9"></span><span class="drawn" style="flex-grow:2"></span><span class="lost" style="flex-grow:5"></span></div>
 <ul class="key"><li><span class="won"></span>9 won</li><li><span class="drawn"></span>2 drawn</li><li><span class="lost"></span>5 lost</li></ul>
 <dl class="tiles"><div><dt>Games</dt><dd>16</dd></div><div><dt>Win rate</dt><dd>56%</dd></div><div><dt>Wins in a row now</dt><dd>2</dd></div><div><dt>Most wins in a row</dt><dd>5</dd></div><div><dt>Numbers called in an average win</dt><dd>11.4</dd></div><div><dt>Lost on the clock</dt><dd>1</dd></div></dl></section>
-<section class="card"><h3>Against the computer</h3>
+<section class="card"><h2>Against the computer</h2>
 <p class="verdict">Won half</p>
 <div class="bar" aria-hidden="true"><span class="won" style="flex-grow:4"></span><span class="lost" style="flex-grow:4"></span></div>
 <ul class="key"><li><span class="won"></span>4 won</li><li><span class="drawn"></span>0 drawn</li><li><span class="lost"></span>4 lost</li></ul>
@@ -44,12 +45,13 @@ exports[`renders the accountBingoUnavailable page unchanged 1`] = `
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <title>Your account - CodeOni Passport</title>
+<link rel="icon" href="/favicon.ico" type="image/svg+xml">
 <style>…</style>
 </head><body class="wide">
-<header class="top"><h1 class="word">code<span class="oni">oni</span> <span class="sub">passport</span></h1></header>
+<header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
 <main class="panel">
 <p><a class="btn ghost" href="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">Back to Bingo</a></p>
-<div class="head"><h2>Your account</h2><form method="post" action="/sign-out">
+<div class="head"><h1>Your account</h1><form method="post" action="/sign-out">
 <input type="hidden" name="return" value="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">
 <button class="ghost" type="submit">Sign out</button>
 </form></div>
@@ -68,19 +70,20 @@ exports[`renders the accountBingoZeroes page unchanged 1`] = `
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <title>Your account - CodeOni Passport</title>
+<link rel="icon" href="/favicon.ico" type="image/svg+xml">
 <style>…</style>
 </head><body class="wide">
-<header class="top"><h1 class="word">code<span class="oni">oni</span> <span class="sub">passport</span></h1></header>
+<header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
 <main class="panel">
 <p><a class="btn ghost" href="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">Back to Bingo</a></p>
-<div class="head"><h2>Your account</h2><form method="post" action="/sign-out">
+<div class="head"><h1>Your account</h1><form method="post" action="/sign-out">
 <input type="hidden" name="return" value="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">
 <button class="ghost" type="submit">Sign out</button>
 </form></div>
 <nav class="tabs" aria-label="Account sections"><a href="/account?tab=bingo&#38;return=https%3A%2F%2Fbingo.codeoni.com%2Fplay%3Fa%3D1%26b%3D%222%22" aria-current="page">Bingo</a><a href="/account?tab=overview&#38;return=https%3A%2F%2Fbingo.codeoni.com%2Fplay%3Fa%3D1%26b%3D%222%22">Overview</a></nav>
 <div class="sides">
-<section class="card"><h3>Against people</h3><p class="hint">No games yet.</p></section>
-<section class="card"><h3>Against the computer</h3><p class="hint">No games yet.</p></section>
+<section class="card"><h2>Against people</h2><p class="hint">No games yet.</p></section>
+<section class="card"><h2>Against the computer</h2><p class="hint">No games yet.</p></section>
 </div>
 <section class="card abandoned"><dl class="tiles"><div><dt>Abandoned, last 30 days</dt><dd>0</dd></div></dl>
 <p class="hint">A game counts as abandoned when you stop responding. Abandoned games are not counted above.</p></section>
@@ -97,23 +100,24 @@ exports[`renders the accountDeleteForm page unchanged 1`] = `
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <title>Your account - CodeOni Passport</title>
+<link rel="icon" href="/favicon.ico" type="image/svg+xml">
 <style>…</style>
 </head><body class="wide">
-<header class="top"><h1 class="word">code<span class="oni">oni</span> <span class="sub">passport</span></h1></header>
+<header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
 <main class="panel">
 <p><a class="btn ghost" href="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">Back to Bingo</a></p>
-<div class="head"><h2>Your account</h2><form method="post" action="/sign-out">
+<div class="head"><h1>Your account</h1><form method="post" action="/sign-out">
 <input type="hidden" name="return" value="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">
 <button class="ghost" type="submit">Sign out</button>
 </form></div>
 <nav class="tabs" aria-label="Account sections"><a href="/account?tab=bingo&#38;return=https%3A%2F%2Fbingo.codeoni.com%2Fplay%3Fa%3D1%26b%3D%222%22">Bingo</a><a href="/account?tab=overview&#38;return=https%3A%2F%2Fbingo.codeoni.com%2Fplay%3Fa%3D1%26b%3D%222%22" aria-current="page">Overview</a></nav>
 <div class="overview">
 <section class="details">
-<div class="head"><h3>Your details</h3><a class="aside" href="/account/data">Download my data</a></div>
-<dl class="rows"><div><dt>Name</dt><dd><span>Ann &#60;b&#62;</span><a class="edit" href="/account?tab=overview&#38;open=name&#38;return=https%3A%2F%2Fbingo.codeoni.com%2Fplay%3Fa%3D1%26b%3D%222%22" aria-label="Change display name" title="Change display name"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></dd></div><div><dt>Username</dt><dd><span>@ann_1</span><a class="edit" href="/choose-username?return=https%3A%2F%2Fbingo.codeoni.com%2Fplay%3Fa%3D1%26b%3D%222%22" aria-label="Change username" title="Change username"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></dd></div><div><dt>Email</dt><dd><span>ann@example.com</span><a class="edit" href="/account?tab=overview&#38;open=email&#38;return=https%3A%2F%2Fbingo.codeoni.com%2Fplay%3Fa%3D1%26b%3D%222%22" aria-label="Change email" title="Change email"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></dd></div><div><dt>Member since</dt><dd>January 2027</dd></div><div><dt>Signs in with</dt><dd>Google, Email link</dd></div></dl>
+<div class="head"><h2>Your details</h2><a class="aside" href="/account/data">Download my data</a></div>
+<dl class="rows"><div><dt>Name</dt><dd><span>Ann &#60;b&#62;</span><a class="edit" href="/account?tab=overview&#38;open=name&#38;return=https%3A%2F%2Fbingo.codeoni.com%2Fplay%3Fa%3D1%26b%3D%222%22" aria-label="Change name" title="Change name"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></dd></div><div><dt>Username</dt><dd><span>@ann_1</span><a class="edit" href="/choose-username?return=https%3A%2F%2Fbingo.codeoni.com%2Fplay%3Fa%3D1%26b%3D%222%22" aria-label="Change username" title="Change username"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></dd></div><div><dt>Email</dt><dd><span>ann@example.com</span><a class="edit" href="/account?tab=overview&#38;open=email&#38;return=https%3A%2F%2Fbingo.codeoni.com%2Fplay%3Fa%3D1%26b%3D%222%22" aria-label="Change email" title="Change email"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></dd></div><div><dt>Member since</dt><dd>January 2027</dd></div><div><dt>Signs in with</dt><dd>Google, Email link</dd></div></dl>
 </section>
 <section class="games">
-<h3>Your games</h3>
+<h2>Your games</h2>
 <div class="card"><p class="line"><a href="/account?tab=bingo&#38;return=https%3A%2F%2Fbingo.codeoni.com%2Fplay%3Fa%3D1%26b%3D%222%22">Bingo: 24 games, 13 wins</a></p>
 <p class="verdict">Won more than half</p>
 <div class="bar" aria-hidden="true"><span class="won" style="flex-grow:13"></span><span class="drawn" style="flex-grow:2"></span><span class="lost" style="flex-grow:9"></span></div>
@@ -121,11 +125,13 @@ exports[`renders the accountDeleteForm page unchanged 1`] = `
 <dl class="tiles"><div><dt>Games</dt><dd>24</dd></div><div><dt>Win rate</dt><dd>54%</dd></div><div><dt>Abandoned, last 30 days</dt><dd>1</dd></div></dl></div>
 </section>
 <section class="zone danger-zone">
-<h3>Delete your account permanently?</h3>
-<p class="hint">This removes your account and cannot be undone. Type delete to confirm.</p>
+<h2>Delete your account permanently?</h2>
+<p class="hint" id="delete-hint">This removes your account and cannot be undone. Type delete to confirm.</p>
+<p class="hint">Your games stay in other players' histories as "Deleted player", or "Former guest" for games you played as a guest. Your username is held for 90 days so nobody can pose as you.</p>
+<p><a class="aside" href="/account/data">Download your data first</a></p>
 <form method="post" action="/account/delete">
 <input type="hidden" name="return" value="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">
-<label>Type delete<input name="confirm" autocomplete="off" required autofocus></label>
+<label>Type delete<input name="confirm" autocomplete="off" required autofocus aria-describedby="delete-hint"></label>
 <div class="actions"><button class="danger" type="submit">Delete</button><a class="btn ghost" href="/account?tab=overview&#38;return=https%3A%2F%2Fbingo.codeoni.com%2Fplay%3Fa%3D1%26b%3D%222%22">Cancel</a></div>
 </form>
 </section>
@@ -142,29 +148,30 @@ exports[`renders the accountEmailForm page unchanged 1`] = `
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <title>Your account - CodeOni Passport</title>
+<link rel="icon" href="/favicon.ico" type="image/svg+xml">
 <style>…</style>
 </head><body class="wide">
-<header class="top"><h1 class="word">code<span class="oni">oni</span> <span class="sub">passport</span></h1></header>
+<header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
 <main class="panel">
 <p><a class="back" href="https://codeoni.com/blog/a?b=&#34;1&#34;">Back to codeoni.com</a></p>
-<div class="head"><h2>Your account</h2><form method="post" action="/sign-out">
+<div class="head"><h1>Your account</h1><form method="post" action="/sign-out">
 <input type="hidden" name="return" value="https://codeoni.com/blog/a?b=&#34;1&#34;">
 <button class="ghost" type="submit">Sign out</button>
 </form></div>
 <nav class="tabs" aria-label="Account sections"><a href="/account?tab=overview&#38;return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22" aria-current="page">Overview</a><a href="/account?tab=bingo&#38;return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22">Bingo</a></nav>
 <div class="overview">
 <section class="details">
-<div class="head"><h3>Your details</h3><a class="aside" href="/account/data">Download my data</a></div>
-<dl class="rows"><div><dt>Name</dt><dd><span>Ann &#60;b&#62;</span><a class="edit" href="/account?tab=overview&#38;open=name&#38;return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22" aria-label="Change display name" title="Change display name"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></dd></div><div><dt>Username</dt><dd><span>@ann_1</span><a class="edit" href="/choose-username?return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22" aria-label="Change username" title="Change username"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></dd></div><div><dt>Email</dt><dd>ann@example.com</dd></div><div><dt>Member since</dt><dd>January 2027</dd></div><div><dt>Signs in with</dt><dd>Google, Email link</dd></div></dl>
+<div class="head"><h2>Your details</h2><a class="aside" href="/account/data">Download my data</a></div>
+<dl class="rows"><div><dt>Name</dt><dd><span>Ann &#60;b&#62;</span><a class="edit" href="/account?tab=overview&#38;open=name&#38;return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22" aria-label="Change name" title="Change name"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></dd></div><div><dt>Username</dt><dd><span>@ann_1</span><a class="edit" href="/choose-username?return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22" aria-label="Change username" title="Change username"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></dd></div><div><dt>Email</dt><dd>ann@example.com</dd></div><div><dt>Member since</dt><dd>January 2027</dd></div><div><dt>Signs in with</dt><dd>Google, Email link</dd></div></dl>
 <form method="post" action="/account/email">
 <input type="hidden" name="return" value="https://codeoni.com/blog/a?b=&#34;1&#34;">
-<label>New email address<input name="email" type="email" required maxlength="254" autocomplete="email" autofocus></label>
-<p class="hint">We send a link to the new address. Nothing changes until you open it and confirm. Your current address is told, and can undo the change for 7 days.</p>
+<label>New email address<input name="email" type="email" required maxlength="254" autocomplete="email" autofocus aria-describedby="email-hint"></label>
+<p class="hint" id="email-hint">We send a link to the new address. Open it in this browser. Nothing changes until you open it and confirm. Your current address is told, and can undo the change for 7 days.</p>
 <div class="actions"><button type="submit">Send confirmation link</button><a class="btn ghost" href="/account?tab=overview&#38;return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22">Cancel</a></div>
 </form>
 </section>
 <section class="games">
-<h3>Your games</h3>
+<h2>Your games</h2>
 <div class="card"><p class="line"><a href="/account?tab=bingo&#38;return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22">Bingo: 24 games, 13 wins</a></p>
 <p class="verdict">Won more than half</p>
 <div class="bar" aria-hidden="true"><span class="won" style="flex-grow:13"></span><span class="drawn" style="flex-grow:2"></span><span class="lost" style="flex-grow:9"></span></div>
@@ -186,31 +193,32 @@ exports[`renders the accountEmailProblem page unchanged 1`] = `
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
-<title>Your account - CodeOni Passport</title>
+<title>Error: Your account - CodeOni Passport</title>
+<link rel="icon" href="/favicon.ico" type="image/svg+xml">
 <style>…</style>
 </head><body class="wide">
-<header class="top"><h1 class="word">code<span class="oni">oni</span> <span class="sub">passport</span></h1></header>
+<header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
 <main class="panel">
 <p><a class="back" href="https://codeoni.com/blog/a?b=&#34;1&#34;">Back to codeoni.com</a></p>
-<div class="head"><h2>Your account</h2><form method="post" action="/sign-out">
+<div class="head"><h1>Your account</h1><form method="post" action="/sign-out">
 <input type="hidden" name="return" value="https://codeoni.com/blog/a?b=&#34;1&#34;">
 <button class="ghost" type="submit">Sign out</button>
 </form></div>
-<p class="problem" role="alert">Too many &#60;x&#62;</p>
 <nav class="tabs" aria-label="Account sections"><a href="/account?tab=overview&#38;return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22" aria-current="page">Overview</a><a href="/account?tab=bingo&#38;return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22">Bingo</a></nav>
 <div class="overview">
 <section class="details">
-<div class="head"><h3>Your details</h3><a class="aside" href="/account/data">Download my data</a></div>
-<dl class="rows"><div><dt>Name</dt><dd><span>Ann &#60;b&#62;</span><a class="edit" href="/account?tab=overview&#38;open=name&#38;return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22" aria-label="Change display name" title="Change display name"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></dd></div><div><dt>Username</dt><dd><span>@ann_1</span><a class="edit" href="/choose-username?return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22" aria-label="Change username" title="Change username"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></dd></div><div><dt>Email</dt><dd>ann@example.com</dd></div><div><dt>Member since</dt><dd>January 2027</dd></div><div><dt>Signs in with</dt><dd>Google, Email link</dd></div></dl>
+<div class="head"><h2>Your details</h2><a class="aside" href="/account/data">Download my data</a></div>
+<dl class="rows"><div><dt>Name</dt><dd><span>Ann &#60;b&#62;</span><a class="edit" href="/account?tab=overview&#38;open=name&#38;return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22" aria-label="Change name" title="Change name"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></dd></div><div><dt>Username</dt><dd><span>@ann_1</span><a class="edit" href="/choose-username?return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22" aria-label="Change username" title="Change username"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></dd></div><div><dt>Email</dt><dd>ann@example.com</dd></div><div><dt>Member since</dt><dd>January 2027</dd></div><div><dt>Signs in with</dt><dd>Google, Email link</dd></div></dl>
 <form method="post" action="/account/email">
 <input type="hidden" name="return" value="https://codeoni.com/blog/a?b=&#34;1&#34;">
-<label>New email address<input name="email" type="email" required maxlength="254" autocomplete="email" autofocus></label>
-<p class="hint">We send a link to the new address. Nothing changes until you open it and confirm. Your current address is told, and can undo the change for 7 days.</p>
+<label>New email address<input name="email" type="email" required maxlength="254" autocomplete="email" autofocus aria-describedby="email-hint email-problem"></label>
+<p class="problem" id="email-problem" role="alert">Too many &#60;x&#62;</p>
+<p class="hint" id="email-hint">We send a link to the new address. Open it in this browser. Nothing changes until you open it and confirm. Your current address is told, and can undo the change for 7 days.</p>
 <div class="actions"><button type="submit">Send confirmation link</button><a class="btn ghost" href="/account?tab=overview&#38;return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22">Cancel</a></div>
 </form>
 </section>
 <section class="games">
-<h3>Your games</h3>
+<h2>Your games</h2>
 <div class="card"><p class="line"><a href="/account?tab=bingo&#38;return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22">Bingo: 24 games, 13 wins</a></p>
 <p class="verdict">Won more than half</p>
 <div class="bar" aria-hidden="true"><span class="won" style="flex-grow:13"></span><span class="drawn" style="flex-grow:2"></span><span class="lost" style="flex-grow:9"></span></div>
@@ -233,12 +241,13 @@ exports[`renders the accountEmailSaved page unchanged 1`] = `
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <title>Your account - CodeOni Passport</title>
+<link rel="icon" href="/favicon.ico" type="image/svg+xml">
 <style>…</style>
 </head><body class="wide">
-<header class="top"><h1 class="word">code<span class="oni">oni</span> <span class="sub">passport</span></h1></header>
+<header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
 <main class="panel">
 <p><a class="back" href="https://codeoni.com/blog/a?b=&#34;1&#34;">Back to codeoni.com</a></p>
-<div class="head"><h2>Your account</h2><form method="post" action="/sign-out">
+<div class="head"><h1>Your account</h1><form method="post" action="/sign-out">
 <input type="hidden" name="return" value="https://codeoni.com/blog/a?b=&#34;1&#34;">
 <button class="ghost" type="submit">Sign out</button>
 </form></div>
@@ -246,11 +255,11 @@ exports[`renders the accountEmailSaved page unchanged 1`] = `
 <nav class="tabs" aria-label="Account sections"><a href="/account?tab=overview&#38;return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22" aria-current="page">Overview</a><a href="/account?tab=bingo&#38;return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22">Bingo</a></nav>
 <div class="overview">
 <section class="details">
-<div class="head"><h3>Your details</h3><a class="aside" href="/account/data">Download my data</a></div>
-<dl class="rows"><div><dt>Name</dt><dd><span>Ann &#60;b&#62;</span><a class="edit" href="/account?tab=overview&#38;open=name&#38;return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22" aria-label="Change display name" title="Change display name"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></dd></div><div><dt>Username</dt><dd><span>@ann_1</span><a class="edit" href="/choose-username?return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22" aria-label="Change username" title="Change username"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></dd></div><div><dt>Email</dt><dd><span>ann@example.com</span><a class="edit" href="/account?tab=overview&#38;open=email&#38;return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22" aria-label="Change email" title="Change email"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></dd></div><div><dt>Member since</dt><dd>January 2027</dd></div><div><dt>Signs in with</dt><dd>Google, Email link</dd></div></dl>
+<div class="head"><h2>Your details</h2><a class="aside" href="/account/data">Download my data</a></div>
+<dl class="rows"><div><dt>Name</dt><dd><span>Ann &#60;b&#62;</span><a class="edit" href="/account?tab=overview&#38;open=name&#38;return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22" aria-label="Change name" title="Change name"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></dd></div><div><dt>Username</dt><dd><span>@ann_1</span><a class="edit" href="/choose-username?return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22" aria-label="Change username" title="Change username"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></dd></div><div><dt>Email</dt><dd><span>ann@example.com</span><a class="edit" href="/account?tab=overview&#38;open=email&#38;return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22" aria-label="Change email" title="Change email"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></dd></div><div><dt>Member since</dt><dd>January 2027</dd></div><div><dt>Signs in with</dt><dd>Google, Email link</dd></div></dl>
 </section>
 <section class="games">
-<h3>Your games</h3>
+<h2>Your games</h2>
 <div class="card"><p class="line"><a href="/account?tab=bingo&#38;return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22">Bingo: 24 games, 13 wins</a></p>
 <p class="verdict">Won more than half</p>
 <div class="bar" aria-hidden="true"><span class="won" style="flex-grow:13"></span><span class="drawn" style="flex-grow:2"></span><span class="lost" style="flex-grow:9"></span></div>
@@ -273,23 +282,24 @@ exports[`renders the accountFromBingo page unchanged 1`] = `
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <title>Your account - CodeOni Passport</title>
+<link rel="icon" href="/favicon.ico" type="image/svg+xml">
 <style>…</style>
 </head><body class="wide">
-<header class="top"><h1 class="word">code<span class="oni">oni</span> <span class="sub">passport</span></h1></header>
+<header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
 <main class="panel">
 <p><a class="btn ghost" href="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">Back to Bingo</a></p>
-<div class="head"><h2>Your account</h2><form method="post" action="/sign-out">
+<div class="head"><h1>Your account</h1><form method="post" action="/sign-out">
 <input type="hidden" name="return" value="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">
 <button class="ghost" type="submit">Sign out</button>
 </form></div>
 <nav class="tabs" aria-label="Account sections"><a href="/account?tab=bingo&#38;return=https%3A%2F%2Fbingo.codeoni.com%2Fplay%3Fa%3D1%26b%3D%222%22" aria-current="page">Bingo</a><a href="/account?tab=overview&#38;return=https%3A%2F%2Fbingo.codeoni.com%2Fplay%3Fa%3D1%26b%3D%222%22">Overview</a></nav>
 <div class="sides">
-<section class="card"><h3>Against people</h3>
+<section class="card"><h2>Against people</h2>
 <p class="verdict">Won more than half</p>
 <div class="bar" aria-hidden="true"><span class="won" style="flex-grow:9"></span><span class="drawn" style="flex-grow:2"></span><span class="lost" style="flex-grow:5"></span></div>
 <ul class="key"><li><span class="won"></span>9 won</li><li><span class="drawn"></span>2 drawn</li><li><span class="lost"></span>5 lost</li></ul>
 <dl class="tiles"><div><dt>Games</dt><dd>16</dd></div><div><dt>Win rate</dt><dd>56%</dd></div><div><dt>Wins in a row now</dt><dd>2</dd></div><div><dt>Most wins in a row</dt><dd>5</dd></div><div><dt>Numbers called in an average win</dt><dd>11.4</dd></div><div><dt>Lost on the clock</dt><dd>1</dd></div></dl></section>
-<section class="card"><h3>Against the computer</h3>
+<section class="card"><h2>Against the computer</h2>
 <p class="verdict">Won half</p>
 <div class="bar" aria-hidden="true"><span class="won" style="flex-grow:4"></span><span class="lost" style="flex-grow:4"></span></div>
 <ul class="key"><li><span class="won"></span>4 won</li><li><span class="drawn"></span>0 drawn</li><li><span class="lost"></span>4 lost</li></ul>
@@ -310,23 +320,21 @@ exports[`renders the accountFromBingoGuest page unchanged 1`] = `
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <title>Your account - CodeOni Passport</title>
+<link rel="icon" href="/favicon.ico" type="image/svg+xml">
 <style>…</style>
 </head><body class="wide">
-<header class="top"><h1 class="word">code<span class="oni">oni</span> <span class="sub">passport</span></h1></header>
+<header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
 <main class="panel">
 <p><a class="btn ghost" href="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">Back to Bingo</a></p>
-<div class="head"><h2>Your account</h2><form method="post" action="/sign-out">
-<input type="hidden" name="return" value="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">
-<button class="ghost" type="submit">Sign out</button>
-</form></div>
+<div class="head"><h1>Your account</h1><a class="btn ghost" href="/sign-out?return=https%3A%2F%2Fbingo.codeoni.com%2Fplay%3Fa%3D1%26b%3D%222%22">Sign out</a></div>
 <nav class="tabs" aria-label="Account sections"><a href="/account?tab=bingo&#38;return=https%3A%2F%2Fbingo.codeoni.com%2Fplay%3Fa%3D1%26b%3D%222%22" aria-current="page">Bingo</a><a href="/account?tab=overview&#38;return=https%3A%2F%2Fbingo.codeoni.com%2Fplay%3Fa%3D1%26b%3D%222%22">Overview</a></nav>
 <div class="sides">
-<section class="card"><h3>Against people</h3>
+<section class="card"><h2>Against people</h2>
 <p class="verdict">Won more than half</p>
 <div class="bar" aria-hidden="true"><span class="won" style="flex-grow:9"></span><span class="drawn" style="flex-grow:2"></span><span class="lost" style="flex-grow:5"></span></div>
 <ul class="key"><li><span class="won"></span>9 won</li><li><span class="drawn"></span>2 drawn</li><li><span class="lost"></span>5 lost</li></ul>
 <dl class="tiles"><div><dt>Games</dt><dd>16</dd></div><div><dt>Win rate</dt><dd>56%</dd></div><div><dt>Wins in a row now</dt><dd>2</dd></div><div><dt>Most wins in a row</dt><dd>5</dd></div><div><dt>Numbers called in an average win</dt><dd>11.4</dd></div><div><dt>Lost on the clock</dt><dd>1</dd></div></dl></section>
-<section class="card"><h3>Against the computer</h3>
+<section class="card"><h2>Against the computer</h2>
 <p class="verdict">Won half</p>
 <div class="bar" aria-hidden="true"><span class="won" style="flex-grow:4"></span><span class="lost" style="flex-grow:4"></span></div>
 <ul class="key"><li><span class="won"></span>4 won</li><li><span class="drawn"></span>0 drawn</li><li><span class="lost"></span>4 lost</li></ul>
@@ -347,23 +355,24 @@ exports[`renders the accountFull page unchanged 1`] = `
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <title>Your account - CodeOni Passport</title>
+<link rel="icon" href="/favicon.ico" type="image/svg+xml">
 <style>…</style>
 </head><body class="wide">
-<header class="top"><h1 class="word">code<span class="oni">oni</span> <span class="sub">passport</span></h1></header>
+<header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
 <main class="panel">
 <p><a class="back" href="https://codeoni.com/blog/a?b=&#34;1&#34;">Back to codeoni.com</a></p>
-<div class="head"><h2>Your account</h2><form method="post" action="/sign-out">
+<div class="head"><h1>Your account</h1><form method="post" action="/sign-out">
 <input type="hidden" name="return" value="https://codeoni.com/blog/a?b=&#34;1&#34;">
 <button class="ghost" type="submit">Sign out</button>
 </form></div>
 <nav class="tabs" aria-label="Account sections"><a href="/account?tab=overview&#38;return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22" aria-current="page">Overview</a><a href="/account?tab=bingo&#38;return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22">Bingo</a></nav>
 <div class="overview">
 <section class="details">
-<div class="head"><h3>Your details</h3><a class="aside" href="/account/data">Download my data</a></div>
-<dl class="rows"><div><dt>Name</dt><dd><span>Ann &#60;b&#62;</span><a class="edit" href="/account?tab=overview&#38;open=name&#38;return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22" aria-label="Change display name" title="Change display name"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></dd></div><div><dt>Username</dt><dd><span>@ann_1</span><a class="edit" href="/choose-username?return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22" aria-label="Change username" title="Change username"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></dd></div><div><dt>Email</dt><dd><span>ann@example.com</span><a class="edit" href="/account?tab=overview&#38;open=email&#38;return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22" aria-label="Change email" title="Change email"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></dd></div><div><dt>Member since</dt><dd>January 2027</dd></div><div><dt>Signs in with</dt><dd>Google, Email link</dd></div></dl>
+<div class="head"><h2>Your details</h2><a class="aside" href="/account/data">Download my data</a></div>
+<dl class="rows"><div><dt>Name</dt><dd><span>Ann &#60;b&#62;</span><a class="edit" href="/account?tab=overview&#38;open=name&#38;return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22" aria-label="Change name" title="Change name"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></dd></div><div><dt>Username</dt><dd><span>@ann_1</span><a class="edit" href="/choose-username?return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22" aria-label="Change username" title="Change username"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></dd></div><div><dt>Email</dt><dd><span>ann@example.com</span><a class="edit" href="/account?tab=overview&#38;open=email&#38;return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22" aria-label="Change email" title="Change email"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></dd></div><div><dt>Member since</dt><dd>January 2027</dd></div><div><dt>Signs in with</dt><dd>Google, Email link</dd></div></dl>
 </section>
 <section class="games">
-<h3>Your games</h3>
+<h2>Your games</h2>
 <div class="card"><p class="line"><a href="/account?tab=bingo&#38;return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22">Bingo: 24 games, 13 wins</a></p>
 <p class="verdict">Won more than half</p>
 <div class="bar" aria-hidden="true"><span class="won" style="flex-grow:13"></span><span class="drawn" style="flex-grow:2"></span><span class="lost" style="flex-grow:9"></span></div>
@@ -381,16 +390,17 @@ exports[`renders the accountFull page unchanged 1`] = `
 
 exports[`renders the accountFullNoHandle page unchanged 1`] = `
 "400
-{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com http://localhost:* http://127.0.0.1:* http://[::1]:*; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com http://localhost:* http://127.0.0.1:*; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
-<title>Your account - CodeOni Passport</title>
+<title>Error: Your account - CodeOni Passport</title>
+<link rel="icon" href="/favicon.ico" type="image/svg+xml">
 <style>…</style>
 </head><body class="wide">
-<header class="top"><h1 class="word">code<span class="oni">oni</span> <span class="sub">passport</span></h1></header>
+<header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
 <main class="panel">
-<div class="head"><h2>Your account</h2><form method="post" action="/sign-out">
+<div class="head"><h1>Your account</h1><form method="post" action="/sign-out">
 <input type="hidden" name="return" value="/account">
 <button class="ghost" type="submit">Sign out</button>
 </form></div>
@@ -398,11 +408,11 @@ exports[`renders the accountFullNoHandle page unchanged 1`] = `
 <nav class="tabs" aria-label="Account sections"><a href="/account?tab=overview" aria-current="page">Overview</a><a href="/account?tab=bingo">Bingo</a></nav>
 <div class="overview">
 <section class="details">
-<div class="head"><h3>Your details</h3><a class="aside" href="/account/data">Download my data</a></div>
-<dl class="rows"><div><dt>Name</dt><dd><span>Ann &#60;b&#62;</span><a class="edit" href="/account?tab=overview&#38;open=name" aria-label="Change display name" title="Change display name"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></dd></div><div><dt>Username</dt><dd><span>not chosen yet</span><a href="/choose-username?return=%2Faccount">Choose one</a></dd></div><div><dt>Member since</dt><dd>January 2027</dd></div></dl>
+<div class="head"><h2>Your details</h2><a class="aside" href="/account/data">Download my data</a></div>
+<dl class="rows"><div><dt>Name</dt><dd><span>Ann &#60;b&#62;</span><a class="edit" href="/account?tab=overview&#38;open=name" aria-label="Change name" title="Change name"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></dd></div><div><dt>Username</dt><dd><span>not chosen yet</span><a href="/choose-username?return=%2Faccount">Choose one</a></dd></div><div><dt>Member since</dt><dd>January 2027</dd></div></dl>
 </section>
 <section class="games">
-<h3>Your games</h3>
+<h2>Your games</h2>
 <div class="card"><p class="line"><a href="/account?tab=bingo">Bingo: not available just now</a></p></div>
 </section>
 <section class="zone danger-zone">
@@ -421,23 +431,24 @@ exports[`renders the accountGoogleOnly page unchanged 1`] = `
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <title>Your account - CodeOni Passport</title>
+<link rel="icon" href="/favicon.ico" type="image/svg+xml">
 <style>…</style>
 </head><body class="wide">
-<header class="top"><h1 class="word">code<span class="oni">oni</span> <span class="sub">passport</span></h1></header>
+<header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
 <main class="panel">
 <p><a class="back" href="https://codeoni.com/blog/a?b=&#34;1&#34;">Back to codeoni.com</a></p>
-<div class="head"><h2>Your account</h2><form method="post" action="/sign-out">
+<div class="head"><h1>Your account</h1><form method="post" action="/sign-out">
 <input type="hidden" name="return" value="https://codeoni.com/blog/a?b=&#34;1&#34;">
 <button class="ghost" type="submit">Sign out</button>
 </form></div>
 <nav class="tabs" aria-label="Account sections"><a href="/account?tab=overview&#38;return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22" aria-current="page">Overview</a><a href="/account?tab=bingo&#38;return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22">Bingo</a></nav>
 <div class="overview">
 <section class="details">
-<div class="head"><h3>Your details</h3><a class="aside" href="/account/data">Download my data</a></div>
-<dl class="rows"><div><dt>Name</dt><dd><span>Ann &#60;b&#62;</span><a class="edit" href="/account?tab=overview&#38;open=name&#38;return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22" aria-label="Change display name" title="Change display name"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></dd></div><div><dt>Username</dt><dd><span>@ann_1</span><a class="edit" href="/choose-username?return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22" aria-label="Change username" title="Change username"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></dd></div><div><dt>Email</dt><dd>ann@example.com</dd></div><div><dt>Member since</dt><dd>January 2027</dd></div><div><dt>Signs in with</dt><dd>Google</dd></div></dl>
+<div class="head"><h2>Your details</h2><a class="aside" href="/account/data">Download my data</a></div>
+<dl class="rows"><div><dt>Name</dt><dd><span>Ann &#60;b&#62;</span><a class="edit" href="/account?tab=overview&#38;open=name&#38;return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22" aria-label="Change name" title="Change name"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></dd></div><div><dt>Username</dt><dd><span>@ann_1</span><a class="edit" href="/choose-username?return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22" aria-label="Change username" title="Change username"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></dd></div><div><dt>Email</dt><dd><span>ann@example.com<br><span class="hint">Comes from Google.</span></span></dd></div><div><dt>Member since</dt><dd>January 2027</dd></div><div><dt>Signs in with</dt><dd>Google</dd></div></dl>
 </section>
 <section class="games">
-<h3>Your games</h3>
+<h2>Your games</h2>
 <div class="card"><p class="line"><a href="/account?tab=bingo&#38;return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22">Bingo: 24 games, 13 wins</a></p>
 <p class="verdict">Won more than half</p>
 <div class="bar" aria-hidden="true"><span class="won" style="flex-grow:13"></span><span class="drawn" style="flex-grow:2"></span><span class="lost" style="flex-grow:9"></span></div>
@@ -460,24 +471,22 @@ exports[`renders the accountGuest page unchanged 1`] = `
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <title>Your account - CodeOni Passport</title>
+<link rel="icon" href="/favicon.ico" type="image/svg+xml">
 <style>…</style>
 </head><body class="wide">
-<header class="top"><h1 class="word">code<span class="oni">oni</span> <span class="sub">passport</span></h1></header>
+<header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
 <main class="panel">
-<div class="head"><h2>Your account</h2><form method="post" action="/sign-out">
-<input type="hidden" name="return" value="/account">
-<button class="ghost" type="submit">Sign out</button>
-</form></div>
+<div class="head"><h1>Your account</h1><a class="btn ghost" href="/sign-out?return=%2Faccount">Sign out</a></div>
 <nav class="tabs" aria-label="Account sections"><a href="/account?tab=overview" aria-current="page">Overview</a><a href="/account?tab=bingo">Bingo</a></nav>
 <div class="overview">
 <section class="details">
-<h3>Your details</h3>
+<h2>Your details</h2>
 <p>Playing as Ann &#60;b&#62;, a guest on this browser. Sign in to keep your games on any device. A guest not used for 3 months is removed.</p>
 <dl class="rows"><div><dt>Member since</dt><dd>January 2027</dd></div></dl>
 <p><a class="btn" href="/sign-in?return=%2Faccount">Sign in</a></p>
 </section>
 <section class="games">
-<h3>Your games</h3>
+<h2>Your games</h2>
 <div class="card"><p class="line"><a href="/account?tab=bingo">Bingo: 24 games, 13 wins</a></p>
 <p class="verdict">Won more than half</p>
 <div class="bar" aria-hidden="true"><span class="won" style="flex-grow:13"></span><span class="drawn" style="flex-grow:2"></span><span class="lost" style="flex-grow:9"></span></div>
@@ -496,27 +505,25 @@ exports[`renders the accountGuestProblem page unchanged 1`] = `
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
-<title>Your account - CodeOni Passport</title>
+<title>Error: Your account - CodeOni Passport</title>
+<link rel="icon" href="/favicon.ico" type="image/svg+xml">
 <style>…</style>
 </head><body class="wide">
-<header class="top"><h1 class="word">code<span class="oni">oni</span> <span class="sub">passport</span></h1></header>
+<header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
 <main class="panel">
 <p><a class="btn ghost" href="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">Back to Bingo</a></p>
-<div class="head"><h2>Your account</h2><form method="post" action="/sign-out">
-<input type="hidden" name="return" value="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">
-<button class="ghost" type="submit">Sign out</button>
-</form></div>
+<div class="head"><h1>Your account</h1><a class="btn ghost" href="/sign-out?return=https%3A%2F%2Fbingo.codeoni.com%2Fplay%3Fa%3D1%26b%3D%222%22">Sign out</a></div>
 <p class="problem" role="alert">Bad &#60;p&#62;</p>
 <nav class="tabs" aria-label="Account sections"><a href="/account?tab=bingo&#38;return=https%3A%2F%2Fbingo.codeoni.com%2Fplay%3Fa%3D1%26b%3D%222%22">Bingo</a><a href="/account?tab=overview&#38;return=https%3A%2F%2Fbingo.codeoni.com%2Fplay%3Fa%3D1%26b%3D%222%22" aria-current="page">Overview</a></nav>
 <div class="overview">
 <section class="details">
-<h3>Your details</h3>
+<h2>Your details</h2>
 <p>Playing as Ann &#60;b&#62;, a guest on this browser. Sign in to keep your games on any device. A guest not used for 3 months is removed.</p>
 <dl class="rows"><div><dt>Member since</dt><dd>January 2027</dd></div></dl>
 <p><a class="btn" href="/sign-in?return=https%3A%2F%2Fbingo.codeoni.com%2Fplay%3Fa%3D1%26b%3D%222%22">Sign in</a></p>
 </section>
 <section class="games">
-<h3>Your games</h3>
+<h2>Your games</h2>
 <div class="card"><p class="line"><a href="/account?tab=bingo&#38;return=https%3A%2F%2Fbingo.codeoni.com%2Fplay%3Fa%3D1%26b%3D%222%22">Bingo: 24 games, 13 wins</a></p>
 <p class="verdict">Won more than half</p>
 <div class="bar" aria-hidden="true"><span class="won" style="flex-grow:13"></span><span class="drawn" style="flex-grow:2"></span><span class="lost" style="flex-grow:9"></span></div>
@@ -536,24 +543,25 @@ exports[`renders the accountMergeWaiting page unchanged 1`] = `
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <title>Your account - CodeOni Passport</title>
+<link rel="icon" href="/favicon.ico" type="image/svg+xml">
 <style>…</style>
 </head><body class="wide">
-<header class="top"><h1 class="word">code<span class="oni">oni</span> <span class="sub">passport</span></h1></header>
+<header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
 <main class="panel">
 <p><a class="btn ghost" href="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">Back to Bingo</a></p>
-<div class="head"><h2>Your account</h2><form method="post" action="/sign-out">
+<div class="head"><h1>Your account</h1><form method="post" action="/sign-out">
 <input type="hidden" name="return" value="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">
 <button class="ghost" type="submit">Sign out</button>
 </form></div>
 <nav class="tabs" aria-label="Account sections"><a href="/account?tab=bingo&#38;return=https%3A%2F%2Fbingo.codeoni.com%2Fplay%3Fa%3D1%26b%3D%222%22" aria-current="page">Bingo</a><a href="/account?tab=overview&#38;return=https%3A%2F%2Fbingo.codeoni.com%2Fplay%3Fa%3D1%26b%3D%222%22">Overview</a></nav>
 <p class="notice">Games you played as a guest are still moving to this account. They will show here soon.</p>
 <div class="sides">
-<section class="card"><h3>Against people</h3>
+<section class="card"><h2>Against people</h2>
 <p class="verdict">Won more than half</p>
 <div class="bar" aria-hidden="true"><span class="won" style="flex-grow:9"></span><span class="drawn" style="flex-grow:2"></span><span class="lost" style="flex-grow:5"></span></div>
 <ul class="key"><li><span class="won"></span>9 won</li><li><span class="drawn"></span>2 drawn</li><li><span class="lost"></span>5 lost</li></ul>
 <dl class="tiles"><div><dt>Games</dt><dd>16</dd></div><div><dt>Win rate</dt><dd>56%</dd></div><div><dt>Wins in a row now</dt><dd>2</dd></div><div><dt>Most wins in a row</dt><dd>5</dd></div><div><dt>Numbers called in an average win</dt><dd>11.4</dd></div><div><dt>Lost on the clock</dt><dd>1</dd></div></dl></section>
-<section class="card"><h3>Against the computer</h3>
+<section class="card"><h2>Against the computer</h2>
 <p class="verdict">Won half</p>
 <div class="bar" aria-hidden="true"><span class="won" style="flex-grow:4"></span><span class="lost" style="flex-grow:4"></span></div>
 <ul class="key"><li><span class="won"></span>4 won</li><li><span class="drawn"></span>0 drawn</li><li><span class="lost"></span>4 lost</li></ul>
@@ -574,28 +582,30 @@ exports[`renders the accountNameForm page unchanged 1`] = `
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <title>Your account - CodeOni Passport</title>
+<link rel="icon" href="/favicon.ico" type="image/svg+xml">
 <style>…</style>
 </head><body class="wide">
-<header class="top"><h1 class="word">code<span class="oni">oni</span> <span class="sub">passport</span></h1></header>
+<header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
 <main class="panel">
 <p><a class="back" href="https://codeoni.com/blog/a?b=&#34;1&#34;">Back to codeoni.com</a></p>
-<div class="head"><h2>Your account</h2><form method="post" action="/sign-out">
+<div class="head"><h1>Your account</h1><form method="post" action="/sign-out">
 <input type="hidden" name="return" value="https://codeoni.com/blog/a?b=&#34;1&#34;">
 <button class="ghost" type="submit">Sign out</button>
 </form></div>
 <nav class="tabs" aria-label="Account sections"><a href="/account?tab=overview&#38;return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22" aria-current="page">Overview</a><a href="/account?tab=bingo&#38;return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22">Bingo</a></nav>
 <div class="overview">
 <section class="details">
-<div class="head"><h3>Your details</h3><a class="aside" href="/account/data">Download my data</a></div>
+<div class="head"><h2>Your details</h2><a class="aside" href="/account/data">Download my data</a></div>
 <dl class="rows"><div><dt>Name</dt><dd><span>Ann &#60;b&#62;</span></dd></div><div><dt>Username</dt><dd><span>@ann_1</span><a class="edit" href="/choose-username?return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22" aria-label="Change username" title="Change username"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></dd></div><div><dt>Email</dt><dd><span>ann@example.com</span><a class="edit" href="/account?tab=overview&#38;open=email&#38;return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22" aria-label="Change email" title="Change email"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></dd></div><div><dt>Member since</dt><dd>January 2027</dd></div><div><dt>Signs in with</dt><dd>Google, Email link</dd></div></dl>
 <form method="post" action="/account/name">
 <input type="hidden" name="return" value="https://codeoni.com/blog/a?b=&#34;1&#34;">
-<label>Display name<input name="name" value="Ann &#60;b&#62;" maxlength="200" autocomplete="off" autofocus></label>
+<label>Name<input name="name" value="Ann &#60;b&#62;" required maxlength="200" autocomplete="off" autofocus aria-describedby="name-hint"></label>
+<p class="hint" id="name-hint">Other players see this.</p>
 <div class="actions"><button type="submit">Save name</button><a class="btn ghost" href="/account?tab=overview&#38;return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22">Cancel</a></div>
 </form>
 </section>
 <section class="games">
-<h3>Your games</h3>
+<h2>Your games</h2>
 <div class="card"><p class="line"><a href="/account?tab=bingo&#38;return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22">Bingo: 24 games, 13 wins</a></p>
 <p class="verdict">Won more than half</p>
 <div class="bar" aria-hidden="true"><span class="won" style="flex-grow:13"></span><span class="drawn" style="flex-grow:2"></span><span class="lost" style="flex-grow:9"></span></div>
@@ -618,12 +628,13 @@ exports[`renders the accountNameSaved page unchanged 1`] = `
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <title>Your account - CodeOni Passport</title>
+<link rel="icon" href="/favicon.ico" type="image/svg+xml">
 <style>…</style>
 </head><body class="wide">
-<header class="top"><h1 class="word">code<span class="oni">oni</span> <span class="sub">passport</span></h1></header>
+<header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
 <main class="panel">
 <p><a class="back" href="https://codeoni.com/blog/a?b=&#34;1&#34;">Back to codeoni.com</a></p>
-<div class="head"><h2>Your account</h2><form method="post" action="/sign-out">
+<div class="head"><h1>Your account</h1><form method="post" action="/sign-out">
 <input type="hidden" name="return" value="https://codeoni.com/blog/a?b=&#34;1&#34;">
 <button class="ghost" type="submit">Sign out</button>
 </form></div>
@@ -631,11 +642,11 @@ exports[`renders the accountNameSaved page unchanged 1`] = `
 <nav class="tabs" aria-label="Account sections"><a href="/account?tab=overview&#38;return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22" aria-current="page">Overview</a><a href="/account?tab=bingo&#38;return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22">Bingo</a></nav>
 <div class="overview">
 <section class="details">
-<div class="head"><h3>Your details</h3><a class="aside" href="/account/data">Download my data</a></div>
-<dl class="rows"><div><dt>Name</dt><dd><span>Ann &#60;b&#62;</span><a class="edit" href="/account?tab=overview&#38;open=name&#38;return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22" aria-label="Change display name" title="Change display name"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></dd></div><div><dt>Username</dt><dd><span>@ann_1</span><a class="edit" href="/choose-username?return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22" aria-label="Change username" title="Change username"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></dd></div><div><dt>Email</dt><dd><span>ann@example.com</span><a class="edit" href="/account?tab=overview&#38;open=email&#38;return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22" aria-label="Change email" title="Change email"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></dd></div><div><dt>Member since</dt><dd>January 2027</dd></div><div><dt>Signs in with</dt><dd>Google, Email link</dd></div></dl>
+<div class="head"><h2>Your details</h2><a class="aside" href="/account/data">Download my data</a></div>
+<dl class="rows"><div><dt>Name</dt><dd><span>Ann &#60;b&#62;</span><a class="edit" href="/account?tab=overview&#38;open=name&#38;return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22" aria-label="Change name" title="Change name"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></dd></div><div><dt>Username</dt><dd><span>@ann_1</span><a class="edit" href="/choose-username?return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22" aria-label="Change username" title="Change username"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></dd></div><div><dt>Email</dt><dd><span>ann@example.com</span><a class="edit" href="/account?tab=overview&#38;open=email&#38;return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22" aria-label="Change email" title="Change email"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></dd></div><div><dt>Member since</dt><dd>January 2027</dd></div><div><dt>Signs in with</dt><dd>Google, Email link</dd></div></dl>
 </section>
 <section class="games">
-<h3>Your games</h3>
+<h2>Your games</h2>
 <div class="card"><p class="line"><a href="/account?tab=bingo&#38;return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22">Bingo: 24 games, 13 wins</a></p>
 <p class="verdict">Won more than half</p>
 <div class="bar" aria-hidden="true"><span class="won" style="flex-grow:13"></span><span class="drawn" style="flex-grow:2"></span><span class="lost" style="flex-grow:9"></span></div>
@@ -658,22 +669,23 @@ exports[`renders the accountOtherSubdomain page unchanged 1`] = `
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <title>Your account - CodeOni Passport</title>
+<link rel="icon" href="/favicon.ico" type="image/svg+xml">
 <style>…</style>
 </head><body class="wide">
-<header class="top"><h1 class="word">code<span class="oni">oni</span> <span class="sub">passport</span></h1></header>
+<header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
 <main class="panel">
-<div class="head"><h2>Your account</h2><form method="post" action="/sign-out">
+<div class="head"><h1>Your account</h1><form method="post" action="/sign-out">
 <input type="hidden" name="return" value="https://dink.codeoni.com/x">
 <button class="ghost" type="submit">Sign out</button>
 </form></div>
 <nav class="tabs" aria-label="Account sections"><a href="/account?tab=overview&#38;return=https%3A%2F%2Fdink.codeoni.com%2Fx" aria-current="page">Overview</a><a href="/account?tab=bingo&#38;return=https%3A%2F%2Fdink.codeoni.com%2Fx">Bingo</a></nav>
 <div class="overview">
 <section class="details">
-<div class="head"><h3>Your details</h3><a class="aside" href="/account/data">Download my data</a></div>
-<dl class="rows"><div><dt>Name</dt><dd><span>Ann &#60;b&#62;</span><a class="edit" href="/account?tab=overview&#38;open=name&#38;return=https%3A%2F%2Fdink.codeoni.com%2Fx" aria-label="Change display name" title="Change display name"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></dd></div><div><dt>Username</dt><dd><span>@ann_1</span><a class="edit" href="/choose-username?return=https%3A%2F%2Fdink.codeoni.com%2Fx" aria-label="Change username" title="Change username"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></dd></div><div><dt>Email</dt><dd><span>ann@example.com</span><a class="edit" href="/account?tab=overview&#38;open=email&#38;return=https%3A%2F%2Fdink.codeoni.com%2Fx" aria-label="Change email" title="Change email"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></dd></div><div><dt>Member since</dt><dd>January 2027</dd></div><div><dt>Signs in with</dt><dd>Google, Email link</dd></div></dl>
+<div class="head"><h2>Your details</h2><a class="aside" href="/account/data">Download my data</a></div>
+<dl class="rows"><div><dt>Name</dt><dd><span>Ann &#60;b&#62;</span><a class="edit" href="/account?tab=overview&#38;open=name&#38;return=https%3A%2F%2Fdink.codeoni.com%2Fx" aria-label="Change name" title="Change name"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></dd></div><div><dt>Username</dt><dd><span>@ann_1</span><a class="edit" href="/choose-username?return=https%3A%2F%2Fdink.codeoni.com%2Fx" aria-label="Change username" title="Change username"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></dd></div><div><dt>Email</dt><dd><span>ann@example.com</span><a class="edit" href="/account?tab=overview&#38;open=email&#38;return=https%3A%2F%2Fdink.codeoni.com%2Fx" aria-label="Change email" title="Change email"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></dd></div><div><dt>Member since</dt><dd>January 2027</dd></div><div><dt>Signs in with</dt><dd>Google, Email link</dd></div></dl>
 </section>
 <section class="games">
-<h3>Your games</h3>
+<h2>Your games</h2>
 <div class="card"><p class="line"><a href="/account?tab=bingo&#38;return=https%3A%2F%2Fdink.codeoni.com%2Fx">Bingo: 24 games, 13 wins</a></p>
 <p class="verdict">Won more than half</p>
 <div class="bar" aria-hidden="true"><span class="won" style="flex-grow:13"></span><span class="drawn" style="flex-grow:2"></span><span class="lost" style="flex-grow:9"></span></div>
@@ -696,29 +708,55 @@ exports[`renders the accountOverviewUnavailable page unchanged 1`] = `
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <title>Your account - CodeOni Passport</title>
+<link rel="icon" href="/favicon.ico" type="image/svg+xml">
 <style>…</style>
 </head><body class="wide">
-<header class="top"><h1 class="word">code<span class="oni">oni</span> <span class="sub">passport</span></h1></header>
+<header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
 <main class="panel">
 <p><a class="back" href="https://codeoni.com/blog/a?b=&#34;1&#34;">Back to codeoni.com</a></p>
-<div class="head"><h2>Your account</h2><form method="post" action="/sign-out">
+<div class="head"><h1>Your account</h1><form method="post" action="/sign-out">
 <input type="hidden" name="return" value="https://codeoni.com/blog/a?b=&#34;1&#34;">
 <button class="ghost" type="submit">Sign out</button>
 </form></div>
 <nav class="tabs" aria-label="Account sections"><a href="/account?tab=overview&#38;return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22" aria-current="page">Overview</a><a href="/account?tab=bingo&#38;return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22">Bingo</a></nav>
 <div class="overview">
 <section class="details">
-<div class="head"><h3>Your details</h3><a class="aside" href="/account/data">Download my data</a></div>
-<dl class="rows"><div><dt>Name</dt><dd><span>Ann &#60;b&#62;</span><a class="edit" href="/account?tab=overview&#38;open=name&#38;return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22" aria-label="Change display name" title="Change display name"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></dd></div><div><dt>Username</dt><dd><span>@ann_1</span><a class="edit" href="/choose-username?return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22" aria-label="Change username" title="Change username"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></dd></div><div><dt>Email</dt><dd><span>ann@example.com</span><a class="edit" href="/account?tab=overview&#38;open=email&#38;return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22" aria-label="Change email" title="Change email"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></dd></div><div><dt>Member since</dt><dd>January 2027</dd></div><div><dt>Signs in with</dt><dd>Google, Email link</dd></div></dl>
+<div class="head"><h2>Your details</h2><a class="aside" href="/account/data">Download my data</a></div>
+<dl class="rows"><div><dt>Name</dt><dd><span>Ann &#60;b&#62;</span><a class="edit" href="/account?tab=overview&#38;open=name&#38;return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22" aria-label="Change name" title="Change name"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></dd></div><div><dt>Username</dt><dd><span>@ann_1</span><a class="edit" href="/choose-username?return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22" aria-label="Change username" title="Change username"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></dd></div><div><dt>Email</dt><dd><span>ann@example.com</span><a class="edit" href="/account?tab=overview&#38;open=email&#38;return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22" aria-label="Change email" title="Change email"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></dd></div><div><dt>Member since</dt><dd>January 2027</dd></div><div><dt>Signs in with</dt><dd>Google, Email link</dd></div></dl>
 </section>
 <section class="games">
-<h3>Your games</h3>
+<h2>Your games</h2>
 <div class="card"><p class="line"><a href="/account?tab=bingo&#38;return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22">Bingo: not available just now</a></p></div>
 </section>
 <section class="zone danger-zone">
 <p><a class="btn danger" href="/account?tab=overview&#38;open=delete&#38;return=https%3A%2F%2Fcodeoni.com%2Fblog%2Fa%3Fb%3D%221%22">Delete my account</a></p>
 </section>
 </div>
+</main>
+<footer class="bottom"><nav aria-label="CodeOni"><a href="https://codeoni.com">by CodeOni</a><a href="https://codeoni.com/playground">Playground</a><a href="https://codeoni.com/projects/passport">About Passport</a></nav><a href="/privacy">Privacy</a></footer>
+</body></html>"
+`;
+
+exports[`renders the changeUsername page unchanged 1`] = `
+"200
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Change your username - CodeOni Passport</title>
+<link rel="icon" href="/favicon.ico" type="image/svg+xml">
+<style>…</style>
+</head><body>
+<header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
+<main class="panel">
+<h1>Change your username</h1>
+<p>Your username is @ann_1.</p>
+<form method="post" action="/choose-username">
+<label>Username<input name="handle" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" autocomplete="off" autofocus aria-describedby="handle-hint"></label>
+<input type="hidden" name="return" value="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">
+<p class="hint" id="handle-hint">Other players see this. 3 to 20 letters, digits or _. You can change it once every 30 days.</p>
+<div class="actions"><button type="submit">Save username</button><a class="btn ghost" href="/account?return=https%3A%2F%2Fbingo.codeoni.com%2Fplay%3Fa%3D1%26b%3D%222%22">Cancel</a></div>
+</form>
 </main>
 <footer class="bottom"><nav aria-label="CodeOni"><a href="https://codeoni.com">by CodeOni</a><a href="https://codeoni.com/playground">Playground</a><a href="https://codeoni.com/projects/passport">About Passport</a></nav><a href="/privacy">Privacy</a></footer>
 </body></html>"
@@ -731,12 +769,49 @@ exports[`renders the checkEmail page unchanged 1`] = `
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <title>Check your email - CodeOni Passport</title>
+<link rel="icon" href="/favicon.ico" type="image/svg+xml">
 <style>…</style>
 </head><body>
-<header class="top"><h1 class="word">code<span class="oni">oni</span> <span class="sub">passport</span></h1></header>
+<header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
 <main class="panel">
-<h2>Check your email</h2>
-<p>If that address can sign in, a link is on its way. It works once, within 15 minutes.</p>
+<h1>Check your email</h1>
+<p>We sent a link to <span class="address">a&#38;b@<wbr>example.com</span></p>
+<p>It works once, within 15 minutes. Not there? Check your junk folder.</p>
+<p>Open the link in the same browser you played in, so your games come with you.</p>
+<form method="post" action="/auth/email">
+<input type="hidden" name="email" value="a&#38;b@example.com">
+<input type="hidden" name="return" value="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">
+<input type="hidden" name="again" value="1">
+<div class="actions"><button class="ghost" type="submit">Send it again</button><a href="/sign-in?return=https%3A%2F%2Fbingo.codeoni.com%2Fplay%3Fa%3D1%26b%3D%222%22">Use a different address</a></div>
+</form>
+</main>
+<footer class="bottom"><nav aria-label="CodeOni"><a href="https://codeoni.com">by CodeOni</a><a href="https://codeoni.com/playground">Playground</a><a href="https://codeoni.com/projects/passport">About Passport</a></nav><a href="/privacy">Privacy</a></footer>
+</body></html>"
+`;
+
+exports[`renders the checkEmailAgain page unchanged 1`] = `
+"200
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Check your email - CodeOni Passport</title>
+<link rel="icon" href="/favicon.ico" type="image/svg+xml">
+<style>…</style>
+</head><body>
+<header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
+<main class="panel">
+<h1>Check your email</h1>
+<p class="notice" role="status">Sent again.</p>
+<p>We sent a link to <span class="address">a@<wbr>example.com</span></p>
+<p>It works once, within 15 minutes. Not there? Check your junk folder.</p>
+<p>Open the link in the same browser you played in, so your games come with you.</p>
+<form method="post" action="/auth/email">
+<input type="hidden" name="email" value="a@example.com">
+<input type="hidden" name="return" value="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">
+<input type="hidden" name="again" value="1">
+<div class="actions"><button class="ghost" type="submit">Send it again</button><a href="/sign-in?return=https%3A%2F%2Fbingo.codeoni.com%2Fplay%3Fa%3D1%26b%3D%222%22">Use a different address</a></div>
+</form>
 </main>
 <footer class="bottom"><nav aria-label="CodeOni"><a href="https://codeoni.com">by CodeOni</a><a href="https://codeoni.com/playground">Playground</a><a href="https://codeoni.com/projects/passport">About Passport</a></nav><a href="/privacy">Privacy</a></footer>
 </body></html>"
@@ -749,15 +824,16 @@ exports[`renders the chooseUsername page unchanged 1`] = `
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <title>Choose a username - CodeOni Passport</title>
+<link rel="icon" href="/favicon.ico" type="image/svg+xml">
 <style>…</style>
 </head><body>
-<header class="top"><h1 class="word">code<span class="oni">oni</span> <span class="sub">passport</span></h1></header>
+<header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
 <main class="panel">
-<h2>Choose a username</h2>
+<h1>Choose a username</h1>
 <form method="post" action="/choose-username">
 <label>Username<input name="handle" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" autocomplete="off" autofocus aria-describedby="handle-hint"></label>
 <input type="hidden" name="return" value="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">
-<p class="hint" id="handle-hint">3 to 20 letters, digits or _. You can change it once every 30 days.</p>
+<p class="hint" id="handle-hint">Other players see this. 3 to 20 letters, digits or _. You can change it once every 30 days.</p>
 <button type="submit">Save username</button>
 </form>
 </main>
@@ -767,20 +843,22 @@ exports[`renders the chooseUsername page unchanged 1`] = `
 
 exports[`renders the chooseUsernameProblem page unchanged 1`] = `
 "400
-{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com http://localhost:* http://127.0.0.1:* http://[::1]:*; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com http://localhost:* http://127.0.0.1:*; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
-<title>Choose a username - CodeOni Passport</title>
+<title>Error: Choose a username - CodeOni Passport</title>
+<link rel="icon" href="/favicon.ico" type="image/svg+xml">
 <style>…</style>
 </head><body>
-<header class="top"><h1 class="word">code<span class="oni">oni</span> <span class="sub">passport</span></h1></header>
+<header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
 <main class="panel">
-<h2>Choose a username</h2>
-<p class="problem" role="alert">Taken &#60;already&#62;</p><form method="post" action="/choose-username">
-<label>Username<input name="handle" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" autocomplete="off" autofocus aria-describedby="handle-hint"></label>
+<h1>Choose a username</h1>
+<form method="post" action="/choose-username">
+<label>Username<input name="handle" value="a&#34;&#60;b" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" autocomplete="off" autofocus aria-describedby="handle-hint handle-problem" aria-invalid="true"></label>
+<p class="problem" id="handle-problem" role="alert">Taken &#60;already&#62;</p>
 <input type="hidden" name="return" value="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">
-<p class="hint" id="handle-hint">3 to 20 letters, digits or _. You can change it once every 30 days.</p>
+<p class="hint" id="handle-hint">Other players see this. 3 to 20 letters, digits or _. You can change it once every 30 days.</p>
 <button type="submit">Save username</button>
 </form>
 </main>
@@ -795,16 +873,18 @@ exports[`renders the confirmEmail page unchanged 1`] = `
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <title>Sign in - CodeOni Passport</title>
+<link rel="icon" href="/favicon.ico" type="image/svg+xml">
 <style>…</style>
 </head><body>
-<header class="top"><h1 class="word">code<span class="oni">oni</span> <span class="sub">passport</span></h1></header>
+<header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
 <main class="panel">
-<h2>Sign in to CodeOni as a&#38;b@example.com?</h2>
+<h1>Sign in to CodeOni as <span class="address">a&#38;b@<wbr>example.com?</span></h1>
 <p class="hint">Only continue if this is your email address and you asked for this link.</p>
+<p class="hint">Played as a guest somewhere else? Open this link in that browser to bring those games.</p>
 <form method="post" action="/auth/email/confirm">
 <input type="hidden" name="token" value="tok&#60;1&#62;">
 <input type="hidden" name="return" value="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">
-<button type="submit">Sign in</button>
+<div class="actions"><button type="submit">Sign in</button><a class="btn ghost" href="/sign-in?return=https%3A%2F%2Fbingo.codeoni.com%2Fplay%3Fa%3D1%26b%3D%222%22">Cancel</a></div>
 </form>
 </main>
 <footer class="bottom"><nav aria-label="CodeOni"><a href="https://codeoni.com">by CodeOni</a><a href="https://codeoni.com/playground">Playground</a><a href="https://codeoni.com/projects/passport">About Passport</a></nav><a href="/privacy">Privacy</a></footer>
@@ -818,15 +898,16 @@ exports[`renders the confirmEmailChange page unchanged 1`] = `
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <title>Change email - CodeOni Passport</title>
+<link rel="icon" href="/favicon.ico" type="image/svg+xml">
 <style>…</style>
 </head><body>
-<header class="top"><h1 class="word">code<span class="oni">oni</span> <span class="sub">passport</span></h1></header>
+<header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
 <main class="panel">
-<h2>Change your email to a&#38;b@example.com?</h2>
+<h1>Change your email to <span class="address">a&#38;b@<wbr>example.com?</span></h1>
 <p class="hint">From then on, sign-in links go to this address only. Other browsers signed in to this account are signed out.</p>
 <form method="post" action="/account/email/confirm">
 <input type="hidden" name="token" value="tok&#60;1&#62;">
-<button type="submit">Change email</button>
+<div class="actions"><button type="submit">Change email</button><a class="btn ghost" href="/account?return=https%3A%2F%2Fbingo.codeoni.com%2Fplay%3Fa%3D1%26b%3D%222%22">Cancel</a></div>
 </form>
 </main>
 <footer class="bottom"><nav aria-label="CodeOni"><a href="https://codeoni.com">by CodeOni</a><a href="https://codeoni.com/playground">Playground</a><a href="https://codeoni.com/projects/passport">About Passport</a></nav><a href="/privacy">Privacy</a></footer>
@@ -835,22 +916,49 @@ exports[`renders the confirmEmailChange page unchanged 1`] = `
 
 exports[`renders the confirmEmailGuest page unchanged 1`] = `
 "200
-{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com http://localhost:* http://127.0.0.1:* http://[::1]:*; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com http://localhost:* http://127.0.0.1:*; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <title>Sign in - CodeOni Passport</title>
+<link rel="icon" href="/favicon.ico" type="image/svg+xml">
 <style>…</style>
 </head><body>
-<header class="top"><h1 class="word">code<span class="oni">oni</span> <span class="sub">passport</span></h1></header>
+<header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
 <main class="panel">
-<h2>Sign in to CodeOni as a@example.com?</h2>
+<h1>Sign in to CodeOni as <span class="address">a@<wbr>example.com?</span></h1>
 <p class="hint">Only continue if this is your email address and you asked for this link.</p>
 <p class="notice">The games you have played as a guest on this device will move to this account.</p>
 <form method="post" action="/auth/email/confirm">
 <input type="hidden" name="token" value="tok1">
 <input type="hidden" name="return" value="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">
-<button type="submit">Sign in</button>
+<div class="actions"><button type="submit">Sign in</button><a class="btn ghost" href="/sign-in?return=https%3A%2F%2Fbingo.codeoni.com%2Fplay%3Fa%3D1%26b%3D%222%22">Cancel</a></div>
+</form>
+</main>
+<footer class="bottom"><nav aria-label="CodeOni"><a href="https://codeoni.com">by CodeOni</a><a href="https://codeoni.com/playground">Playground</a><a href="https://codeoni.com/projects/passport">About Passport</a></nav><a href="/privacy">Privacy</a></footer>
+</body></html>"
+`;
+
+exports[`renders the confirmEmailSwitching page unchanged 1`] = `
+"200
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Sign in - CodeOni Passport</title>
+<link rel="icon" href="/favicon.ico" type="image/svg+xml">
+<style>…</style>
+</head><body>
+<header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
+<main class="panel">
+<h1>Sign in to CodeOni as <span class="address">a@<wbr>example.com?</span></h1>
+<p class="hint">Only continue if this is your email address and you asked for this link.</p>
+<p class="notice">You are signed in as Ann &#60;b&#62;. Continuing switches this browser to a@example.com.</p>
+<p class="hint">Played as a guest somewhere else? Open this link in that browser to bring those games.</p>
+<form method="post" action="/auth/email/confirm">
+<input type="hidden" name="token" value="tok1">
+<input type="hidden" name="return" value="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">
+<div class="actions"><button type="submit">Sign in</button><a class="btn ghost" href="/sign-in?return=https%3A%2F%2Fbingo.codeoni.com%2Fplay%3Fa%3D1%26b%3D%222%22">Cancel</a></div>
 </form>
 </main>
 <footer class="bottom"><nav aria-label="CodeOni"><a href="https://codeoni.com">by CodeOni</a><a href="https://codeoni.com/playground">Playground</a><a href="https://codeoni.com/projects/passport">About Passport</a></nav><a href="/privacy">Privacy</a></footer>
@@ -864,12 +972,14 @@ exports[`renders the deleted page unchanged 1`] = `
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <title>Your account is deleted - CodeOni Passport</title>
+<link rel="icon" href="/favicon.ico" type="image/svg+xml">
 <style>…</style>
 </head><body>
-<header class="top"><h1 class="word">code<span class="oni">oni</span> <span class="sub">passport</span></h1></header>
+<header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
 <main class="panel">
-<h2>Your account is deleted</h2>
-<p>Your account is deleted. Your games stay in other players&#39; histories as &#34;Deleted player&#34;, or &#34;Former guest&#34; for games you played as a guest. Your username is held for 90 days so nobody can pose as you.</p>
+<h1>Your account is deleted</h1>
+<p>Your games stay in other players' histories as "Deleted player", or "Former guest" for games you played as a guest. Your username is held for 90 days so nobody can pose as you.</p>
+<p><a class="btn" href="https://codeoni.com/playground">Go to the playground</a></p>
 </main>
 <footer class="bottom"><nav aria-label="CodeOni"><a href="https://codeoni.com">by CodeOni</a><a href="https://codeoni.com/playground">Playground</a><a href="https://codeoni.com/projects/passport">About Passport</a></nav><a href="/privacy">Privacy</a></footer>
 </body></html>"
@@ -882,12 +992,54 @@ exports[`renders the message page unchanged 1`] = `
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <title>A &#60;title&#62; - CodeOni Passport</title>
+<link rel="icon" href="/favicon.ico" type="image/svg+xml">
 <style>…</style>
 </head><body>
-<header class="top"><h1 class="word">code<span class="oni">oni</span> <span class="sub">passport</span></h1></header>
+<header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
 <main class="panel">
-<h2>A &#60;title&#62;</h2>
+<h1>A &#60;title&#62;</h1>
 <p>Some &#34;text&#34; &#38; more</p>
+</main>
+<footer class="bottom"><nav aria-label="CodeOni"><a href="https://codeoni.com">by CodeOni</a><a href="https://codeoni.com/playground">Playground</a><a href="https://codeoni.com/projects/passport">About Passport</a></nav><a href="/privacy">Privacy</a></footer>
+</body></html>"
+`;
+
+exports[`renders the messageWithAction page unchanged 1`] = `
+"200
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>A title - CodeOni Passport</title>
+<link rel="icon" href="/favicon.ico" type="image/svg+xml">
+<style>…</style>
+</head><body>
+<header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
+<main class="panel">
+<h1>A title</h1>
+<p>Text</p>
+<p><a class="btn" href="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">Go &#60;on&#62;</a></p>
+</main>
+<footer class="bottom"><nav aria-label="CodeOni"><a href="https://codeoni.com">by CodeOni</a><a href="https://codeoni.com/playground">Playground</a><a href="https://codeoni.com/projects/passport">About Passport</a></nav><a href="/privacy">Privacy</a></footer>
+</body></html>"
+`;
+
+exports[`renders the notFound page unchanged 1`] = `
+"404
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Page not found - CodeOni Passport</title>
+<link rel="icon" href="/favicon.ico" type="image/svg+xml">
+<style>…</style>
+</head><body>
+<header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
+<main class="panel">
+<h1>Page not found</h1>
+<p>There is nothing at this address.</p>
+<p><a class="btn" href="/account">Your account</a></p>
+<p><a class="btn ghost" href="https://codeoni.com/playground">Go to the playground</a></p>
 </main>
 <footer class="bottom"><nav aria-label="CodeOni"><a href="https://codeoni.com">by CodeOni</a><a href="https://codeoni.com/playground">Playground</a><a href="https://codeoni.com/projects/passport">About Passport</a></nav><a href="/privacy">Privacy</a></footer>
 </body></html>"
@@ -895,26 +1047,32 @@ exports[`renders the message page unchanged 1`] = `
 
 exports[`renders the privacy page unchanged 1`] = `
 "200
-{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com http://localhost:* http://127.0.0.1:* http://[::1]:*; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com http://localhost:* http://127.0.0.1:*; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <title>Privacy - CodeOni Passport</title>
+<link rel="icon" href="/favicon.ico" type="image/svg+xml">
 <style>…</style>
 </head><body class="reading">
-<header class="top"><h1 class="word">code<span class="oni">oni</span> <span class="sub">passport</span></h1></header>
+<header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
 <main class="panel">
-<h2>Privacy</h2>
+<h1>Privacy</h1>
+<h2>What we keep</h2>
 <p>We keep your email address (for accounts you sign in to), your username, your display name, and which browsers are signed in.</p>
 <p>We use no outside analytics.</p>
-<p>If you change your email address, we keep the old and the new address until the change is confirmed or its link runs out (15 minutes). After it is confirmed we keep them for 7 days so that it can be undone, and a daily check then removes them.</p>
+<h2>Your choices</h2>
+<p>With a signed-in account you can download your data, including your game records, or delete your account at any time from <a href="/account">your account page</a>. If the game records cannot be gathered at that moment, the download is not given at all, and you can try again in a minute.</p>
+<p>A guest cannot do either. A guest account is removed when it is not used, as described under "How long".</p>
+<p>Deleting your account also removes your name from those game records. The games stay, and your opponents see "Deleted player", or "Former guest" for games you played as a guest. This usually happens straight away. If a game cannot be reached, we keep trying every day. Your username is held for 90 days.</p>
+<p>The games keep one record linking your old account id to a new id that belongs to nobody, so that repeating the removal is safe. That id has no name or email address attached.</p>
+<h2>Games</h2>
 <p>Games keep a record of each game played with an account: when it was played, the type of game and its settings, how it ended, the numbers called, who called each and how long each turn took, both boards, the boards each player tried before settling, and the name you played under. Your stats are worked out from those records.</p>
 <p>Bingo also keeps a public, anonymous index of the boards it deals or accepts: the board's number, the day, and how it was made. It is not linked to any account, name or game. It counts boards from games against another person whether or not anyone in the game has an account. Boards from a game against the computer are made in your browser. They are added to Bingo's public, anonymous index only when that game is recorded, and are kept apart from the boards the server deals.</p>
 <p>A game that is abandoned before it ends is not recorded as a game. The player who stopped responding has it counted, for 30 days, as an abandoned game, and the count is shown on their Bingo numbers and, for a signed-in account, on their public profile.</p>
 <p>The profile and stats of a signed-in account can be seen by other players. A guest's stats can be seen only by that guest.</p>
-<p>You can download your data, including your game records, or delete your account at any time from <a href="/account">your account page</a>. If the game records cannot be gathered at that moment, the download is not given at all, and you can try again in a minute.</p>
-<p>Deleting your account also removes your name from those game records. The games stay, and your opponents see "Deleted player", or "Former guest" for games you played as a guest. This usually happens straight away. If a game cannot be reached, we keep trying every day. Your username is held for 90 days.</p>
-<p>The games keep one record linking your old account id to a new id that belongs to nobody, so that repeating the removal is safe. That id has no name or email address attached.</p>
+<h2>How long</h2>
+<p>If you change your email address, we keep the old and the new address until the change is confirmed or its link runs out (15 minutes). After it is confirmed we keep them for 7 days so that it can be undone, and a daily check then removes them.</p>
 <p>A guest account that has not been used for 3 months is removed, with its sessions. Its games stay, and your opponents see "Former guest". This check runs every day.</p>
 <p>To stop abuse we keep short-lived counts tied to a scrambled form of your network address or email address. They are removed within two days. Sign-in links are removed once they expire.</p>
 </main>
@@ -929,13 +1087,15 @@ exports[`renders the signIn page unchanged 1`] = `
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <title>Sign in - CodeOni Passport</title>
+<link rel="icon" href="/favicon.ico" type="image/svg+xml">
 <style>…</style>
 </head><body>
-<header class="top"><h1 class="word">code<span class="oni">oni</span> <span class="sub">passport</span></h1></header>
+<header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
 <main class="panel">
-<h2>Sign in</h2>
+<h1>Sign in</h1>
+<p>No password. We email you a link, and a new address makes a new account.</p>
 <form method="post" action="/auth/email">
-<label>Email<input name="email" type="email" required maxlength="254" autocomplete="email"></label>
+<label>Email<input name="email" type="email" required maxlength="254" autocomplete="email" autofocus></label>
 <input type="hidden" name="return" value="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">
 <button type="submit">Email me a sign-in link</button>
 </form>
@@ -951,14 +1111,16 @@ exports[`renders the signInFullNoHandle page unchanged 1`] = `
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <title>Sign in - CodeOni Passport</title>
+<link rel="icon" href="/favicon.ico" type="image/svg+xml">
 <style>…</style>
 </head><body>
-<header class="top"><h1 class="word">code<span class="oni">oni</span> <span class="sub">passport</span></h1></header>
+<header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
 <main class="panel">
-<h2>Sign in</h2>
+<h1>Sign in</h1>
+<p>No password. We email you a link, and a new address makes a new account.</p>
 <p class="notice">Signed in as Ann &#60;b&#62;. <a href="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">Go back</a></p>
 <p><a class="btn ghost" href="/auth/google?return=https%3A%2F%2Fbingo.codeoni.com%2Fplay%3Fa%3D1%26b%3D%222%22">Continue with Google</a></p>
-<hr>
+<p class="or">or</p>
 <form method="post" action="/auth/email">
 <label>Email<input name="email" type="email" required maxlength="254" autocomplete="email"></label>
 <input type="hidden" name="return" value="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">
@@ -971,21 +1133,24 @@ exports[`renders the signInFullNoHandle page unchanged 1`] = `
 
 exports[`renders the signInGoogleDevFull page unchanged 1`] = `
 "429
-{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com http://localhost:* http://127.0.0.1:* http://[::1]:*; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com http://localhost:* http://127.0.0.1:*; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
-<title>Sign in - CodeOni Passport</title>
+<title>Error: Sign in - CodeOni Passport</title>
+<link rel="icon" href="/favicon.ico" type="image/svg+xml">
 <style>…</style>
 </head><body>
-<header class="top"><h1 class="word">code<span class="oni">oni</span> <span class="sub">passport</span></h1></header>
+<header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
 <main class="panel">
-<h2>Sign in</h2>
-<p class="problem" role="alert">Oops &#60;x&#62;</p><p class="notice">Signed in as @ann_1. <a href="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">Go back</a></p>
+<h1>Sign in</h1>
+<p>No password. We email you a link, and a new address makes a new account.</p>
+<p class="notice">Signed in as @ann_1. <a href="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">Go back</a></p>
 <p><a class="btn ghost" href="/auth/google?return=https%3A%2F%2Fbingo.codeoni.com%2Fplay%3Fa%3D1%26b%3D%222%22">Continue with Google</a></p>
-<hr>
+<p class="or">or</p>
 <form method="post" action="/auth/email">
-<label>Email<input name="email" type="email" required maxlength="254" autocomplete="email"></label>
+<label>Email<input name="email" type="email" value="a&#34;&#60;x" required maxlength="254" autocomplete="email" autofocus aria-describedby="email-problem"></label>
+<p class="problem" id="email-problem" role="alert">Oops &#60;x&#62;</p>
 <input type="hidden" name="return" value="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">
 <button type="submit">Email me a sign-in link</button>
 </form>
@@ -1006,11 +1171,40 @@ exports[`renders the signInGuest page unchanged 1`] = `
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <title>Sign in - CodeOni Passport</title>
+<link rel="icon" href="/favicon.ico" type="image/svg+xml">
 <style>…</style>
 </head><body>
-<header class="top"><h1 class="word">code<span class="oni">oni</span> <span class="sub">passport</span></h1></header>
+<header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
 <main class="panel">
-<h2>Sign in</h2>
+<h1>Sign in</h1>
+<p>Sign in to keep the games you have played as a guest.</p>
+<form method="post" action="/auth/email">
+<label>Email<input name="email" type="email" required maxlength="254" autocomplete="email" autofocus></label>
+<input type="hidden" name="return" value="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">
+<button type="submit">Email me a sign-in link</button>
+</form>
+</main>
+<footer class="bottom"><nav aria-label="CodeOni"><a href="https://codeoni.com">by CodeOni</a><a href="https://codeoni.com/playground">Playground</a><a href="https://codeoni.com/projects/passport">About Passport</a></nav><a href="/privacy">Privacy</a></footer>
+</body></html>"
+`;
+
+exports[`renders the signInNotice page unchanged 1`] = `
+"200
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Sign in - CodeOni Passport</title>
+<link rel="icon" href="/favicon.ico" type="image/svg+xml">
+<style>…</style>
+</head><body>
+<header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
+<main class="panel">
+<h1>Sign in</h1>
+<p>No password. We email you a link, and a new address makes a new account.</p>
+<p class="notice" role="status">Google sign-in was cancelled.</p>
+<p><a class="btn ghost" href="/auth/google?return=https%3A%2F%2Fbingo.codeoni.com%2Fplay%3Fa%3D1%26b%3D%222%22">Continue with Google</a></p>
+<p class="or">or</p>
 <form method="post" action="/auth/email">
 <label>Email<input name="email" type="email" required maxlength="254" autocomplete="email"></label>
 <input type="hidden" name="return" value="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">
@@ -1028,15 +1222,40 @@ exports[`renders the signOut page unchanged 1`] = `
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <title>Sign out - CodeOni Passport</title>
+<link rel="icon" href="/favicon.ico" type="image/svg+xml">
 <style>…</style>
 </head><body>
-<header class="top"><h1 class="word">code<span class="oni">oni</span> <span class="sub">passport</span></h1></header>
+<header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
 <main class="panel">
-<h2>Sign out</h2>
+<h1>Sign out</h1>
 <p>Sign out of CodeOni on this browser?</p>
 <form method="post" action="/sign-out">
 <input type="hidden" name="return" value="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">
-<button type="submit">Sign out</button>
+<div class="actions"><button type="submit">Sign out</button><a class="btn ghost" href="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">Cancel</a></div>
+</form>
+</main>
+<footer class="bottom"><nav aria-label="CodeOni"><a href="https://codeoni.com">by CodeOni</a><a href="https://codeoni.com/playground">Playground</a><a href="https://codeoni.com/projects/passport">About Passport</a></nav><a href="/privacy">Privacy</a></footer>
+</body></html>"
+`;
+
+exports[`renders the signOutGuest page unchanged 1`] = `
+"200
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Sign out - CodeOni Passport</title>
+<link rel="icon" href="/favicon.ico" type="image/svg+xml">
+<style>…</style>
+</head><body>
+<header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
+<main class="panel">
+<h1>Sign out</h1>
+<p>You are a guest. If you sign out, you cannot get these games back.</p>
+<p><a class="btn" href="/sign-in?return=https%3A%2F%2Fbingo.codeoni.com%2Fplay%3Fa%3D1%26b%3D%222%22">Sign in to keep them</a></p>
+<form method="post" action="/sign-out">
+<input type="hidden" name="return" value="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">
+<div class="actions"><button class="danger" type="submit">Sign out and lose them</button><a class="btn ghost" href="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">Cancel</a></div>
 </form>
 </main>
 <footer class="bottom"><nav aria-label="CodeOni"><a href="https://codeoni.com">by CodeOni</a><a href="https://codeoni.com/playground">Playground</a><a href="https://codeoni.com/projects/passport">About Passport</a></nav><a href="/privacy">Privacy</a></footer>
@@ -1050,16 +1269,38 @@ exports[`renders the undoEmailChange page unchanged 1`] = `
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <title>Undo the email change - CodeOni Passport</title>
+<link rel="icon" href="/favicon.ico" type="image/svg+xml">
 <style>…</style>
 </head><body>
-<header class="top"><h1 class="word">code<span class="oni">oni</span> <span class="sub">passport</span></h1></header>
+<header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
 <main class="panel">
-<h2>Undo the email change?</h2>
+<h1>Undo the email change?</h1>
 <p>This puts the account's email back to a&#38;b@example.com and signs out every browser.</p>
 <form method="post" action="/account/email/undo">
 <input type="hidden" name="token" value="tok&#60;1&#62;">
 <button type="submit">Undo the change</button>
 </form>
+</main>
+<footer class="bottom"><nav aria-label="CodeOni"><a href="https://codeoni.com">by CodeOni</a><a href="https://codeoni.com/playground">Playground</a><a href="https://codeoni.com/projects/passport">About Passport</a></nav><a href="/privacy">Privacy</a></footer>
+</body></html>"
+`;
+
+exports[`renders the usernameLocked page unchanged 1`] = `
+"200
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Change your username - CodeOni Passport</title>
+<link rel="icon" href="/favicon.ico" type="image/svg+xml">
+<style>…</style>
+</head><body>
+<header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
+<main class="panel">
+<h1>Change your username</h1>
+<p>Your username is @ann_1.</p>
+<p>You can change it again on 31 January 2027.</p>
+<p><a class="btn" href="/account?return=https%3A%2F%2Fbingo.codeoni.com%2Fplay%3Fa%3D1%26b%3D%222%22">Back to your account</a></p>
 </main>
 <footer class="bottom"><nav aria-label="CodeOni"><a href="https://codeoni.com">by CodeOni</a><a href="https://codeoni.com/playground">Playground</a><a href="https://codeoni.com/projects/passport">About Passport</a></nav><a href="/privacy">Privacy</a></footer>
 </body></html>"

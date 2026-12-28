@@ -130,14 +130,20 @@ it('only compares a state made of 64 lowercase hex characters', async () => {
   expect((await back(`code=c1`, cookie)).status).toBe(400);
 });
 
-it('answers Cancel at Google and a missing code with the try-again page', async () => {
+it('answers Cancel at Google with the sign-in page, and a missing code with the try-again page', async () => {
   const s = await start();
   const cancelled = await back(`error=access_denied&state=${s.state}`, s.cookie, (() => {
     throw new Error('no call');
   }) as never);
-  expect(cancelled.status).toBe(400);
-  expect(await cancelled.text()).toContain('Please try again.');
+  expect(cancelled.status).toBe(200);
+  const html = await cancelled.text();
+  expect(html).toContain('Google sign-in was cancelled.');
+  expect(html).toContain(`name="return" value="${RETURN}"`);
   clearsOauth(cancelled);
+  const forged = await start();
+  const wrong = await back(`error=access_denied&state=${'0'.repeat(64)}`, forged.cookie);
+  expect(wrong.status).toBe(400);
+  expect(await wrong.text()).not.toContain('was cancelled');
   const none = await start();
   const missing = await back(`state=${none.state}`, none.cookie);
   expect(missing.status).toBe(400);

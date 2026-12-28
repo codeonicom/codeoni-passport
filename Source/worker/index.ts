@@ -5,9 +5,10 @@ import { emailRoute } from './email-route';
 import type { MailMessage } from './email';
 import { sendWithCloudflare } from './email';
 import type { Env } from './env';
+import { favicon } from './favicon';
 import { googleRoute } from './google-route';
-import { cookieName, isDevMode, plain, readCookie, setCookie } from './http';
-import { messagePage } from './pages';
+import { cookieName, isDevMode, isPageRequest, plain, readCookie, setCookie } from './http';
+import { TO_ACCOUNT, messagePage, notFoundPage } from './pages';
 import { ticketRoute } from './ticket-route';
 import { usernameRoute } from './username-route';
 
@@ -57,14 +58,17 @@ const ROUTES: Record<string, Route> = {
   'GET /sign-out': accountRoute,
   'POST /sign-out': accountRoute,
   'GET /privacy': accountRoute,
+  'GET /favicon.ico': async () => favicon(),
 };
 
 // A slid session gets its cookie re-sent so the browser's copy lasts as long as the row. A response that
-// already sets a cookie (sign-in, sign-out, deleting the account) is left as it is.
-function withSlidCookie(request: Request, response: Response, maxAge: number): Response {
+// already sets the session cookie (sign-in, sign-out, deleting the account) is left as it is.
+export function withSlidCookie(request: Request, response: Response, maxAge: number): Response {
   const url = new URL(request.url);
-  const token = readCookie(request, cookieName(url, 'session'));
-  if (!token || response.headers.has('Set-Cookie')) return response;
+  const name = cookieName(url, 'session');
+  const token = readCookie(request, name);
+  const setsSession = response.headers.getSetCookie().some((c) => c.split('=')[0] === name);
+  if (!token || setsSession) return response;
   const out = new Response(response.body, response);
   out.headers.append('Set-Cookie', setCookie(url, 'session', token, maxAge));
   return out;
@@ -73,9 +77,12 @@ function withSlidCookie(request: Request, response: Response, maxAge: number): R
 export function makeHandler(deps: Deps): ExportedHandler<Env> {
   return {
     async fetch(request, env, ctx) {
-      const path = new URL(request.url).pathname;
+      const { pathname: path, search } = new URL(request.url);
       const route = ROUTES[`${request.method} ${path}`];
-      if (!route) return plain('Not found.', 404);
+      if (!route)
+        return isPageRequest(request)
+          ? notFoundPage(isDevMode(env, new URL(request.url)))
+          : plain('Not found.', 404);
       try {
         let slidTo: number | null = null;
         const response = await route(request, env, {
@@ -97,9 +104,11 @@ export function makeHandler(deps: Deps): ExportedHandler<Env> {
           );
         return messagePage(
           'Something went wrong',
-          'Something went wrong. Please try again.',
+          'Try again in a moment.',
           isDevMode(env, new URL(request.url)),
-          500
+          500,
+          // Only a page that was opened can be opened again; a sent form cannot be replayed by a link.
+          request.method === 'GET' ? { href: path + search, label: 'Try again' } : TO_ACCOUNT
         );
       }
     },

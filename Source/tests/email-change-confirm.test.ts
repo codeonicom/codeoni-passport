@@ -50,14 +50,16 @@ it('shows the confirm page only to the session of the account that asked', async
     for (const response of [await confirmPage(token, cookie), await confirm(token, cookie)]) {
       expect(response.status).toBe(403);
       expect(await response.text()).toContain(
-        'Sign in to the account that asked for this change, then open the link again.'
+        'Sign in to the account that asked for this change, then open the link in the email again. It still works until 15 minutes after the change was asked for.'
       );
     }
   }
   const page = await confirmPage(token, who.cookie);
   expect(page.status).toBe(200);
   const html = await page.text();
-  expect(html).toContain(`Change your email to ${who.next}?`);
+  expect(html).toContain(
+    `Change your email to <span class="address">${who.next.replace('@', '@<wbr>')}?</span>`
+  );
   expect(html).toContain(`<input type="hidden" name="token" value="${token}">`);
   expect(await identities(who.id)).toEqual([
     { provider: 'email', subject: who.email, email: who.email },

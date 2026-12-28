@@ -6,17 +6,22 @@ import { arrive } from '../worker/account-arrival';
 import { type AccountView, accountPage } from '../worker/account-page';
 import type { BingoStats, StatsLine } from '../worker/account-stats';
 import {
+  chooseUsernamePage,
+  deletedPage,
+  guestSignOutPage,
+  messagePage,
+  notFoundPage,
+  signOutPage,
+  usernameLockedPage,
+} from '../worker/pages';
+import { privacyPage } from '../worker/privacy-page';
+import {
   checkEmailPage,
   confirmEmailChangePage,
-  chooseUsernamePage,
   confirmEmailPage,
-  deletedPage,
-  messagePage,
-  privacyPage,
   signInPage,
-  signOutPage,
   undoEmailChangePage,
-} from '../worker/pages';
+} from '../worker/sign-in-pages';
 
 const base: AccountRow = {
   id: 'id-1',
@@ -85,8 +90,20 @@ async function render(response: Response): Promise<string> {
 
 const pages: Record<string, () => Response> = {
   message: () => messagePage('A <title>', 'Some "text" & more', false, 418),
-  chooseUsername: () => chooseUsernamePage(back, false),
-  chooseUsernameProblem: () => chooseUsernamePage(back, true, 'Taken <already>'),
+  messageWithAction: () =>
+    messagePage('A title', 'Text', false, 200, { href: back, label: 'Go <on>' }),
+  notFound: () => notFoundPage(false),
+  chooseUsername: () => chooseUsernamePage({ returnTo: back, dev: false, current: null }),
+  chooseUsernameProblem: () =>
+    chooseUsernamePage({
+      returnTo: back,
+      dev: true,
+      current: null,
+      problem: 'Taken <already>',
+      typed: 'a"<b',
+    }),
+  changeUsername: () => chooseUsernamePage({ returnTo: back, dev: false, current: 'ann_1' }),
+  usernameLocked: () => usernameLockedPage('ann_1', 1_801_353_600_000, back, false),
   signIn: () => signInPage({ returnTo: back, dev: false, googleEnabled: false, current: null }),
   signInGoogleDevFull: () =>
     signInPage({
@@ -96,14 +113,51 @@ const pages: Record<string, () => Response> = {
       current: base,
       problem: 'Oops <x>',
       status: 429,
+      typed: 'a"<x',
     }),
   signInFullNoHandle: () =>
     signInPage({ returnTo: back, dev: false, googleEnabled: true, current: noHandle }),
   signInGuest: () =>
     signInPage({ returnTo: back, dev: false, googleEnabled: false, current: guest }),
-  checkEmail: () => checkEmailPage(false),
-  confirmEmail: () => confirmEmailPage('tok<1>', back, 'a&b@example.com', false, false),
-  confirmEmailGuest: () => confirmEmailPage('tok1', back, 'a@example.com', true, true),
+  signInNotice: () =>
+    signInPage({
+      returnTo: back,
+      dev: false,
+      googleEnabled: true,
+      current: null,
+      notice: 'Google sign-in was cancelled.',
+    }),
+  checkEmail: () =>
+    checkEmailPage({ email: 'a&b@example.com', returnTo: back, dev: false, again: false }),
+  checkEmailAgain: () =>
+    checkEmailPage({ email: 'a@example.com', returnTo: back, dev: false, again: true }),
+  confirmEmail: () =>
+    confirmEmailPage({
+      token: 'tok<1>',
+      returnTo: back,
+      email: 'a&b@example.com',
+      guest: false,
+      signedInAs: null,
+      dev: false,
+    }),
+  confirmEmailGuest: () =>
+    confirmEmailPage({
+      token: 'tok1',
+      returnTo: back,
+      email: 'a@example.com',
+      guest: true,
+      signedInAs: null,
+      dev: true,
+    }),
+  confirmEmailSwitching: () =>
+    confirmEmailPage({
+      token: 'tok1',
+      returnTo: back,
+      email: 'a@example.com',
+      guest: false,
+      signedInAs: 'Ann <b>',
+      dev: false,
+    }),
   accountGuest: account('/account', null, { account: guest, providers: [], emails: [] }),
   accountGuestProblem: account(back, null, {
     account: guest,
@@ -131,7 +185,7 @@ const pages: Record<string, () => Response> = {
   }),
   accountEmailSaved: account(site, null, { saved: 'email' }),
   accountGoogleOnly: account(site, null, { providers: ['google'] }),
-  confirmEmailChange: () => confirmEmailChangePage('tok<1>', 'a&b@example.com', false),
+  confirmEmailChange: () => confirmEmailChangePage('tok<1>', 'a&b@example.com', back, false),
   undoEmailChange: () => undoEmailChangePage('tok<1>', 'a&b@example.com', false),
   accountFromBingo: account(back, null),
   accountFromBingoGuest: account(back, null, { account: guest, providers: [], emails: [] }),
@@ -144,6 +198,7 @@ const pages: Record<string, () => Response> = {
   accountOverviewUnavailable: account(site, null, { stats: null }),
   accountMergeWaiting: account(back, null, { mergeWaiting: true }),
   signOut: () => signOutPage(back, false),
+  signOutGuest: () => guestSignOutPage(back, false),
   deleted: () => deletedPage(false),
   privacy: () => privacyPage(true),
 };

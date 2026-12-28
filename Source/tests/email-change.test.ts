@@ -175,7 +175,8 @@ it.each([
   await env.DB.prepare('DELETE FROM limits WHERE key = ?').bind(name).run();
   expect(response.status).toBe(429);
   const html = await response.text();
-  expect(html).toContain('Too many email changes. Try again later.');
+  const when = limit.window === DAY ? 'tomorrow' : 'in about an hour';
+  expect(html).toContain(`Too many email changes. Try again ${when}.`);
   expect(html).toContain(FORM);
   expect(await count('email_changes', who.id)).toBe(0);
 });
@@ -205,24 +206,30 @@ it('keeps no row and says so when the mail cannot be sent', async () => {
   expect(await count('email_changes', who.id)).toBe(0);
   expect(error).toHaveBeenCalledWith('email confirm email failed:', 'TypeError');
 });
-it('writes the two mails exactly', () => {
+it('writes the two mails exactly, escaping every address', () => {
   const link = 'https://x.test/?a=1&b=2';
   const href = 'href="https://x.test/?a=1&#38;b=2"';
+  // The confirm mail goes to an address someone typed, so it does not repeat it.
   const lead =
-    'Press the link to make this the email address of your CodeOni account. It works once, within 15 minutes.';
-  expect(emailConfirmMessage('n@example.com', link)).toEqual<MailMessage>({
-    to: 'n@example.com',
+    'Press the link to confirm this address as the email address of your CodeOni account. It works once, within 15 minutes.';
+  const where = 'Open it in the browser where you asked for this change.';
+  const ignore = 'If you did not ask for this, you can ignore this email.';
+  expect(emailConfirmMessage('n<i>@example.com', link)).toEqual<MailMessage>({
+    to: 'n<i>@example.com',
     subject: 'Confirm your new CodeOni email address',
-    text: `${lead}\n\n${link}\n\nIf you did not ask for this, you can ignore this email.`,
-    html: `<p>${lead}</p><p><a ${href}>Confirm this address</a></p><p>If you did not ask for this, you can ignore this email.</p>`,
+    text: `${lead}\n\n${where}\n\n${link}\n\n${ignore}`,
+    html: `<p>${lead}</p><p>${where}</p><p><a ${href}>Confirm this address</a></p><p>${ignore}</p>`,
   });
-  const notice = (to: string) =>
-    `The email address of your CodeOni account was changed to ${to}. If you did this, you need do nothing. If you did not, press the link within 7 days to put it back and sign out every browser.`;
+  const changed = (to: string) =>
+    `The email address of your CodeOni account was changed from o@example.com to ${to}.`;
+  const fine = 'If this was you, there is nothing to do.';
+  const undo =
+    'Was this not you? Undo the change within 7 days to put o@example.com back and sign out every browser.';
   expect(emailChangedMessage('o@example.com', 'a<b>@example.com', link)).toEqual<MailMessage>({
     to: 'o@example.com',
     subject: 'Your CodeOni email address was changed',
-    text: `${notice('a<b>@example.com')}\n\n${link}`,
-    html: `<p>${notice('a&#60;b&#62;@example.com')}</p><p><a ${href}>Undo the change</a></p>`,
+    text: `${changed('a<b>@example.com')}\n\n${fine}\n\n${undo}\n\n${link}`,
+    html: `<p>${changed('a&#60;b&#62;@example.com')}</p><p>${fine}</p><p>${undo}</p><p><a ${href}>Undo the change</a></p>`,
   });
 });
 it('prints both links instead of sending them in development', async () => {

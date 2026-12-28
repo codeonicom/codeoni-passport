@@ -68,6 +68,13 @@ export function checkHandle(input: unknown): { handle: string } | { problem: str
   return { handle };
 }
 
+// When the username may be changed again; null when it may be changed now.
+export function handleLockedUntil(account: AccountRow, now: number): number | null {
+  if (account.handle_changed === null) return null;
+  const until = account.handle_changed + HANDLE_CHANGE_DAYS * DAY;
+  return now < until ? until : null;
+}
+
 // Returns null on success, otherwise the sentence to show the player.
 export async function setHandle(
   db: D1Database,

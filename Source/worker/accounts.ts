@@ -20,14 +20,16 @@ export const NAME_MAX_LENGTH = 200;
 // and format and separator characters that can reorder or hide text (right-to-left marks, zero-width spaces,
 // line separators). The zero-width joiner stays: emoji sequences such as a family need it.
 // Then cut by code point, not UTF-16 unit, so an emoji is never split into a broken half.
-export function cleanDisplayName(input: unknown): string {
+export function visibleName(input: unknown): string {
   const text =
     typeof input === 'string'
       ? input.replace(/(?!\u200D)[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, '').trim()
       : '';
-  const name = [...text].slice(0, NAME_MAX_LENGTH).join('').trim();
-  return name || 'Player';
+  return [...text].slice(0, NAME_MAX_LENGTH).join('').trim();
 }
+
+// The name to store: what is left of the input, or "Player" when nothing is.
+export const cleanDisplayName = (input: unknown): string => visibleName(input) || 'Player';
 
 // A guest is a real row from the start, so its history and stats can follow it if it later signs in.
 export async function createGuest(db: D1Database, name: unknown, now: number): Promise<AccountRow> {

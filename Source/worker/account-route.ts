@@ -1,23 +1,33 @@
 // The account page and what hangs off it: rename, sign out, download, delete, and the privacy page.
 import type { OpenForm } from './account-page';
 import { accountView } from './account-view';
-import { deleteAccount, exportAccount, setDisplayName } from './accounts';
+import { deleteAccount, exportAccount, setDisplayName, visibleName } from './accounts';
 import type { Env } from './env';
 import {
   clearCookie,
   cookieName,
   formPostAllowed,
   isDevMode,
+  isPageRequest,
   plain,
   readCookie,
   readForm,
 } from './http';
 import type { RouteDeps } from './index';
 import { deliverNotices } from './notices';
-import { deletedPage, messagePage, privacyPage, signOutPage } from './pages';
+import {
+  TO_ACCOUNT,
+  accountHref,
+  deletedPage,
+  guestSignOutPage,
+  messagePage,
+  savedHref,
+  signInHref,
+  signOutPage,
+} from './pages';
+import { privacyPage } from './privacy-page';
 import { endSession, findSession } from './sessions';
 
-const FALLBACK = '/account';
 const EXPORT_TIMEOUT = 8000;
 
 // The games live in Bingo. A download must be whole or not given, so any failure, absence or delay is a refusal.
@@ -67,7 +77,49 @@ const see = (location: string, cookie?: string) =>
   });
 
 const deleteRefused = (dev: boolean) =>
-  messagePage('Sign in first', 'Only a signed-in account can be deleted.', dev, 403);
+  messagePage('Sign in first', 'Only a signed-in account can be deleted.', dev, 403, {
+    href: '/sign-in',
+    label: 'Sign in',
+  });
+
+// The whole of one account's data as a file, or a page saying why not yet.
+async function download(env: Env, id: string, deps: RouteDeps, returnTo: string, dev: boolean) {
+  const games = await gamesOf(env, id, deps.exportTimeout ?? EXPORT_TIMEOUT);
+  if (!games)
+    return messagePage(
+      'Try again in a minute',
+      'We could not gather your games just now, so the download would be incomplete. Please try again in a minute.',
+      dev,
+      503,
+      { href: accountHref(returnTo), label: TO_ACCOUNT.label }
+    );
+  const data = { ...(await exportAccount(env.DB, id, deps.now())), games };
+  return new Response(JSON.stringify(data, null, 2), {
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Content-Disposition': 'attachment; filename="codeoni-account.json"',
+      'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff',
+    },
+  });
+}
+
+const nameRefused = (dev: boolean) =>
+  messagePage('Not allowed', 'This account cannot change its name.', dev, 403, TO_ACCOUNT);
+
+// The page before signing out. A guest is told what goes with it.
+async function askToSignOut(
+  env: Env,
+  deps: RouteDeps,
+  token: string | null,
+  returnTo: string,
+  dev: boolean
+) {
+  const current = await findSession(env.DB, token, deps.now(), deps.onSlide);
+  return current?.account.kind === 'guest'
+    ? guestSignOutPage(returnTo, dev)
+    : signOutPage(returnTo, dev);
+}
 
 export async function accountRoute(request: Request, env: Env, deps: RouteDeps): Promise<Response> {
   const url = new URL(request.url);
@@ -80,24 +132,26 @@ export async function accountRoute(request: Request, env: Env, deps: RouteDeps):
   if (path === '/privacy') return privacyPage(dev);
 
   const form = await readForm(request, url, dev);
-  if (!form) return messagePage('Bad request', 'That form could not be read.', dev, 400);
+  if (!form)
+    return messagePage('Bad request', 'That form could not be read.', dev, 400, TO_ACCOUNT);
   const { fields, returnTo } = form;
   const token = readCookie(request, cookieName(url, 'session'));
   const leave = () => see(returnTo, clearCookie(url, 'session'));
 
   // Signing out needs no account: it only ends whatever session this browser holds.
   if (path === '/sign-out') {
-    if (!post) return signOutPage(returnTo, dev);
+    if (!post) return askToSignOut(env, deps, token, returnTo, dev);
     await endSession(env.DB, token);
     return leave();
   }
 
   const session = await findSession(env.DB, token, deps.now(), deps.onSlide);
   const account = session?.account;
-  // The download is a file, not a page: nobody signed in gets a refusal, not a redirect to a form.
-  if (!account && path === '/account/data') return plain('Forbidden.', 403);
+  // The download is a file, not a page: a browser with nobody signed in is sent to sign in, anything else is refused.
+  if (!account && path === '/account/data')
+    return isPageRequest(request) ? see(signInHref(returnTo)) : plain('Forbidden.', 403);
   if (!account && path === '/account/delete') return deleteRefused(dev);
-  if (!account) return see(`/sign-in?return=${encodeURIComponent(returnTo)}`);
+  if (!account) return see(signInHref(returnTo));
   // A form is shown only when its link was followed, or when it is the one a problem is about.
   const asked = url.searchParams.get('open');
   const askedFor: OpenForm | undefined =
@@ -113,7 +167,7 @@ export async function accountRoute(request: Request, env: Env, deps: RouteDeps):
       dev,
       problem,
       open,
-      saved: done === 'name' || done === 'email' ? done : undefined,
+      saved: done === 'name' || done === 'email' || done === 'username' ? done : undefined,
     });
   // Banned accounts keep their own page, their data and the right to leave; they just cannot change what others see.
   const full = account.kind === 'full';
@@ -121,39 +175,18 @@ export async function accountRoute(request: Request, env: Env, deps: RouteDeps):
   if (path === '/account') return view();
 
   if (path === '/account/name') {
-    if (!full || account.status !== 'active')
-      return messagePage('Not allowed', 'This account cannot change its name.', dev, 403);
-    await setDisplayName(env.DB, account.id, fields!.get('name'));
+    if (!full || account.status !== 'active') return nameRefused(dev);
+    const name = fields!.get('name');
+    if (!visibleName(name)) return view('Type a name.', 'name');
+    await setDisplayName(env.DB, account.id, name);
     // The name form is on the overview, so that is where the person lands, whichever tab they came from. `saved`
     // has the page say so.
-    return see(
-      returnTo !== FALLBACK
-        ? `/account?tab=overview&saved=name&return=${encodeURIComponent(returnTo)}`
-        : '/account?tab=overview&saved=name'
-    );
+    return see(savedHref('name', returnTo));
   }
 
   if (!full) return path === '/account/delete' ? deleteRefused(dev) : plain('Forbidden.', 403);
 
-  if (path === '/account/data') {
-    const games = await gamesOf(env, account.id, deps.exportTimeout ?? EXPORT_TIMEOUT);
-    if (!games)
-      return messagePage(
-        'Try again in a minute',
-        'We could not gather your games just now, so the download would be incomplete. Please try again in a minute.',
-        dev,
-        503
-      );
-    const data = { ...(await exportAccount(env.DB, account.id, deps.now())), games };
-    return new Response(JSON.stringify(data, null, 2), {
-      headers: {
-        'Content-Type': 'application/json; charset=utf-8',
-        'Content-Disposition': 'attachment; filename="codeoni-account.json"',
-        'Cache-Control': 'no-store',
-        'X-Content-Type-Options': 'nosniff',
-      },
-    });
-  }
+  if (path === '/account/data') return download(env, account.id, deps, returnTo, dev);
 
   if (path !== '/account/delete') return plain('Not found.', 404);
   if ((fields!.get('confirm') ?? '').trim().toLowerCase() !== 'delete')

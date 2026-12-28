@@ -89,7 +89,9 @@ it('answers the same whether or not an account exists for the address', async ()
   const known = await ask('known@example.com', '10.0.3.1');
   const unknown = await ask('unknown@example.com', '10.0.3.2');
   expect(known.status).toBe(unknown.status);
-  expect(await known.text()).toBe(await unknown.text());
+  const anon = async (r: Response, name: string) =>
+    (await r.text()).replaceAll(`${name}@<wbr>`, '@<wbr>').replaceAll(`${name}@`, '@');
+  expect(await anon(known, 'known')).toBe(await anon(unknown, 'unknown'));
 });
 it('refuses a link older than 15 minutes', async () => {
   const token = await createLoginToken(env.DB, 'old@example.com', T);
@@ -127,13 +129,15 @@ it('hands Cloudflare the sender, the recipient and both bodies, and refuses with
   expect(seen).toEqual([{ from: { email: env.MAIL_FROM, name: 'CodeOni' }, ...message }]);
   await expect(sendWithCloudflare({ ...env, EMAIL: undefined }, message)).rejects.toThrow();
 });
-it('writes the email text and html exactly', () => {
-  const m = magicLinkMessage('a@example.com', 'https://x.test/?a=1&b=2');
-  expect(m.text).toBe(
-    'Press the link to sign in to CodeOni. It works once, within 15 minutes.\n\nhttps://x.test/?a=1&b=2\n\nIf you did not ask for this, you can ignore this email.'
-  );
+it('writes the sign-in email text and html exactly, without the address', () => {
+  const m = magicLinkMessage('a<b>@example.com', 'https://x.test/?a=1&b=2');
+  // The typed address is never repeated: a link can be asked for any address, with any words before the "@".
+  const lead = 'Press the link to sign in to CodeOni. It works once, within 15 minutes.';
+  const where = 'Open the link in the same browser you played in, so your games come with you.';
+  const ignore = 'If you did not ask for this, you can ignore this email.';
+  expect(m.text).toBe(`${lead}\n\n${where}\n\nhttps://x.test/?a=1&b=2\n\n${ignore}`);
   expect(m.html).toBe(
-    '<p>Press the link to sign in to CodeOni. It works once, within 15 minutes.</p><p><a href="https://x.test/?a=1&#38;b=2">Sign in to CodeOni</a></p><p>If you did not ask for this, you can ignore this email.</p>'
+    `<p>${lead}</p><p>${where}</p><p><a href="https://x.test/?a=1&#38;b=2">Sign in to CodeOni</a></p><p>${ignore}</p>`
   );
 });
 it('prints the link instead of sending in development mode', async () => {
@@ -236,11 +240,13 @@ it('shows whose email a link is for and leaves the token usable', async () => {
   const response = await confirmGet(token);
   expect(response.status).toBe(200);
   const html = await response.text();
-  expect(html).toContain('Sign in to CodeOni as whose@example.com?');
+  expect(html).toContain(
+    'Sign in to CodeOni as <span class="address">whose@<wbr>example.com?</span>'
+  );
   expect(html).toContain(
     'Only continue if this is your email address and you asked for this link.'
   );
-  expect(html).not.toContain('guest');
+  expect(html).not.toContain('will move');
   expect(await peekLoginToken(env.DB, token, T)).toBe('whose@example.com');
   expect(await useLoginToken(env.DB, token, T)).toBe('whose@example.com');
 });

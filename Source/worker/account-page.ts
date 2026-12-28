@@ -6,7 +6,9 @@ import { type Tally, winShare } from './account-numbers';
 import type { BingoStats, StatsLine } from './account-stats';
 import { EMAIL_MAX_LENGTH, EMAIL_UNDO_DAYS } from './email';
 import { canChangeEmail } from './email-change';
-import { escapeHtml, page, postForm } from './pages';
+import { escapeHtml, fieldProblem, page, postForm } from './pages';
+import { MONTHS } from './time';
+import { HANDLE_HOLD_DAYS } from './usernames';
 
 export interface AccountView {
   account: AccountRow;
@@ -28,25 +30,13 @@ export interface AccountView {
   /** The form the person asked for. No form is shown until then. */
   open?: OpenForm;
   /** What was changed a moment ago. */
-  saved?: 'name' | 'email';
+  saved?: 'name' | 'email' | 'username';
+  /** What was typed in the open form, to put back beside its problem. */
+  typed?: string;
 }
 
 export type OpenForm = 'name' | 'email' | 'delete';
 
-const MONTHS = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-];
 // In the order they are shown.
 const PROVIDER_NAMES: readonly [string, string][] = [
   ['google', 'Google'],
@@ -134,13 +124,19 @@ function gameCards(view: AccountView): string {
   }).join('');
 }
 
-const SAVED = { name: 'Name saved.', email: 'Email changed. Other browsers were signed out.' };
+const SAVED = {
+  name: 'Name saved.',
+  email: 'Email changed. Other browsers were signed out.',
+  username: 'Username saved.',
+};
 
 // The pencil goes while its form is open. An address that cannot be changed here is words alone.
 function emailRow(view: AccountView): string {
   const { providers, emails, returnTo, open } = view;
   if (!emails.length) return '';
   const address = escapeHtml(emails.join(', '));
+  if (providers.includes('google') && !providers.includes('email'))
+    return row('Email', `<span>${address}<br><span class="hint">Comes from Google.</span></span>`);
   if (open === 'email' || !canChangeEmail(providers, emails)) return row('Email', address);
   const edit = editLink(tabHref(OVERVIEW, returnTo, 'email'), 'Change email');
   return row('Email', `<span>${address}</span>${edit}`);
@@ -150,7 +146,7 @@ function emailRow(view: AccountView): string {
 function detailRows(view: AccountView): string {
   const { account, providers, returnTo, open } = view;
   const editName =
-    open === 'name' ? '' : editLink(tabHref(OVERVIEW, returnTo, 'name'), 'Change display name');
+    open === 'name' ? '' : editLink(tabHref(OVERVIEW, returnTo, 'name'), 'Change name');
   const choose = `/choose-username?return=${encodeURIComponent(returnTo)}`;
   const username = account.handle
     ? `<span>@${escapeHtml(account.handle)}</span>${editLink(choose, 'Change username')}`
@@ -160,48 +156,81 @@ function detailRows(view: AccountView): string {
 }
 
 const gamesSection = (view: AccountView) =>
-  `<section class="games">\n<h3>Your games</h3>\n${gameCards(view)}</section>\n`;
+  `<section class="games">\n<h2>Your games</h2>\n${gameCards(view)}</section>\n`;
+
+const returnField = (returnTo: string) =>
+  `<input type="hidden" name="return" value="${escapeHtml(returnTo)}">`;
+const cancel = (returnTo: string) =>
+  `<a class="btn ghost" href="${tabHref(OVERVIEW, returnTo)}">Cancel</a>`;
+
+// The problem, when it is about this form. Only what was typed can be invalid: a limit or a failed send is not.
+function formProblem(view: AccountView, form: OpenForm, hintId?: string) {
+  const problem = view.open === form ? view.problem : undefined;
+  return fieldProblem(`${form}-problem`, problem, (view.status ?? 400) === 400, hintId);
+}
+
+function nameForm(view: AccountView): string {
+  const { account, returnTo, problem } = view;
+  const { message, attrs } = formProblem(view, 'name', 'name-hint');
+  const value = problem ? (view.typed ?? '') : account.display_name;
+  return `<form method="post" action="/account/name">
+${returnField(returnTo)}
+<label>Name<input name="name" value="${escapeHtml(value)}" required maxlength="${NAME_MAX_LENGTH}" autocomplete="off" autofocus${attrs}></label>
+${message}<p class="hint" id="name-hint">Other players see this.</p>
+<div class="actions"><button type="submit">Save name</button>${cancel(returnTo)}</div>
+</form>\n`;
+}
+
+function emailForm(view: AccountView): string {
+  const { returnTo, typed } = view;
+  const { message, attrs } = formProblem(view, 'email', 'email-hint');
+  const value = typed ? ` value="${escapeHtml(typed)}"` : '';
+  return `<form method="post" action="/account/email">
+${returnField(returnTo)}
+<label>New email address<input name="email" type="email"${value} required maxlength="${EMAIL_MAX_LENGTH}" autocomplete="email" autofocus${attrs}></label>
+${message}<p class="hint" id="email-hint">We send a link to the new address. Open it in this browser. Nothing changes until you open it and confirm. Your current address is told, and can undo the change for ${EMAIL_UNDO_DAYS} days.</p>
+<div class="actions"><button type="submit">Send confirmation link</button>${cancel(returnTo)}</div>
+</form>\n`;
+}
+
+// What deleting does is said before the word is asked for, with the chance to take the data first.
+function deleteForm(view: AccountView): string {
+  const { account, returnTo } = view;
+  const { message, attrs } = formProblem(view, 'delete', 'delete-hint');
+  const held = account.handle
+    ? ` Your username is held for ${HANDLE_HOLD_DAYS} days so nobody can pose as you.`
+    : '';
+  return `<h2>Delete your account permanently?</h2>
+<p class="hint" id="delete-hint">This removes your account and cannot be undone. Type delete to confirm.</p>
+<p class="hint">Your games stay in other players' histories as "Deleted player", or "Former guest" for games you played as a guest.${held}</p>
+<p><a class="aside" href="/account/data">Download your data first</a></p>
+<form method="post" action="/account/delete">
+${returnField(returnTo)}
+<label>Type delete<input name="confirm" autocomplete="off" required autofocus${attrs}></label>
+${message}<div class="actions"><button class="danger" type="submit">Delete</button>${cancel(returnTo)}</div>
+</form>`;
+}
+
+// The forms this account can be shown; a problem about one of them is said inside it.
+function shownForm(view: AccountView): OpenForm | undefined {
+  const { account, open } = view;
+  if (account.kind !== 'full' || view.arrival.selected !== OVERVIEW) return undefined;
+  return open === 'email' && !canChangeEmail(view.providers, view.emails) ? undefined : open;
+}
 
 // In reading order: details (with the download link beside their heading), games, then the delete zone. A phone
 // shows them in one column; a wide screen in two, the details and the delete zone at the side and the games beside
 // them. The name, email and delete forms are asked for with a link (`open`), and each has a way to close it.
 function fullOverview(view: AccountView): string {
-  const { account, returnTo, open } = view;
-  const back = `<input type="hidden" name="return" value="${escapeHtml(returnTo)}">`;
-  const cancel = `<a class="btn ghost" href="${tabHref(OVERVIEW, returnTo)}">Cancel</a>`;
-  const link = (cls: string, form: OpenForm, text: string) =>
-    `<a class="${cls}" href="${tabHref(OVERVIEW, returnTo, form)}">${text}</a>`;
-  const nameForm =
-    open === 'name'
-      ? `<form method="post" action="/account/name">
-${back}
-<label>Display name<input name="name" value="${escapeHtml(account.display_name)}" maxlength="${NAME_MAX_LENGTH}" autocomplete="off" autofocus></label>
-<div class="actions"><button type="submit">Save name</button>${cancel}</div>
-</form>\n`
-      : '';
-  const emailForm =
-    open === 'email' && canChangeEmail(view.providers, view.emails)
-      ? `<form method="post" action="/account/email">
-${back}
-<label>New email address<input name="email" type="email" required maxlength="${EMAIL_MAX_LENGTH}" autocomplete="email" autofocus></label>
-<p class="hint">We send a link to the new address. Nothing changes until you open it and confirm. Your current address is told, and can undo the change for ${EMAIL_UNDO_DAYS} days.</p>
-<div class="actions"><button type="submit">Send confirmation link</button>${cancel}</div>
-</form>\n`
-      : '';
+  const form = shownForm(view);
   const deleteZone =
-    open === 'delete'
-      ? `<h3>Delete your account permanently?</h3>
-<p class="hint">This removes your account and cannot be undone. Type delete to confirm.</p>
-<form method="post" action="/account/delete">
-${back}
-<label>Type delete<input name="confirm" autocomplete="off" required autofocus></label>
-<div class="actions"><button class="danger" type="submit">Delete</button>${cancel}</div>
-</form>`
-      : `<p>${link('btn danger', 'delete', 'Delete my account')}</p>`;
+    form === 'delete'
+      ? deleteForm(view)
+      : `<p><a class="btn danger" href="${tabHref(OVERVIEW, view.returnTo, 'delete')}">Delete my account</a></p>`;
   return `<div class="overview">
 <section class="details">
-<div class="head"><h3>Your details</h3><a class="aside" href="/account/data">Download my data</a></div>
-${detailRows(view)}${nameForm}${emailForm}</section>
+<div class="head"><h2>Your details</h2><a class="aside" href="/account/data">Download my data</a></div>
+${detailRows(view)}${form === 'name' ? nameForm(view) : ''}${form === 'email' ? emailForm(view) : ''}</section>
 ${gamesSection(view)}<section class="zone danger-zone">
 ${deleteZone}
 </section>
@@ -212,7 +241,7 @@ function guestOverview(view: AccountView): string {
   const { account, returnTo } = view;
   return `<div class="overview">
 <section class="details">
-<h3>Your details</h3>
+<h2>Your details</h2>
 <p>Playing as ${escapeHtml(account.display_name)}, a guest on this browser. Sign in to keep your games on any device. A guest not used for 3 months is removed.</p>
 <dl class="rows">${row('Member since', memberSince(account.created))}</dl>
 <p><a class="btn" href="/sign-in?return=${encodeURIComponent(returnTo)}">Sign in</a></p>
@@ -225,13 +254,13 @@ ${gamesSection(view)}</div>`;
 function statsCard(title: string, line: StatsLine): string {
   const share = winShare(line);
   if (!share)
-    return `<section class="card"><h3>${title}</h3><p class="hint">No games yet.</p></section>`;
+    return `<section class="card"><h2>${title}</h2><p class="hint">No games yet.</p></section>`;
   const calls =
     line.avgCallsInWin === null
       ? ''
       : row('Numbers called in an average win', line.avgCallsInWin.toFixed(1));
   const tiles = `${row('Games', String(line.played))}${row('Win rate', `${share.percent}%`)}${row('Wins in a row now', String(line.currentStreak))}${row('Most wins in a row', String(line.bestStreak))}${calls}${row('Lost on the clock', String(line.lostOnClock))}`;
-  return `<section class="card"><h3>${title}</h3>
+  return `<section class="card"><h2>${title}</h2>
 ${record(line)}<dl class="tiles">${tiles}</dl></section>`;
 }
 
@@ -254,16 +283,24 @@ ${statsCard('Against the computer', stats.computer)}
 <p><a href="${escapeHtml(home)}">See every game in Bingo</a></p>`;
 }
 
+// A guest cannot get back in, so their button leads to a page that says so first.
+function signOut(view: AccountView): string {
+  const { account, returnTo } = view;
+  if (account.kind === 'full') return postForm('/sign-out', returnTo, 'Sign out', 'ghost');
+  return `<a class="btn ghost" href="/sign-out?return=${encodeURIComponent(returnTo)}">Sign out</a>`;
+}
+
 export function accountPage(view: AccountView): Response {
   const { account, problem, arrival } = view;
-  const alert = problem
-    ? `<p class="problem" role="alert">${escapeHtml(problem)}</p>\n`
-    : view.saved
-      ? `<p class="notice" role="status">${SAVED[view.saved]}</p>\n`
-      : '';
+  const alert =
+    problem && !shownForm(view)
+      ? `<p class="problem" role="alert">${escapeHtml(problem)}</p>\n`
+      : view.saved && !problem
+        ? `<p class="notice" role="status">${SAVED[view.saved]}</p>\n`
+        : '';
   const overview = account.kind === 'full' ? fullOverview(view) : guestOverview(view);
   const content = arrival.selected === OVERVIEW ? overview : bingoTab(view);
-  const signOut = postForm('/sign-out', view.returnTo, 'Sign out', 'ghost');
-  const body = `${backButton(view)}<div class="head"><h2>Your account</h2>${signOut}</div>\n${alert}${tabsNav(view)}${content}`;
-  return page('Your account', body, view.dev, problem ? (view.status ?? 400) : 200, 'wide');
+  const body = `${backButton(view)}<div class="head"><h1>Your account</h1>${signOut(view)}</div>\n${alert}${tabsNav(view)}${content}`;
+  const title = problem ? 'Error: Your account' : 'Your account';
+  return page(title, body, view.dev, problem ? (view.status ?? 400) : 200, 'wide');
 }

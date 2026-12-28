@@ -182,9 +182,7 @@ it('shows neither form until its link is followed, then that form with a way to 
   expect(closed).not.toContain('action="/account/delete"');
   expect(closed).not.toContain('name="confirm"');
   // Each pencil is named for what it changes, as the picture itself says nothing.
-  expect(closed).toMatch(
-    /<a class="edit" href="[^"]*open=name[^"]*" aria-label="Change display name"/
-  );
+  expect(closed).toMatch(/<a class="edit" href="[^"]*open=name[^"]*" aria-label="Change name"/);
   // With no username yet there is nothing to edit, so that row asks in words.
   expect(closed).toMatch(/<a href="\/choose-username[^"]*">Choose one<\/a>/);
   expect(closed).toContain('>Delete my account</a>');
@@ -196,10 +194,10 @@ it('shows neither form until its link is followed, then that form with a way to 
   expect(name).toContain('<button type="submit">Save name</button>');
   expect(name).toContain(cancel);
   expect(name).not.toContain('action="/account/delete"');
-  expect(name).not.toContain('Change display name');
+  expect(name).not.toContain('Change name');
 
   const del = await at('&open=delete');
-  expect(del).toContain('<h3>Delete your account permanently?</h3>');
+  expect(del).toContain('<h2>Delete your account permanently?</h2>');
   expect(del).toContain('action="/account/delete"');
   expect(del).toContain('<button class="danger" type="submit">Delete</button>');
   expect(del).toContain(cancel);

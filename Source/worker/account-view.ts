@@ -44,8 +44,9 @@ export async function accountView(opts: {
   status?: number;
   open?: OpenForm;
   saved?: AccountView['saved'];
+  typed?: string;
 }): Promise<Response> {
-  const { env, account, returnTo, tab, dev, problem, status, open, saved } = opts;
+  const { env, account, returnTo, tab, dev, problem, status, open, saved, typed } = opts;
   const [stats, identities, waiting] = await Promise.all([
     readBingoStats(env.BINGO, account.id, opts.statsTimeout ?? STATS_TIMEOUT),
     account.kind === 'full' ? identitiesOf(env.DB, account.id) : { providers: [], emails: [] },
@@ -64,5 +65,6 @@ export async function accountView(opts: {
     status,
     open,
     saved,
+    typed,
   });
 }

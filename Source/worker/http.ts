@@ -165,7 +165,7 @@ export function plain(text: string, status: number): Response {
 }
 
 export function pageHeaders(dev: boolean): Record<string, string> {
-  const local = dev ? ' http://localhost:* http://127.0.0.1:* http://[::1]:*' : '';
+  const local = dev ? ' http://localhost:* http://127.0.0.1:*' : '';
   return {
     'Content-Type': 'text/html; charset=utf-8',
     'Content-Security-Policy': `default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com${local}; frame-ancestors 'none'; base-uri 'none'`,
@@ -177,6 +177,15 @@ export function pageHeaders(dev: boolean): Record<string, string> {
     'Cache-Control': 'no-store',
     'X-Content-Type-Options': 'nosniff',
   };
+}
+
+// A browser opening a page, as against a call from a script or a game.
+export function isPageRequest(request: Request): boolean {
+  return (
+    request.method === 'GET' &&
+    !new URL(request.url).pathname.startsWith('/api/') &&
+    (request.headers.get('Accept') ?? '').includes('text/html')
+  );
 }
 
 // Reads a request body but never holds more than maxBytes: a length header can be missing, chunked or false,
