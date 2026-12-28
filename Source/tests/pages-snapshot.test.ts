@@ -200,6 +200,13 @@ const pages: Record<string, () => Response> = {
   signOut: () => signOutPage(back, false),
   signOutGuest: () => guestSignOutPage(back, false),
   deleted: () => deletedPage(false),
+  messageBlocked: () =>
+    messagePage(
+      'Could not sign in',
+      'This account cannot sign in. If you think this is a mistake, write to pasan@dev.codeoni.com.',
+      false,
+      403
+    ),
   privacy: () => privacyPage(true),
 };
 

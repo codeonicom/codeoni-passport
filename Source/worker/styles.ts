@@ -1,5 +1,5 @@
 // The one stylesheet every page carries. Its look is described in the CodeOni Specification.
-export const STYLE = `:root{--bg:#14121E;--surface:#211E2E;--surface-2:#2C2839;--line:#423B52;--text:#F8F3ED;--muted:#C7BFCD;--prose:#DDD6DC;--edge:#6E6585;
+export const STYLE = `:root{--bg:#14121E;--surface:#211E2E;--surface-2:#2C2839;--line:#423B52;--text:#F8F3ED;--muted:#C7BFCD;--prose:#DDD6DC;--edge:#706787;
   --accent:#FF8B24;--accent-text:#FF8B24;--on-accent:#14121E;--danger:#FF6B6B;--on-danger:#14121E;
   --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:ui-monospace,"Cascadia Code",Consolas,monospace;color-scheme:dark}
 @media (prefers-color-scheme:light){:root{--bg:#FAF5EF;--surface:#FFFFFF;--surface-2:#F0E8DE;--line:#D8CDC4;--text:#241E2B;--muted:#51495A;

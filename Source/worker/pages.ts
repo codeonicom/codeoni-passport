@@ -13,10 +13,19 @@ import {
 const SITE_HOME_URL = 'https://codeoni.com';
 const SITE_PLAYGROUND_URL = 'https://codeoni.com/playground';
 const SITE_PROJECT_URL = 'https://codeoni.com/projects/passport';
+// Where a person writes about the service, their account or their data.
+export const CONTACT_EMAIL = 'pasan@dev.codeoni.com';
 
 export function escapeHtml(text: string): string {
   return text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 }
+
+export const contactLink = () =>
+  `<a href="mailto:${escapeHtml(CONTACT_EMAIL)}">${escapeHtml(CONTACT_EMAIL)}</a>`;
+
+// The quiet line that gives a person who is stuck someone to write to.
+export const helpLine = (question: string) =>
+  `<p class="hint">${escapeHtml(question)} Write to ${contactLink()}.</p>`;
 
 // An address in a heading: on its own line, with a place to break after the "@".
 export function addressHtml(email: string, after = ''): string {
@@ -38,6 +47,7 @@ export function page(
 <meta name="color-scheme" content="dark light">
 <title>${escapeHtml(title)} - CodeOni Passport</title>
 <link rel="icon" href="/favicon.ico" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>${STYLE}</style>
 </head><body${width === 'form' ? '' : ` class="${width}"`}>
 <header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
@@ -81,19 +91,19 @@ export function messagePage(
   action?: Action
 ): Response {
   const next = action ? `\n${actionLink(action)}` : '';
-  return page(
-    title,
-    `<h1>${escapeHtml(title)}</h1>\n<p>${escapeHtml(text)}</p>${next}`,
-    dev,
-    status
-  );
+  // An address already in the text becomes a link, and then the page needs no second line giving it.
+  const named = text.includes(CONTACT_EMAIL);
+  const said = escapeHtml(text).replace(CONTACT_EMAIL, contactLink);
+  const help = status >= 400 && !named ? `\n${helpLine('Need help?')}` : '';
+  return page(title, `<h1>${escapeHtml(title)}</h1>\n<p>${said}</p>${next}${help}`, dev, status);
 }
 
 export function notFoundPage(dev: boolean): Response {
   const body = `<h1>Page not found</h1>
 <p>There is nothing at this address.</p>
 ${actionLink({ href: '/account', label: 'Your account' })}
-${actionLink({ href: SITE_PLAYGROUND_URL, label: 'Go to the playground' }, 'btn ghost')}`;
+${actionLink({ href: SITE_PLAYGROUND_URL, label: 'Go to the playground' }, 'btn ghost')}
+${helpLine('Need help?')}`;
   return page('Page not found', body, dev, 404);
 }
 

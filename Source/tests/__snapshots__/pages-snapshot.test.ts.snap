@@ -8,6 +8,7 @@ exports[`renders the accountBingoTabFromSite page unchanged 1`] = `
 <meta name="color-scheme" content="dark light">
 <title>Your account - CodeOni Passport</title>
 <link rel="icon" href="/favicon.ico" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>…</style>
 </head><body class="wide">
 <header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
@@ -46,6 +47,7 @@ exports[`renders the accountBingoUnavailable page unchanged 1`] = `
 <meta name="color-scheme" content="dark light">
 <title>Your account - CodeOni Passport</title>
 <link rel="icon" href="/favicon.ico" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>…</style>
 </head><body class="wide">
 <header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
@@ -71,6 +73,7 @@ exports[`renders the accountBingoZeroes page unchanged 1`] = `
 <meta name="color-scheme" content="dark light">
 <title>Your account - CodeOni Passport</title>
 <link rel="icon" href="/favicon.ico" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>…</style>
 </head><body class="wide">
 <header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
@@ -101,6 +104,7 @@ exports[`renders the accountDeleteForm page unchanged 1`] = `
 <meta name="color-scheme" content="dark light">
 <title>Your account - CodeOni Passport</title>
 <link rel="icon" href="/favicon.ico" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>…</style>
 </head><body class="wide">
 <header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
@@ -149,6 +153,7 @@ exports[`renders the accountEmailForm page unchanged 1`] = `
 <meta name="color-scheme" content="dark light">
 <title>Your account - CodeOni Passport</title>
 <link rel="icon" href="/favicon.ico" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>…</style>
 </head><body class="wide">
 <header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
@@ -195,6 +200,7 @@ exports[`renders the accountEmailProblem page unchanged 1`] = `
 <meta name="color-scheme" content="dark light">
 <title>Error: Your account - CodeOni Passport</title>
 <link rel="icon" href="/favicon.ico" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>…</style>
 </head><body class="wide">
 <header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
@@ -242,6 +248,7 @@ exports[`renders the accountEmailSaved page unchanged 1`] = `
 <meta name="color-scheme" content="dark light">
 <title>Your account - CodeOni Passport</title>
 <link rel="icon" href="/favicon.ico" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>…</style>
 </head><body class="wide">
 <header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
@@ -283,6 +290,7 @@ exports[`renders the accountFromBingo page unchanged 1`] = `
 <meta name="color-scheme" content="dark light">
 <title>Your account - CodeOni Passport</title>
 <link rel="icon" href="/favicon.ico" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>…</style>
 </head><body class="wide">
 <header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
@@ -321,6 +329,7 @@ exports[`renders the accountFromBingoGuest page unchanged 1`] = `
 <meta name="color-scheme" content="dark light">
 <title>Your account - CodeOni Passport</title>
 <link rel="icon" href="/favicon.ico" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>…</style>
 </head><body class="wide">
 <header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
@@ -356,6 +365,7 @@ exports[`renders the accountFull page unchanged 1`] = `
 <meta name="color-scheme" content="dark light">
 <title>Your account - CodeOni Passport</title>
 <link rel="icon" href="/favicon.ico" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>…</style>
 </head><body class="wide">
 <header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
@@ -396,6 +406,7 @@ exports[`renders the accountFullNoHandle page unchanged 1`] = `
 <meta name="color-scheme" content="dark light">
 <title>Error: Your account - CodeOni Passport</title>
 <link rel="icon" href="/favicon.ico" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>…</style>
 </head><body class="wide">
 <header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
@@ -432,6 +443,7 @@ exports[`renders the accountGoogleOnly page unchanged 1`] = `
 <meta name="color-scheme" content="dark light">
 <title>Your account - CodeOni Passport</title>
 <link rel="icon" href="/favicon.ico" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>…</style>
 </head><body class="wide">
 <header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
@@ -472,6 +484,7 @@ exports[`renders the accountGuest page unchanged 1`] = `
 <meta name="color-scheme" content="dark light">
 <title>Your account - CodeOni Passport</title>
 <link rel="icon" href="/favicon.ico" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>…</style>
 </head><body class="wide">
 <header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
@@ -507,6 +520,7 @@ exports[`renders the accountGuestProblem page unchanged 1`] = `
 <meta name="color-scheme" content="dark light">
 <title>Error: Your account - CodeOni Passport</title>
 <link rel="icon" href="/favicon.ico" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>…</style>
 </head><body class="wide">
 <header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
@@ -544,6 +558,7 @@ exports[`renders the accountMergeWaiting page unchanged 1`] = `
 <meta name="color-scheme" content="dark light">
 <title>Your account - CodeOni Passport</title>
 <link rel="icon" href="/favicon.ico" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>…</style>
 </head><body class="wide">
 <header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
@@ -583,6 +598,7 @@ exports[`renders the accountNameForm page unchanged 1`] = `
 <meta name="color-scheme" content="dark light">
 <title>Your account - CodeOni Passport</title>
 <link rel="icon" href="/favicon.ico" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>…</style>
 </head><body class="wide">
 <header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
@@ -629,6 +645,7 @@ exports[`renders the accountNameSaved page unchanged 1`] = `
 <meta name="color-scheme" content="dark light">
 <title>Your account - CodeOni Passport</title>
 <link rel="icon" href="/favicon.ico" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>…</style>
 </head><body class="wide">
 <header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
@@ -670,6 +687,7 @@ exports[`renders the accountOtherSubdomain page unchanged 1`] = `
 <meta name="color-scheme" content="dark light">
 <title>Your account - CodeOni Passport</title>
 <link rel="icon" href="/favicon.ico" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>…</style>
 </head><body class="wide">
 <header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
@@ -709,6 +727,7 @@ exports[`renders the accountOverviewUnavailable page unchanged 1`] = `
 <meta name="color-scheme" content="dark light">
 <title>Your account - CodeOni Passport</title>
 <link rel="icon" href="/favicon.ico" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>…</style>
 </head><body class="wide">
 <header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
@@ -745,6 +764,7 @@ exports[`renders the changeUsername page unchanged 1`] = `
 <meta name="color-scheme" content="dark light">
 <title>Change your username - CodeOni Passport</title>
 <link rel="icon" href="/favicon.ico" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>…</style>
 </head><body>
 <header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
@@ -770,6 +790,7 @@ exports[`renders the checkEmail page unchanged 1`] = `
 <meta name="color-scheme" content="dark light">
 <title>Check your email - CodeOni Passport</title>
 <link rel="icon" href="/favicon.ico" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>…</style>
 </head><body>
 <header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
@@ -797,6 +818,7 @@ exports[`renders the checkEmailAgain page unchanged 1`] = `
 <meta name="color-scheme" content="dark light">
 <title>Check your email - CodeOni Passport</title>
 <link rel="icon" href="/favicon.ico" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>…</style>
 </head><body>
 <header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
@@ -825,6 +847,7 @@ exports[`renders the chooseUsername page unchanged 1`] = `
 <meta name="color-scheme" content="dark light">
 <title>Choose a username - CodeOni Passport</title>
 <link rel="icon" href="/favicon.ico" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>…</style>
 </head><body>
 <header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
@@ -849,6 +872,7 @@ exports[`renders the chooseUsernameProblem page unchanged 1`] = `
 <meta name="color-scheme" content="dark light">
 <title>Error: Choose a username - CodeOni Passport</title>
 <link rel="icon" href="/favicon.ico" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>…</style>
 </head><body>
 <header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
@@ -874,6 +898,7 @@ exports[`renders the confirmEmail page unchanged 1`] = `
 <meta name="color-scheme" content="dark light">
 <title>Sign in - CodeOni Passport</title>
 <link rel="icon" href="/favicon.ico" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>…</style>
 </head><body>
 <header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
@@ -899,6 +924,7 @@ exports[`renders the confirmEmailChange page unchanged 1`] = `
 <meta name="color-scheme" content="dark light">
 <title>Change email - CodeOni Passport</title>
 <link rel="icon" href="/favicon.ico" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>…</style>
 </head><body>
 <header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
@@ -922,6 +948,7 @@ exports[`renders the confirmEmailGuest page unchanged 1`] = `
 <meta name="color-scheme" content="dark light">
 <title>Sign in - CodeOni Passport</title>
 <link rel="icon" href="/favicon.ico" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>…</style>
 </head><body>
 <header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
@@ -947,6 +974,7 @@ exports[`renders the confirmEmailSwitching page unchanged 1`] = `
 <meta name="color-scheme" content="dark light">
 <title>Sign in - CodeOni Passport</title>
 <link rel="icon" href="/favicon.ico" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>…</style>
 </head><body>
 <header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
@@ -973,6 +1001,7 @@ exports[`renders the deleted page unchanged 1`] = `
 <meta name="color-scheme" content="dark light">
 <title>Your account is deleted - CodeOni Passport</title>
 <link rel="icon" href="/favicon.ico" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>…</style>
 </head><body>
 <header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
@@ -993,12 +1022,34 @@ exports[`renders the message page unchanged 1`] = `
 <meta name="color-scheme" content="dark light">
 <title>A &#60;title&#62; - CodeOni Passport</title>
 <link rel="icon" href="/favicon.ico" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>…</style>
 </head><body>
 <header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
 <main class="panel">
 <h1>A &#60;title&#62;</h1>
 <p>Some &#34;text&#34; &#38; more</p>
+<p class="hint">Need help? Write to <a href="mailto:pasan@dev.codeoni.com">pasan@dev.codeoni.com</a>.</p>
+</main>
+<footer class="bottom"><nav aria-label="CodeOni"><a href="https://codeoni.com">by CodeOni</a><a href="https://codeoni.com/playground">Playground</a><a href="https://codeoni.com/projects/passport">About Passport</a></nav><a href="/privacy">Privacy</a></footer>
+</body></html>"
+`;
+
+exports[`renders the messageBlocked page unchanged 1`] = `
+"403
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Could not sign in - CodeOni Passport</title>
+<link rel="icon" href="/favicon.ico" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>…</style>
+</head><body>
+<header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
+<main class="panel">
+<h1>Could not sign in</h1>
+<p>This account cannot sign in. If you think this is a mistake, write to <a href="mailto:pasan@dev.codeoni.com">pasan@dev.codeoni.com</a>.</p>
 </main>
 <footer class="bottom"><nav aria-label="CodeOni"><a href="https://codeoni.com">by CodeOni</a><a href="https://codeoni.com/playground">Playground</a><a href="https://codeoni.com/projects/passport">About Passport</a></nav><a href="/privacy">Privacy</a></footer>
 </body></html>"
@@ -1012,6 +1063,7 @@ exports[`renders the messageWithAction page unchanged 1`] = `
 <meta name="color-scheme" content="dark light">
 <title>A title - CodeOni Passport</title>
 <link rel="icon" href="/favicon.ico" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>…</style>
 </head><body>
 <header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
@@ -1032,6 +1084,7 @@ exports[`renders the notFound page unchanged 1`] = `
 <meta name="color-scheme" content="dark light">
 <title>Page not found - CodeOni Passport</title>
 <link rel="icon" href="/favicon.ico" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>…</style>
 </head><body>
 <header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
@@ -1040,6 +1093,7 @@ exports[`renders the notFound page unchanged 1`] = `
 <p>There is nothing at this address.</p>
 <p><a class="btn" href="/account">Your account</a></p>
 <p><a class="btn ghost" href="https://codeoni.com/playground">Go to the playground</a></p>
+<p class="hint">Need help? Write to <a href="mailto:pasan@dev.codeoni.com">pasan@dev.codeoni.com</a>.</p>
 </main>
 <footer class="bottom"><nav aria-label="CodeOni"><a href="https://codeoni.com">by CodeOni</a><a href="https://codeoni.com/playground">Playground</a><a href="https://codeoni.com/projects/passport">About Passport</a></nav><a href="/privacy">Privacy</a></footer>
 </body></html>"
@@ -1053,17 +1107,21 @@ exports[`renders the privacy page unchanged 1`] = `
 <meta name="color-scheme" content="dark light">
 <title>Privacy - CodeOni Passport</title>
 <link rel="icon" href="/favicon.ico" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>…</style>
 </head><body class="reading">
 <header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
 <main class="panel">
 <h1>Privacy</h1>
+<h2>Who runs this</h2>
+<p>CodeOni is the personal site of Pasan Ratnayake, a software engineer. To get in touch, write to <a href="mailto:pasan@dev.codeoni.com">pasan@dev.codeoni.com</a>.</p>
 <h2>What we keep</h2>
 <p>We keep your email address (for accounts you sign in to), your username, your display name, and which browsers are signed in.</p>
 <p>We use no outside analytics.</p>
 <h2>Your choices</h2>
 <p>With a signed-in account you can download your data, including your game records, or delete your account at any time from <a href="/account">your account page</a>. If the game records cannot be gathered at that moment, the download is not given at all, and you can try again in a minute.</p>
 <p>A guest cannot do either. A guest account is removed when it is not used, as described under "How long".</p>
+<p>If you cannot use your account page, you can write to <a href="mailto:pasan@dev.codeoni.com">pasan@dev.codeoni.com</a> to ask for your data, or for your account to be removed.</p>
 <p>Deleting your account also removes your name from those game records. The games stay, and your opponents see "Deleted player", or "Former guest" for games you played as a guest. This usually happens straight away. If a game cannot be reached, we keep trying every day. Your username is held for 90 days.</p>
 <p>The games keep one record linking your old account id to a new id that belongs to nobody, so that repeating the removal is safe. That id has no name or email address attached.</p>
 <h2>Games</h2>
@@ -1075,6 +1133,7 @@ exports[`renders the privacy page unchanged 1`] = `
 <p>If you change your email address, we keep the old and the new address until the change is confirmed or its link runs out (15 minutes). After it is confirmed we keep them for 7 days so that it can be undone, and a daily check then removes them.</p>
 <p>A guest account that has not been used for 3 months is removed, with its sessions. Its games stay, and your opponents see "Former guest". This check runs every day.</p>
 <p>To stop abuse we keep short-lived counts tied to a scrambled form of your network address or email address. They are removed within two days. Sign-in links are removed once they expire.</p>
+<p class="hint">Last updated 28 December 2026.</p>
 </main>
 <footer class="bottom"><nav aria-label="CodeOni"><a href="https://codeoni.com">by CodeOni</a><a href="https://codeoni.com/playground">Playground</a><a href="https://codeoni.com/projects/passport">About Passport</a></nav><a href="/privacy">Privacy</a></footer>
 </body></html>"
@@ -1088,6 +1147,7 @@ exports[`renders the signIn page unchanged 1`] = `
 <meta name="color-scheme" content="dark light">
 <title>Sign in - CodeOni Passport</title>
 <link rel="icon" href="/favicon.ico" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>…</style>
 </head><body>
 <header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
@@ -1099,6 +1159,7 @@ exports[`renders the signIn page unchanged 1`] = `
 <input type="hidden" name="return" value="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">
 <button type="submit">Email me a sign-in link</button>
 </form>
+<p class="hint">Trouble signing in? Write to <a href="mailto:pasan@dev.codeoni.com">pasan@dev.codeoni.com</a>.</p>
 </main>
 <footer class="bottom"><nav aria-label="CodeOni"><a href="https://codeoni.com">by CodeOni</a><a href="https://codeoni.com/playground">Playground</a><a href="https://codeoni.com/projects/passport">About Passport</a></nav><a href="/privacy">Privacy</a></footer>
 </body></html>"
@@ -1112,6 +1173,7 @@ exports[`renders the signInFullNoHandle page unchanged 1`] = `
 <meta name="color-scheme" content="dark light">
 <title>Sign in - CodeOni Passport</title>
 <link rel="icon" href="/favicon.ico" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>…</style>
 </head><body>
 <header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
@@ -1126,6 +1188,7 @@ exports[`renders the signInFullNoHandle page unchanged 1`] = `
 <input type="hidden" name="return" value="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">
 <button type="submit">Email me a sign-in link</button>
 </form>
+<p class="hint">Trouble signing in? Write to <a href="mailto:pasan@dev.codeoni.com">pasan@dev.codeoni.com</a>.</p>
 </main>
 <footer class="bottom"><nav aria-label="CodeOni"><a href="https://codeoni.com">by CodeOni</a><a href="https://codeoni.com/playground">Playground</a><a href="https://codeoni.com/projects/passport">About Passport</a></nav><a href="/privacy">Privacy</a></footer>
 </body></html>"
@@ -1139,6 +1202,7 @@ exports[`renders the signInGoogleDevFull page unchanged 1`] = `
 <meta name="color-scheme" content="dark light">
 <title>Error: Sign in - CodeOni Passport</title>
 <link rel="icon" href="/favicon.ico" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>…</style>
 </head><body>
 <header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
@@ -1159,6 +1223,7 @@ exports[`renders the signInGoogleDevFull page unchanged 1`] = `
 <input type="hidden" name="return" value="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">
 <button class="ghost" type="submit">Sign in without email (development)</button>
 </form>
+<p class="hint">Trouble signing in? Write to <a href="mailto:pasan@dev.codeoni.com">pasan@dev.codeoni.com</a>.</p>
 </main>
 <footer class="bottom"><nav aria-label="CodeOni"><a href="https://codeoni.com">by CodeOni</a><a href="https://codeoni.com/playground">Playground</a><a href="https://codeoni.com/projects/passport">About Passport</a></nav><a href="/privacy">Privacy</a></footer>
 </body></html>"
@@ -1172,6 +1237,7 @@ exports[`renders the signInGuest page unchanged 1`] = `
 <meta name="color-scheme" content="dark light">
 <title>Sign in - CodeOni Passport</title>
 <link rel="icon" href="/favicon.ico" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>…</style>
 </head><body>
 <header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
@@ -1183,6 +1249,7 @@ exports[`renders the signInGuest page unchanged 1`] = `
 <input type="hidden" name="return" value="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">
 <button type="submit">Email me a sign-in link</button>
 </form>
+<p class="hint">Trouble signing in? Write to <a href="mailto:pasan@dev.codeoni.com">pasan@dev.codeoni.com</a>.</p>
 </main>
 <footer class="bottom"><nav aria-label="CodeOni"><a href="https://codeoni.com">by CodeOni</a><a href="https://codeoni.com/playground">Playground</a><a href="https://codeoni.com/projects/passport">About Passport</a></nav><a href="/privacy">Privacy</a></footer>
 </body></html>"
@@ -1196,6 +1263,7 @@ exports[`renders the signInNotice page unchanged 1`] = `
 <meta name="color-scheme" content="dark light">
 <title>Sign in - CodeOni Passport</title>
 <link rel="icon" href="/favicon.ico" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>…</style>
 </head><body>
 <header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
@@ -1210,6 +1278,7 @@ exports[`renders the signInNotice page unchanged 1`] = `
 <input type="hidden" name="return" value="https://bingo.codeoni.com/play?a=1&#38;b=&#34;2&#34;">
 <button type="submit">Email me a sign-in link</button>
 </form>
+<p class="hint">Trouble signing in? Write to <a href="mailto:pasan@dev.codeoni.com">pasan@dev.codeoni.com</a>.</p>
 </main>
 <footer class="bottom"><nav aria-label="CodeOni"><a href="https://codeoni.com">by CodeOni</a><a href="https://codeoni.com/playground">Playground</a><a href="https://codeoni.com/projects/passport">About Passport</a></nav><a href="/privacy">Privacy</a></footer>
 </body></html>"
@@ -1223,6 +1292,7 @@ exports[`renders the signOut page unchanged 1`] = `
 <meta name="color-scheme" content="dark light">
 <title>Sign out - CodeOni Passport</title>
 <link rel="icon" href="/favicon.ico" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>…</style>
 </head><body>
 <header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
@@ -1246,6 +1316,7 @@ exports[`renders the signOutGuest page unchanged 1`] = `
 <meta name="color-scheme" content="dark light">
 <title>Sign out - CodeOni Passport</title>
 <link rel="icon" href="/favicon.ico" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>…</style>
 </head><body>
 <header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
@@ -1270,6 +1341,7 @@ exports[`renders the undoEmailChange page unchanged 1`] = `
 <meta name="color-scheme" content="dark light">
 <title>Undo the email change - CodeOni Passport</title>
 <link rel="icon" href="/favicon.ico" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>…</style>
 </head><body>
 <header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>
@@ -1293,6 +1365,7 @@ exports[`renders the usernameLocked page unchanged 1`] = `
 <meta name="color-scheme" content="dark light">
 <title>Change your username - CodeOni Passport</title>
 <link rel="icon" href="/favicon.ico" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>…</style>
 </head><body>
 <header class="top"><a class="word" href="/account">code<span class="oni">oni</span> <span class="sub">passport</span></a></header>

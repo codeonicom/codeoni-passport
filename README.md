@@ -102,6 +102,10 @@ Once a day (03:30 UTC) a scheduled run lapses guests unused for 3 months, remove
 
 - Narrowing return addresses from any `*.codeoni.com` to the known game origins. Do this before any subdomain hosts other people's content.
 
+## Contact
+
+Questions about the service, an account or its data: [pasan@dev.codeoni.com](mailto:pasan@dev.codeoni.com).
+
 ## Licence
 
 [MIT](LICENSE)

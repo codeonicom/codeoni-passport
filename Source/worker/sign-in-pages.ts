@@ -1,7 +1,15 @@
 // The pages of signing in and of the links that are emailed: sign in, check your email, and the confirm pages.
 import type { AccountRow } from './accounts';
 import { EMAIL_MAX_LENGTH, LINK_MINUTES } from './email';
-import { accountHref, addressHtml, escapeHtml, fieldProblem, page, signInHref } from './pages';
+import {
+  accountHref,
+  addressHtml,
+  escapeHtml,
+  fieldProblem,
+  helpLine,
+  page,
+  signInHref,
+} from './pages';
 
 export function signInPage(opts: {
   returnTo: string;
@@ -46,7 +54,8 @@ ${notice ? `<p class="notice" role="status">${escapeHtml(notice)}</p>\n` : ''}${
 <label>Email<input name="email" type="email"${value} required maxlength="${EMAIL_MAX_LENGTH}" autocomplete="email"${focus}${attrs}></label>
 ${message}${returnField}
 <button type="submit">Email me a sign-in link</button>
-</form>${devForm}`;
+</form>${devForm}
+${helpLine('Trouble signing in?')}`;
   return page(problem ? 'Error: Sign in' : 'Sign in', body, dev, status);
 }
 
