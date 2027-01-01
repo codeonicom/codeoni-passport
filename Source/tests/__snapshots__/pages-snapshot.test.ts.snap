@@ -2,7 +2,7 @@
 
 exports[`renders the accountBingoTabFromSite page unchanged 1`] = `
 "200
-{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff","x-robots-tag":"noindex"}
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
@@ -41,7 +41,7 @@ exports[`renders the accountBingoTabFromSite page unchanged 1`] = `
 
 exports[`renders the accountBingoUnavailable page unchanged 1`] = `
 "200
-{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff","x-robots-tag":"noindex"}
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
@@ -67,7 +67,7 @@ exports[`renders the accountBingoUnavailable page unchanged 1`] = `
 
 exports[`renders the accountBingoZeroes page unchanged 1`] = `
 "200
-{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff","x-robots-tag":"noindex"}
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
@@ -98,7 +98,7 @@ exports[`renders the accountBingoZeroes page unchanged 1`] = `
 
 exports[`renders the accountDeleteForm page unchanged 1`] = `
 "200
-{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff","x-robots-tag":"noindex"}
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
@@ -147,7 +147,7 @@ exports[`renders the accountDeleteForm page unchanged 1`] = `
 
 exports[`renders the accountEmailForm page unchanged 1`] = `
 "200
-{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff","x-robots-tag":"noindex"}
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
@@ -194,7 +194,7 @@ exports[`renders the accountEmailForm page unchanged 1`] = `
 
 exports[`renders the accountEmailProblem page unchanged 1`] = `
 "429
-{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff","x-robots-tag":"noindex"}
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
@@ -242,7 +242,7 @@ exports[`renders the accountEmailProblem page unchanged 1`] = `
 
 exports[`renders the accountEmailSaved page unchanged 1`] = `
 "200
-{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff","x-robots-tag":"noindex"}
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
@@ -284,7 +284,7 @@ exports[`renders the accountEmailSaved page unchanged 1`] = `
 
 exports[`renders the accountFromBingo page unchanged 1`] = `
 "200
-{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff","x-robots-tag":"noindex"}
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
@@ -323,7 +323,7 @@ exports[`renders the accountFromBingo page unchanged 1`] = `
 
 exports[`renders the accountFromBingoGuest page unchanged 1`] = `
 "200
-{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff","x-robots-tag":"noindex"}
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
@@ -359,7 +359,7 @@ exports[`renders the accountFromBingoGuest page unchanged 1`] = `
 
 exports[`renders the accountFull page unchanged 1`] = `
 "200
-{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff","x-robots-tag":"noindex"}
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
@@ -400,7 +400,7 @@ exports[`renders the accountFull page unchanged 1`] = `
 
 exports[`renders the accountFullNoHandle page unchanged 1`] = `
 "400
-{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com http://localhost:* http://127.0.0.1:*; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com http://localhost:* http://127.0.0.1:*; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff","x-robots-tag":"noindex"}
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
@@ -437,7 +437,7 @@ exports[`renders the accountFullNoHandle page unchanged 1`] = `
 
 exports[`renders the accountGoogleOnly page unchanged 1`] = `
 "200
-{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff","x-robots-tag":"noindex"}
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
@@ -478,7 +478,7 @@ exports[`renders the accountGoogleOnly page unchanged 1`] = `
 
 exports[`renders the accountGuest page unchanged 1`] = `
 "200
-{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff","x-robots-tag":"noindex"}
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
@@ -514,7 +514,7 @@ exports[`renders the accountGuest page unchanged 1`] = `
 
 exports[`renders the accountGuestProblem page unchanged 1`] = `
 "400
-{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff","x-robots-tag":"noindex"}
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
@@ -552,7 +552,7 @@ exports[`renders the accountGuestProblem page unchanged 1`] = `
 
 exports[`renders the accountMergeWaiting page unchanged 1`] = `
 "200
-{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff","x-robots-tag":"noindex"}
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
@@ -592,7 +592,7 @@ exports[`renders the accountMergeWaiting page unchanged 1`] = `
 
 exports[`renders the accountNameForm page unchanged 1`] = `
 "200
-{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff","x-robots-tag":"noindex"}
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
@@ -639,7 +639,7 @@ exports[`renders the accountNameForm page unchanged 1`] = `
 
 exports[`renders the accountNameSaved page unchanged 1`] = `
 "200
-{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff","x-robots-tag":"noindex"}
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
@@ -681,7 +681,7 @@ exports[`renders the accountNameSaved page unchanged 1`] = `
 
 exports[`renders the accountOtherSubdomain page unchanged 1`] = `
 "200
-{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff","x-robots-tag":"noindex"}
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
@@ -721,7 +721,7 @@ exports[`renders the accountOtherSubdomain page unchanged 1`] = `
 
 exports[`renders the accountOverviewUnavailable page unchanged 1`] = `
 "200
-{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff","x-robots-tag":"noindex"}
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
@@ -758,7 +758,7 @@ exports[`renders the accountOverviewUnavailable page unchanged 1`] = `
 
 exports[`renders the changeUsername page unchanged 1`] = `
 "200
-{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff","x-robots-tag":"noindex"}
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
@@ -784,7 +784,7 @@ exports[`renders the changeUsername page unchanged 1`] = `
 
 exports[`renders the checkEmail page unchanged 1`] = `
 "200
-{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff","x-robots-tag":"noindex"}
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
@@ -812,7 +812,7 @@ exports[`renders the checkEmail page unchanged 1`] = `
 
 exports[`renders the checkEmailAgain page unchanged 1`] = `
 "200
-{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff","x-robots-tag":"noindex"}
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
@@ -841,7 +841,7 @@ exports[`renders the checkEmailAgain page unchanged 1`] = `
 
 exports[`renders the chooseUsername page unchanged 1`] = `
 "200
-{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff","x-robots-tag":"noindex"}
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
@@ -866,7 +866,7 @@ exports[`renders the chooseUsername page unchanged 1`] = `
 
 exports[`renders the chooseUsernameProblem page unchanged 1`] = `
 "400
-{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com http://localhost:* http://127.0.0.1:*; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com http://localhost:* http://127.0.0.1:*; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff","x-robots-tag":"noindex"}
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
@@ -892,7 +892,7 @@ exports[`renders the chooseUsernameProblem page unchanged 1`] = `
 
 exports[`renders the confirmEmail page unchanged 1`] = `
 "200
-{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff","x-robots-tag":"noindex"}
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
@@ -918,7 +918,7 @@ exports[`renders the confirmEmail page unchanged 1`] = `
 
 exports[`renders the confirmEmailChange page unchanged 1`] = `
 "200
-{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff","x-robots-tag":"noindex"}
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
@@ -942,7 +942,7 @@ exports[`renders the confirmEmailChange page unchanged 1`] = `
 
 exports[`renders the confirmEmailGuest page unchanged 1`] = `
 "200
-{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com http://localhost:* http://127.0.0.1:*; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com http://localhost:* http://127.0.0.1:*; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff","x-robots-tag":"noindex"}
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
@@ -968,7 +968,7 @@ exports[`renders the confirmEmailGuest page unchanged 1`] = `
 
 exports[`renders the confirmEmailSwitching page unchanged 1`] = `
 "200
-{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff","x-robots-tag":"noindex"}
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
@@ -995,7 +995,7 @@ exports[`renders the confirmEmailSwitching page unchanged 1`] = `
 
 exports[`renders the deleted page unchanged 1`] = `
 "200
-{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff","x-robots-tag":"noindex"}
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
@@ -1016,7 +1016,7 @@ exports[`renders the deleted page unchanged 1`] = `
 
 exports[`renders the message page unchanged 1`] = `
 "418
-{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff","x-robots-tag":"noindex"}
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
@@ -1037,7 +1037,7 @@ exports[`renders the message page unchanged 1`] = `
 
 exports[`renders the messageBlocked page unchanged 1`] = `
 "403
-{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff","x-robots-tag":"noindex"}
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
@@ -1057,7 +1057,7 @@ exports[`renders the messageBlocked page unchanged 1`] = `
 
 exports[`renders the messageWithAction page unchanged 1`] = `
 "200
-{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff","x-robots-tag":"noindex"}
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
@@ -1078,7 +1078,7 @@ exports[`renders the messageWithAction page unchanged 1`] = `
 
 exports[`renders the notFound page unchanged 1`] = `
 "404
-{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff","x-robots-tag":"noindex"}
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
@@ -1101,7 +1101,7 @@ exports[`renders the notFound page unchanged 1`] = `
 
 exports[`renders the privacy page unchanged 1`] = `
 "200
-{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com http://localhost:* http://127.0.0.1:*; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com http://localhost:* http://127.0.0.1:*; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff","x-robots-tag":"noindex"}
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
@@ -1141,7 +1141,7 @@ exports[`renders the privacy page unchanged 1`] = `
 
 exports[`renders the signIn page unchanged 1`] = `
 "200
-{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff","x-robots-tag":"noindex"}
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
@@ -1167,7 +1167,7 @@ exports[`renders the signIn page unchanged 1`] = `
 
 exports[`renders the signInFullNoHandle page unchanged 1`] = `
 "200
-{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff","x-robots-tag":"noindex"}
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
@@ -1196,7 +1196,7 @@ exports[`renders the signInFullNoHandle page unchanged 1`] = `
 
 exports[`renders the signInGoogleDevFull page unchanged 1`] = `
 "429
-{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com http://localhost:* http://127.0.0.1:*; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com http://localhost:* http://127.0.0.1:*; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff","x-robots-tag":"noindex"}
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
@@ -1231,7 +1231,7 @@ exports[`renders the signInGoogleDevFull page unchanged 1`] = `
 
 exports[`renders the signInGuest page unchanged 1`] = `
 "200
-{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff","x-robots-tag":"noindex"}
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
@@ -1257,7 +1257,7 @@ exports[`renders the signInGuest page unchanged 1`] = `
 
 exports[`renders the signInNotice page unchanged 1`] = `
 "200
-{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff","x-robots-tag":"noindex"}
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
@@ -1286,7 +1286,7 @@ exports[`renders the signInNotice page unchanged 1`] = `
 
 exports[`renders the signOut page unchanged 1`] = `
 "200
-{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff","x-robots-tag":"noindex"}
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
@@ -1310,7 +1310,7 @@ exports[`renders the signOut page unchanged 1`] = `
 
 exports[`renders the signOutGuest page unchanged 1`] = `
 "200
-{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff","x-robots-tag":"noindex"}
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
@@ -1335,7 +1335,7 @@ exports[`renders the signOutGuest page unchanged 1`] = `
 
 exports[`renders the undoEmailChange page unchanged 1`] = `
 "200
-{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff","x-robots-tag":"noindex"}
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
@@ -1359,7 +1359,7 @@ exports[`renders the undoEmailChange page unchanged 1`] = `
 
 exports[`renders the usernameLocked page unchanged 1`] = `
 "200
-{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff"}
+{"cache-control":"no-store","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'","content-type":"text/html; charset=utf-8","referrer-policy":"same-origin","x-content-type-options":"nosniff","x-robots-tag":"noindex"}
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
