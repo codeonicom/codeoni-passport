@@ -175,6 +175,8 @@ export function pageHeaders(dev: boolean): Record<string, string> {
     'Referrer-Policy': 'same-origin',
     // Every page is for one person (a link's address, a signed-in line), so nothing may keep a copy.
     'Cache-Control': 'no-store',
+    // For the same reason no page belongs in a search engine, and each return address would be listed as its own page.
+    'X-Robots-Tag': 'noindex',
     'X-Content-Type-Options': 'nosniff',
   };
 }

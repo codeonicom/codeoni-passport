@@ -208,6 +208,7 @@ it('adds local form targets only in development', () => {
   const h = pageHeaders(false);
   expect(h['Content-Type']).toBe('text/html; charset=utf-8');
   expect(h['Referrer-Policy']).toBe('same-origin');
+  expect(h['X-Robots-Tag']).toBe('noindex');
   expect(h['X-Content-Type-Options']).toBe('nosniff');
   expect(h['Content-Security-Policy']).toBe(
     "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://codeoni.com https://*.codeoni.com; frame-ancestors 'none'; base-uri 'none'"
