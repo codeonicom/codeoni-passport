@@ -32,5 +32,8 @@ export function privacyPage(dev: boolean): Response {
 <p>A guest account that has not been used for 3 months is removed, with its sessions. Its games stay, and your opponents see "Former guest". This check runs every day.</p>
 <p>To stop abuse we keep short-lived counts tied to a scrambled form of your network address or email address. They are removed within two days. Sign-in links are removed once they expire.</p>
 <p class="hint">Last updated ${LAST_UPDATED}.</p>`;
-  return page('Privacy', body, dev, 200, 'reading');
+  const response = page('Privacy', body, dev, 200, 'reading');
+  // The one page that is the same for everyone, so the one page a search engine may list.
+  response.headers.delete('X-Robots-Tag');
+  return response;
 }
