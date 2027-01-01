@@ -327,6 +327,10 @@ it('serves the privacy page to anyone', async () => {
   expect(response.status).toBe(200);
   expect(response.headers.get('Cache-Control')).toBe('no-store');
 });
+it('lets search engines list the privacy page and no other', async () => {
+  expect((await call('/privacy')).headers.get('X-Robots-Tag')).toBeNull();
+  expect((await call('/sign-in')).headers.get('X-Robots-Tag')).toBe('noindex');
+});
 it('removes the sign-in links for the deleted address and leaves other people alone', async () => {
   const { id } = await signedIn('tok_user', 'Tok@Example.com');
   const insert = (hash: string, email: string, used: number | null) =>
